@@ -352,7 +352,7 @@
   <div class="dot"></div>
   <h1>Toca para empezar</h1>
   <p>Toca una franja para sonar una nota, mantén para alargarla y desliza para cambiar de nota.<br><br><strong>En iPhone:</strong> revisa que el interruptor de silencio esté apagado.</p>
-  <small style="color:var(--dim);opacity:.6;font-size:10px;position:absolute;bottom:calc(14px + env(safe-area-inset-bottom))">v23 · Cello y bajo: FluidR3 GM · Piano: Salamander Grand Piano (A. Holm) · CC BY 3.0</small>
+  <small style="color:var(--dim);opacity:.6;font-size:10px;position:absolute;bottom:calc(14px + env(safe-area-inset-bottom))">v24 · Cello y bajo: FluidR3 GM · Piano: Salamander Grand Piano (A. Holm) · CC BY 3.0</small>
 </div>
 
 <script>
@@ -1287,6 +1287,8 @@ stage.addEventListener('pointerdown', e => {
   if (isVoice(cur)) { voiceDown(e); return; }
   // Teclado de prueba: la columna de los nombres de las notas suena sin grabar nada
   if (e.clientX - stage.getBoundingClientRect().left < KEY_W) { keyDown(e); return; }
+  // cello: a la derecha está el arco, también en pausa (así puedes poner los dos dedos a la vez)
+  if (isFree(cur) && e.clientX - stage.getBoundingClientRect().left > W * BOW_X) { cbow = { id: e.pointerId, y: localY(e) }; return; }
   // En pausa: tocar una nota la selecciona para moverla o estirarla
   if (!running) {
     if (edits.size) return;
@@ -1300,8 +1302,6 @@ stage.addEventListener('pointerdown', e => {
   downAt.set(e.pointerId, { x: e.clientX, y: localY(e), t: performance.now() });
   if (running) {
     const x = e.clientX - stage.getBoundingClientRect().left;
-    // cello: a la derecha está el arco (frotar de arriba a abajo da la intensidad)
-    if (isFree(cur) && x > W * BOW_X) { cbow = { id: e.pointerId, y: localY(e) }; return; }
     // bajo: tocar la barra de una nota que sigue vibrando la silencia
     if (LAYERS[cur].id === 'bass') { const r = ringAt(x, localY(e)); if (r) { muteStart(e.pointerId, r); return; } }
     startNote(e.pointerId, localY(e)); return;
@@ -1432,6 +1432,7 @@ function setFree(s, fb, r = fb) {
 }
 
 // ---------- Bajo y cello en Crear ----------
+const BOW_FULL = 350;          // velocidad del arco (px/s) para sonar a todo volumen
 const BOW_X = 0.62;            // en el cello, a la derecha de esta proporción del ancho está el arco
 const downAt = new Map();      // dónde y cuándo empezó cada toque (para detectar el slap)
 const rings = new Map();       // notas de bajo que siguen vibrando después de soltar
@@ -1473,7 +1474,7 @@ function createUp(id) {
 // cada cuadro: notas de bajo que se apagaron solas y nivel del arco del cello
 function createTick(dt) {
   for (const r of [...rings.values()]) if (running && now() - r.note.pts[0].t >= RING_S) finishRing(r, r.note.pts[0].t + RING_S, 0, true);
-  const target = cbow ? Math.min(1, cbowAcc / Math.max(dt, 0.008) / 450) : 0;
+  const target = cbow ? Math.min(1, cbowAcc / Math.max(dt, 0.008) / BOW_FULL) : 0;
   cbowAcc = 0;
   cbowLvl += (target - cbowLvl) * Math.min(1, dt / (target > cbowLvl ? 0.04 : 0.22));
   for (const s of live.values()) {
@@ -3209,7 +3210,7 @@ function gameUpdate() {
   game.flash = game.flash.map(f => f * 0.85);
   // arco: la velocidad con que frotas es la intensidad; si te quedas quieto, el cello se apaga
   if (game.bowNeed) {
-    const target = Math.min(1, game.bowAcc / Math.max(dt, 0.008) / 450);
+    const target = Math.min(1, game.bowAcc / Math.max(dt, 0.008) / BOW_FULL);
     game.bowAcc = 0;
     game.bowLvl += (target - game.bowLvl) * Math.min(1, dt / (target > game.bowLvl ? 0.04 : 0.22));
   }
