@@ -352,7 +352,7 @@
   <div class="dot"></div>
   <h1>Toca para empezar</h1>
   <p>Toca una franja para sonar una nota, mantén para alargarla y desliza para cambiar de nota.<br><br><strong>En iPhone:</strong> revisa que el interruptor de silencio esté apagado.</p>
-  <small style="color:var(--dim);opacity:.6;font-size:10px;position:absolute;bottom:calc(14px + env(safe-area-inset-bottom))">v21 · Cello y bajo: FluidR3 GM · Piano: Salamander Grand Piano (A. Holm) · CC BY 3.0</small>
+  <small style="color:var(--dim);opacity:.6;font-size:10px;position:absolute;bottom:calc(14px + env(safe-area-inset-bottom))">v22 · Cello y bajo: FluidR3 GM · Piano: Salamander Grand Piano (A. Holm) · CC BY 3.0</small>
 </div>
 
 <script>
@@ -643,43 +643,53 @@ function bassVoice(m, opt = {}) {
   let near = null;
   for (const k in bassBuf) if (near === null || Math.abs(k - m) < Math.abs(near - m)) near = +k;
   if (near === null || Math.abs(near - m) > 4) return synthBassVoice(m);
-  const buf = bassBuf[near], r0 = Math.pow(2, (m - near) / 12), vel = opt.vel == null ? 0.5 : opt.vel;
-  const t = ac.currentTime, out = master;
-  const src = ac.createBufferSource(); src.buffer = buf;
-  const g = ac.createGain();
-  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(BASS_GAIN * (0.8 + 0.4 * vel), t + 0.004);
-  if (opt.ring) g.gain.setTargetAtTime(0.0001, t + 0.3, RING_S / 3.2);
-  // capa de cuerpo: el mismo sonido saturado y sin el grave, que es lo que el oído alcanza en el celular
-  const sh = ac.createWaveShaper(); sh.curve = satCurve();
-  const hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 320;
-  const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1800 + 2200 * vel;
-  const grit = ac.createGain(); grit.gain.value = 0.22 + 0.3 * vel;
-  src.connect(g); src.connect(sh); sh.connect(hp); hp.connect(lp); lp.connect(grit); grit.connect(g);
-  g.connect(out);
-  src.playbackRate.value = r0;
-  src.start(t, 0.015); // la grabación trae unos milisegundos de silencio al inicio
-  if (opt.ring) src.stop(t + RING_S + 0.5);
-  // chasquido del slap: un golpe corto y brillante encima de la nota
-  const pop = v => {
-    const n = ac.currentTime, len = Math.floor(ac.sampleRate * 0.045);
-    const nb = ac.createBuffer(1, len, ac.sampleRate), d = nb.getChannelData(0);
-    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
-    const ns = ac.createBufferSource(); ns.buffer = nb;
-    const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2400; bp.Q.value = 0.9;
-    const pg = ac.createGain(); pg.gain.value = 0.5 + 0.7 * v;
-    ns.connect(bp); bp.connect(pg); pg.connect(out); ns.start(n);
-  };
+  const buf = bassBuf[near];
+  let rate = Math.pow(2, (m - near) / 12);
+  const out = ac.createGain(); out.gain.value = 1; out.connect(master); // salida de la voz: aquí se silencia
+  let cur = null, stopped = false;
+  // un golpe a la cuerda. Con fuerza (slap) suena más alto y con más armónicos, no con un ruido encima.
+  function strike(force) {
+    const t = ac.currentTime;
+    const src = ac.createBufferSource(); src.buffer = buf; src.playbackRate.value = rate;
+    const env = ac.createGain();
+    const peak = BASS_GAIN * (0.85 + 0.25 * Math.min(force, 0.5) + 0.9 * Math.max(0, force - 0.5) * 2);
+    env.gain.setValueAtTime(0, t); env.gain.linearRampToValueAtTime(peak, t + (force > 0.5 ? 0.002 : 0.005));
+    if (opt.ring) env.gain.setTargetAtTime(0.0001, t + 0.3, RING_S / 3.2);
+    else if (force > 0.5) env.gain.setTargetAtTime(peak * 0.75, t + 0.08, 0.15); // el golpe sobresale y luego se asienta
+    // capa de cuerpo: el mismo sonido saturado y sin el grave, que es lo que el oído alcanza en el celular
+    const sh = ac.createWaveShaper(); sh.curve = satCurve();
+    const hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 320;
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1800 + 3500 * force;
+    const grit = ac.createGain(); grit.gain.value = 0.22 + 0.7 * force;
+    // brillo del slap: realce de medios-altos que se cierra poco a poco, como la cuerda que golpea los trastes
+    const bright = ac.createBiquadFilter(); bright.type = 'peaking'; bright.frequency.value = 1400; bright.Q.value = 0.8;
+    bright.gain.setValueAtTime(force > 0.5 ? 4 + 8 * force : 0, t);
+    if (force > 0.5) bright.gain.setTargetAtTime(2, t + 0.05, 0.25);
+    src.connect(env); src.connect(sh); sh.connect(hp); hp.connect(lp); lp.connect(grit); grit.connect(env);
+    env.connect(bright); bright.connect(out);
+    src.start(t, 0.015); // la grabación trae unos milisegundos de silencio al inicio
+    if (opt.ring) src.stop(t + RING_S + 0.5);
+    return { src, env };
+  }
+  cur = strike(opt.slap ? 0.5 + 0.5 * opt.slap : opt.vel == null ? 0.4 : Math.min(opt.vel, 0.5));
   return {
-    set(m2) { glideTo(src.playbackRate, Math.pow(2, (m2 - near) / 12), GLIDE); },
-    stop() { const n = ac.currentTime; glideTo(g.gain, 0, 0.05); src.stop(n + 0.35); },
-    // slap: más fuerte, más brillante y con chasquido, según la velocidad del jalón
-    slap(v) { pop(v); glideTo(grit.gain, 0.5 + 0.9 * v, 0.01); glideTo(lp.frequency, 3500 + 3500 * v, 0.01); setTimeout(() => glideTo(lp.frequency, 1800 + 1500 * v, 0.25), 60); },
+    set(m2) { rate = Math.pow(2, (m2 - near) / 12); glideTo(cur.src.playbackRate, rate, GLIDE); },
+    stop() { const n = ac.currentTime; stopped = true; glideTo(out.gain, 0, 0.05); cur.src.stop(n + 0.35); },
+    // slap: se vuelve a golpear la cuerda con más fuerza (el golpe suave se apaga en 12 ms)
+    slap(v) {
+      if (stopped) return;
+      const old = cur, n = ac.currentTime;
+      if (old.env.gain.cancelAndHoldAtTime) old.env.gain.cancelAndHoldAtTime(n); else old.env.gain.cancelScheduledValues(n);
+      old.env.gain.linearRampToValueAtTime(0.0001, n + 0.012); old.src.stop(n + 0.05);
+      cur = strike(0.5 + 0.5 * Math.max(0, Math.min(1, v)));
+    },
     // silenciar: en seco (fade corto) o apagándose suave
     mute(fade) {
       const n = ac.currentTime, f = Math.max(0.025, fade);
-      if (g.gain.cancelAndHoldAtTime) g.gain.cancelAndHoldAtTime(n); else { g.gain.cancelScheduledValues(n); g.gain.setValueAtTime(g.gain.value, n); }
-      g.gain.linearRampToValueAtTime(0.0001, n + f);
-      src.stop(n + f + 0.05);
+      stopped = true;
+      if (out.gain.cancelAndHoldAtTime) out.gain.cancelAndHoldAtTime(n); else { out.gain.cancelScheduledValues(n); out.gain.setValueAtTime(out.gain.value, n); }
+      out.gain.linearRampToValueAtTime(0.0001, n + f);
+      cur.src.stop(n + f + 0.05);
     },
   };
 }
@@ -1652,8 +1662,7 @@ function playStep() {
       const b = isFree(n.layer) ? freeAt(n, songTime) : bandAt(n, songTime);
       const bassN = LAYERS[n.layer].id === 'bass';
       if (!v) {
-        const voice = makeVoice(n.layer, midiOf(b, n.layer), bassN ? { ring: true, vel: n.slap ? n.vel || 0.7 : 0.45 } : undefined);
-        if (bassN && n.slap && voice.slap) voice.slap(n.vel || 0.7);
+        const voice = makeVoice(n.layer, midiOf(b, n.layer), bassN ? { ring: true, vel: 0.4, slap: n.slap ? n.vel || 0.7 : 0 } : undefined);
         playing.set(n, { voice, b });
       }
       else if (Math.abs(v.b - b) > 0.003) { v.voice.set(midiOf(b, n.layer)); v.b = b; }
