@@ -352,7 +352,7 @@
   <div class="dot"></div>
   <h1>Toca para empezar</h1>
   <p>Toca una franja para sonar una nota, mantén para alargarla y desliza para cambiar de nota.<br><br><strong>En iPhone:</strong> revisa que el interruptor de silencio esté apagado.</p>
-  <small style="color:var(--dim);opacity:.6;font-size:10px;position:absolute;bottom:calc(14px + env(safe-area-inset-bottom))">v22 · Cello y bajo: FluidR3 GM · Piano: Salamander Grand Piano (A. Holm) · CC BY 3.0</small>
+  <small style="color:var(--dim);opacity:.6;font-size:10px;position:absolute;bottom:calc(14px + env(safe-area-inset-bottom))">v23 · Cello y bajo: FluidR3 GM · Piano: Salamander Grand Piano (A. Holm) · CC BY 3.0</small>
 </div>
 
 <script>
@@ -1300,8 +1300,8 @@ stage.addEventListener('pointerdown', e => {
   downAt.set(e.pointerId, { x: e.clientX, y: localY(e), t: performance.now() });
   if (running) {
     const x = e.clientX - stage.getBoundingClientRect().left;
-    // cello: a la derecha está el arco (frotar de lado a lado da la intensidad)
-    if (isFree(cur) && x > W * BOW_X) { cbow = { id: e.pointerId, x }; return; }
+    // cello: a la derecha está el arco (frotar de arriba a abajo da la intensidad)
+    if (isFree(cur) && x > W * BOW_X) { cbow = { id: e.pointerId, y: localY(e) }; return; }
     // bajo: tocar la barra de una nota que sigue vibrando la silencia
     if (LAYERS[cur].id === 'bass') { const r = ringAt(x, localY(e)); if (r) { muteStart(e.pointerId, r); return; } }
     startNote(e.pointerId, localY(e)); return;
@@ -1341,7 +1341,7 @@ function startNote(id, y) {
 
 stage.addEventListener('pointermove', e => {
   if (game.active) { gameMove(e); return; }
-  if (cbow && cbow.id === e.pointerId) { const x = e.clientX - stage.getBoundingClientRect().left; cbowAcc += Math.abs(x - cbow.x); cbow.x = x; return; }
+  if (cbow && cbow.id === e.pointerId) { const y = localY(e); cbowAcc += Math.abs(y - cbow.y); cbow.y = y; return; }
   if (mutesC.has(e.pointerId)) return;
   if (voiceDrag.has(e.pointerId)) { voiceMove(e); return; }
   if (keys.has(e.pointerId)) { keyMove(e); return; }
@@ -1524,7 +1524,7 @@ function drawCreateMarks() {
     g.beginPath(); g.moveTo(bx + 0.5, 0); g.lineTo(bx + 0.5, H); g.stroke(); g.setLineDash([]);
     if (cbowLvl > 0.01) { g.fillStyle = L.color; g.fillRect(W - 5, H * (1 - cbowLvl), 5, H * cbowLvl); }
     g.textAlign = 'center'; g.fillStyle = 'rgba(232,234,246,0.4)'; g.font = '600 11px -apple-system, system-ui, sans-serif';
-    g.fillText(running ? 'ARCO · frota ← →' : 'ARCO', (bx + W) / 2, H - 14); g.textAlign = 'left';
+    g.fillText(running ? 'ARCO · frota ↑ ↓' : 'ARCO', (bx + W) / 2, H - 14); g.textAlign = 'left';
   }
 }
 
@@ -3105,8 +3105,8 @@ function judge(n, j, li) {
 function gameDown(e) {
   if (!running || game.done || game.paused) return;
   const y = localY(e), x = localX(e), id = LAYERS[game.layer].id;
-  // cello: a la derecha está el arco; frotar de lado a lado es lo que hace sonar las cuerdas
-  if (game.bowNeed && x > game.bowX) { game.bow = { id: e.pointerId, x }; return; }
+  // cello: a la derecha está el arco; frotar de arriba a abajo es lo que hace sonar las cuerdas
+  if (game.bowNeed && x > game.bowX) { game.bow = { id: e.pointerId, y }; return; }
   const li = Math.floor((y - game.top) / game.lh);
   if (li < 0 || li >= game.lanes.length) return;
   game.flash[li] = 1;
@@ -3167,7 +3167,7 @@ function muteDone(n, gr, li, text) {
 }
 function gameMove(e) {
   const y = localY(e), x = localX(e);
-  if (game.bow && game.bow.id === e.pointerId) { game.bowAcc += Math.abs(x - game.bow.x); game.bow.x = x; return; }
+  if (game.bow && game.bow.id === e.pointerId) { game.bowAcc += Math.abs(y - game.bow.y); game.bow.y = y; return; }
   const p = game.plucks.get(e.pointerId);
   if (p && !p.done) {
     const dt = performance.now() - p.t0, dist = Math.hypot(x - p.x, y - p.y);
@@ -3279,7 +3279,7 @@ function drawGame() {
     g.fillStyle = L.color; g.fillRect(W - 6, H * (1 - game.bowLvl), 6, H * game.bowLvl);
     g.textAlign = 'center'; g.fillStyle = 'rgba(232,234,246,0.55)'; g.font = '700 13px -apple-system, system-ui, sans-serif';
     g.fillText('ARCO', (bx + W) / 2, H - 34); g.font = '500 11px -apple-system, system-ui, sans-serif';
-    g.fillText('frota ← →', (bx + W) / 2, H - 18); g.textAlign = 'left';
+    g.fillText('frota ↑ ↓', (bx + W) / 2, H - 18); g.textAlign = 'left';
   }
   // líneas de pulso
   g.fillStyle = 'rgba(255,255,255,0.05)';
