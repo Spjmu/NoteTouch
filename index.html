@@ -352,7 +352,7 @@
   <div class="dot"></div>
   <h1>Toca para empezar</h1>
   <p>Toca una franja para sonar una nota, mantén para alargarla y desliza para cambiar de nota.<br><br><strong>En iPhone:</strong> revisa que el interruptor de silencio esté apagado.</p>
-  <small style="color:var(--dim);opacity:.6;font-size:10px;position:absolute;bottom:calc(14px + env(safe-area-inset-bottom))">v28 · Cello y bajo: FluidR3 GM · Piano: Salamander Grand Piano (A. Holm) · CC BY 3.0</small>
+  <small style="color:var(--dim);opacity:.6;font-size:10px;position:absolute;bottom:calc(14px + env(safe-area-inset-bottom))">v29 · Cello y bajo: FluidR3 GM · Piano: Salamander Grand Piano (A. Holm) · CC BY 3.0</small>
 </div>
 
 <script>
@@ -1291,7 +1291,7 @@ stage.addEventListener('pointerdown', e => {
   if (isFree(cur) && isBowTouch(e.clientX - stage.getBoundingClientRect().left)) {
     // si ya sonaba una nota sin arco, el arco la toma desde su volumen actual (no la corta en seco)
     const sounding = [...live.values()].some(x => isFree(x.note.layer) && !x.bowUsed);
-    cbow = bowNew(e.pointerId, localY(e), e.timeStamp, sounding ? 1 : cbowLvl);
+    cbow = bowNew(e.pointerId, e.clientX, localY(e), e.timeStamp, sounding ? 1 : cbowLvl);
     if (sounding) cbow.moveAt = performance.now() + 120;
     return;
   }
@@ -1349,7 +1349,7 @@ function startNote(id, y) {
 stage.addEventListener('pointermove', e => {
   if (game.active) { gameMove(e); return; }
   if (cbow && cbow.id === e.pointerId) {
-    bowStep(cbow, localY(e), e.timeStamp); cbowLvl = cbow.lvl;
+    bowStep(cbow, e.clientX, localY(e), e.timeStamp); cbowLvl = cbow.lvl;
     // el sonido cambia en el mismo instante en que mueves el arco, sin esperar al siguiente cuadro
     for (const s of live.values()) if (isFree(s.note.layer)) { s.bowUsed = true; if (s.voice.level) s.voice.level(cbowLvl); }
     return;
@@ -1496,10 +1496,11 @@ const rings = new Map();       // notas de bajo que siguen vibrando después de 
 const mutesC = new Map();      // toques que están silenciando una nota de bajo
 let cbow = null, cbowLvl = 0, cbowT = 0;
 // Arco: la velocidad se calcula en cada movimiento del dedo y sube de inmediato; al parar, cae rápido
-function bowNew(id, y, ts, lvl) { return { id, y, ts, sp: 0, lvl, moveAt: 0 }; }
-function bowStep(st, y, ts) {
-  const dt = Math.max(4, ts - st.ts), sp = Math.abs(y - st.y) / dt * 1000;
-  st.sp = st.sp * 0.4 + sp * 0.6; st.y = y; st.ts = ts; st.moveAt = performance.now();
+function bowNew(id, x, y, ts, lvl) { return { id, x, y, ts, sp: 0, lvl, moveAt: 0 }; }
+// el arco cuenta el movimiento en cualquier dirección: dando círculos la nota se sostiene sin cortes
+function bowStep(st, x, y, ts) {
+  const dt = Math.max(4, ts - st.ts), sp = Math.hypot(x - st.x, y - st.y) / dt * 1000;
+  st.sp = st.sp * 0.4 + sp * 0.6; st.x = x; st.y = y; st.ts = ts; st.moveAt = performance.now();
   const tgt = Math.min(1, st.sp / BOW_FULL);
   st.lvl = tgt > st.lvl ? tgt : st.lvl + (tgt - st.lvl) * 0.35;
 }
@@ -1583,7 +1584,7 @@ function drawCreateMarks() {
       }
     }
   }
-  if (isFree(cur)) drawBowZone(cbowLvl, L.color, 'frota ↑ ↓');
+  if (isFree(cur)) drawBowZone(cbowLvl, L.color, 'frota o gira ⟳');
 }
 
 function scrollTo(t) {
@@ -3162,7 +3163,7 @@ function gameDown(e) {
   if (!running || game.done || game.paused) return;
   const y = localY(e), x = localX(e), id = LAYERS[game.layer].id;
   // cello: a la derecha está el arco; frotar de arriba a abajo es lo que hace sonar las cuerdas
-  if (game.bowNeed && isBowTouch(x)) { game.bow = bowNew(e.pointerId, y, e.timeStamp, game.bowLvl); return; }
+  if (game.bowNeed && isBowTouch(x)) { game.bow = bowNew(e.pointerId, x, y, e.timeStamp, game.bowLvl); return; }
   const li = Math.floor((y - game.top) / game.lh);
   if (li < 0 || li >= game.lanes.length) return;
   game.flash[li] = 1;
@@ -3219,7 +3220,7 @@ function muteDone(n, gr, li, text) {
 }
 function gameMove(e) {
   const y = localY(e), x = localX(e);
-  if (game.bow && game.bow.id === e.pointerId) { bowStep(game.bow, y, e.timeStamp); game.bowLvl = game.bow.lvl; for (const h of game.holds.values()) if (h.voice.level) h.voice.level(game.bowLvl); return; }
+  if (game.bow && game.bow.id === e.pointerId) { bowStep(game.bow, x, y, e.timeStamp); game.bowLvl = game.bow.lvl; for (const h of game.holds.values()) if (h.voice.level) h.voice.level(game.bowLvl); return; }
   const p = game.plucks.get(e.pointerId);
   if (p && !p.done) { const v = Bass.slapMove(p.hand, x, y); if (v || p.hand.done) finishPluck(p, v); }
   const h = game.holds.get(e.pointerId); if (h) h.y = y;
@@ -3320,7 +3321,7 @@ function drawGame() {
     if (game.flash[i] > 0.02) { g.globalAlpha = game.flash[i] * 0.22; g.fillStyle = L.color; g.fillRect(0, game.top + i * lh, W, lh); g.globalAlpha = 1; }
   }
   // zona del arco (cello)
-  if (game.bowNeed) drawBowZone(game.bowLvl, L.color, 'frota ↑ ↓');
+  if (game.bowNeed) drawBowZone(game.bowLvl, L.color, 'frota o gira ⟳');
   // líneas de pulso
   g.fillStyle = 'rgba(255,255,255,0.05)';
   for (const bt of game.lv.beats) { const x = xOf(bt); if (x > -2 && x < W + 2) g.fillRect(Math.round(x), game.top, 1, lh * n); }
