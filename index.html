@@ -352,7 +352,7 @@
   <div class="dot"></div>
   <h1>Toca para empezar</h1>
   <p>Toca una franja para sonar una nota, mantén para alargarla y desliza para cambiar de nota.<br><br><strong>En iPhone:</strong> revisa que el interruptor de silencio esté apagado.</p>
-  <small style="color:var(--dim);opacity:.6;font-size:10px;position:absolute;bottom:calc(14px + env(safe-area-inset-bottom))">v29 · Cello y bajo: FluidR3 GM · Piano: Salamander Grand Piano (A. Holm) · CC BY 3.0</small>
+  <small style="color:var(--dim);opacity:.6;font-size:10px;position:absolute;bottom:calc(14px + env(safe-area-inset-bottom))">v30 · Cello y bajo: FluidR3 GM · Piano: Salamander Grand Piano (A. Holm) · CC BY 3.0</small>
 </div>
 
 <script>
@@ -1292,7 +1292,6 @@ stage.addEventListener('pointerdown', e => {
     // si ya sonaba una nota sin arco, el arco la toma desde su volumen actual (no la corta en seco)
     const sounding = [...live.values()].some(x => isFree(x.note.layer) && !x.bowUsed);
     cbow = bowNew(e.pointerId, e.clientX, localY(e), e.timeStamp, sounding ? 1 : cbowLvl);
-    if (sounding) cbow.moveAt = performance.now() + 120;
     return;
   }
   // En pausa: tocar una nota la selecciona para moverla o estirarla
@@ -1349,7 +1348,7 @@ function startNote(id, y) {
 stage.addEventListener('pointermove', e => {
   if (game.active) { gameMove(e); return; }
   if (cbow && cbow.id === e.pointerId) {
-    bowStep(cbow, e.clientX, localY(e), e.timeStamp); cbowLvl = cbow.lvl;
+    bowStep(cbow, e.clientX, localY(e)); cbowLvl = cbow.lvl;
     // el sonido cambia en el mismo instante en que mueves el arco, sin esperar al siguiente cuadro
     for (const s of live.values()) if (isFree(s.note.layer)) { s.bowUsed = true; if (s.voice.level) s.voice.level(cbowLvl); }
     return;
@@ -1444,7 +1443,7 @@ const RING_S = 2.0;            // bajo: cuánto vibra sola una nota
 const SLAP_MS = 170, SLAP_PX = 22; // bajo: un jalón de al menos SLAP_PX en los primeros SLAP_MS es slap
 const MUTE_RAMP = 1.0;         // bajo: con el dedo puesto para silenciar, la nota se apaga en este tiempo
 const MUTE_TAP = 0.12;         // bajo: si el toque para silenciar dura menos que esto, es corte seco
-const BOW_FULL = 1100;         // cello: velocidad del arco (px/s) para sonar a todo volumen (lento = suave)
+const BOW_FULL = 1000;         // cello: velocidad del arco (px/s) para sonar a todo volumen (lento = suave)
 const BOW_X = 0.62;            // cello: a la derecha de esta proporción del ancho está el arco
 const Bass = {
   ringing: new Set(),          // voces que siguen vibrando: una cuerda, la nota nueva apaga la anterior
@@ -1496,17 +1495,25 @@ const rings = new Map();       // notas de bajo que siguen vibrando después de 
 const mutesC = new Map();      // toques que están silenciando una nota de bajo
 let cbow = null, cbowLvl = 0, cbowT = 0;
 // Arco: la velocidad se calcula en cada movimiento del dedo y sube de inmediato; al parar, cae rápido
-function bowNew(id, x, y, ts, lvl) { return { id, x, y, ts, sp: 0, lvl, moveAt: 0 }; }
-// el arco cuenta el movimiento en cualquier dirección: dando círculos la nota se sostiene sin cortes
-function bowStep(st, x, y, ts) {
-  const dt = Math.max(4, ts - st.ts), sp = Math.hypot(x - st.x, y - st.y) / dt * 1000;
-  st.sp = st.sp * 0.4 + sp * 0.6; st.x = x; st.y = y; st.ts = ts; st.moveAt = performance.now();
-  const tgt = Math.min(1, st.sp / BOW_FULL);
-  st.lvl = tgt > st.lvl ? tgt : st.lvl + (tgt - st.lvl) * 0.35;
+function bowNew(id, x, y, ts, lvl) { return { id, pts: [{ x, y, t: performance.now() }], lvl, upd: performance.now() }; }
+// velocidad = recorrido del dedo en los últimos BOW_WIN ms (en cualquier dirección). Así no salta con cada evento
+// y, si frenas, baja de a poco durante esa ventana.
+const BOW_WIN = 90;
+function bowSpeed(st) {
+  const now = performance.now(), from = now - BOW_WIN;
+  while (st.pts.length > 1 && st.pts[1].t < from) st.pts.shift();
+  let d = 0;
+  for (let i = 1; i < st.pts.length; i++) if (st.pts[i].t >= from) d += Math.hypot(st.pts[i].x - st.pts[i - 1].x, st.pts[i].y - st.pts[i - 1].y);
+  return d / (BOW_WIN / 1000);
 }
-function bowDecay(st, dt) {
-  if (performance.now() - st.moveAt > 30) { st.sp = 0; st.lvl += (0 - st.lvl) * Math.min(1, dt / 0.07); }
+// el volumen sigue a la velocidad: sube rápido cuando aceleras y se desvanece suave cuando frenas
+function bowUpdate(st) {
+  const now = performance.now(), dt = Math.min(0.05, (now - st.upd) / 1000); st.upd = now;
+  const tgt = Math.min(1, bowSpeed(st) / BOW_FULL);
+  st.lvl += (tgt - st.lvl) * Math.min(1, dt / (tgt > st.lvl ? 0.035 : 0.22));
 }
+function bowStep(st, x, y) { st.pts.push({ x, y, t: performance.now() }); bowUpdate(st); }
+function bowDecay(st) { bowUpdate(st); }
 function finishRing(r, tEnd, fade, quiet) {
   const n = r.note;
   rings.delete(n);
@@ -1542,7 +1549,7 @@ function createUp(id) {
 // cada cuadro: notas de bajo que se apagaron solas y nivel del arco del cello
 function createTick(dt) {
   for (const r of [...rings.values()]) if (running && now() - r.note.pts[0].t >= RING_S) finishRing(r, r.note.pts[0].t + RING_S, 0, true);
-  if (cbow) { bowDecay(cbow, dt); cbowLvl = cbow.lvl; } else cbowLvl += (0 - cbowLvl) * Math.min(1, dt / 0.1);
+  if (cbow) { bowDecay(cbow); cbowLvl = cbow.lvl; } else cbowLvl += (0 - cbowLvl) * Math.min(1, dt / 0.22);
   for (const s of live.values()) {
     if (!isFree(s.note.layer)) continue;
     // si nunca usaste el arco en esta nota suena entera; desde que lo usas, manda el arco
@@ -3220,7 +3227,7 @@ function muteDone(n, gr, li, text) {
 }
 function gameMove(e) {
   const y = localY(e), x = localX(e);
-  if (game.bow && game.bow.id === e.pointerId) { bowStep(game.bow, x, y, e.timeStamp); game.bowLvl = game.bow.lvl; for (const h of game.holds.values()) if (h.voice.level) h.voice.level(game.bowLvl); return; }
+  if (game.bow && game.bow.id === e.pointerId) { bowStep(game.bow, x, y); game.bowLvl = game.bow.lvl; for (const h of game.holds.values()) if (h.voice.level) h.voice.level(game.bowLvl); return; }
   const p = game.plucks.get(e.pointerId);
   if (p && !p.done) { const v = Bass.slapMove(p.hand, x, y); if (v || p.hand.done) finishPluck(p, v); }
   const h = game.holds.get(e.pointerId); if (h) h.y = y;
@@ -3260,7 +3267,7 @@ function gameUpdate() {
   game.flash = game.flash.map(f => f * 0.85);
   // arco: la velocidad con que frotas es la intensidad; si te quedas quieto, el cello se apaga
   if (game.bowNeed) {
-    if (game.bow) { bowDecay(game.bow, dt); game.bowLvl = game.bow.lvl; } else game.bowLvl += (0 - game.bowLvl) * Math.min(1, dt / 0.1);
+    if (game.bow) { bowDecay(game.bow); game.bowLvl = game.bow.lvl; } else game.bowLvl += (0 - game.bowLvl) * Math.min(1, dt / 0.22);
   }
   for (const p of game.plucks.values()) if (!p.done && Bass.slapExpired(p.hand)) finishPluck(p, 0);
   if (running && !counting()) {
