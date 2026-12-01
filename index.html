@@ -352,7 +352,7 @@
   <div class="dot"></div>
   <h1>Toca para empezar</h1>
   <p>Toca una franja para sonar una nota, mantén para alargarla y desliza para cambiar de nota.<br><br><strong>En iPhone:</strong> revisa que el interruptor de silencio esté apagado.</p>
-  <small style="color:var(--dim);opacity:.6;font-size:10px;position:absolute;bottom:calc(14px + env(safe-area-inset-bottom))">v27 · Cello y bajo: FluidR3 GM · Piano: Salamander Grand Piano (A. Holm) · CC BY 3.0</small>
+  <small style="color:var(--dim);opacity:.6;font-size:10px;position:absolute;bottom:calc(14px + env(safe-area-inset-bottom))">v28 · Cello y bajo: FluidR3 GM · Piano: Salamander Grand Piano (A. Holm) · CC BY 3.0</small>
 </div>
 
 <script>
@@ -1444,7 +1444,7 @@ const RING_S = 2.0;            // bajo: cuánto vibra sola una nota
 const SLAP_MS = 170, SLAP_PX = 22; // bajo: un jalón de al menos SLAP_PX en los primeros SLAP_MS es slap
 const MUTE_RAMP = 1.0;         // bajo: con el dedo puesto para silenciar, la nota se apaga en este tiempo
 const MUTE_TAP = 0.12;         // bajo: si el toque para silenciar dura menos que esto, es corte seco
-const BOW_FULL = 350;          // cello: velocidad del arco (px/s) para sonar a todo volumen
+const BOW_FULL = 1100;         // cello: velocidad del arco (px/s) para sonar a todo volumen (lento = suave)
 const BOW_X = 0.62;            // cello: a la derecha de esta proporción del ancho está el arco
 const Bass = {
   ringing: new Set(),          // voces que siguen vibrando: una cuerda, la nota nueva apaga la anterior
