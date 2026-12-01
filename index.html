@@ -354,7 +354,7 @@
   <div class="dot"></div>
   <h1>Toca para empezar</h1>
   <p>Toca una franja para sonar una nota, mantén para alargarla y desliza para cambiar de nota.<br><br><strong>En iPhone:</strong> revisa que el interruptor de silencio esté apagado.</p>
-  <small id="appVer" style="color:var(--dim);opacity:.6;font-size:10px;position:absolute;bottom:calc(14px + env(safe-area-inset-bottom))">v40 · Cello, pizzicato y bajo: FluidR3 GM · Piano: Salamander Grand Piano (A. Holm) · CC BY 3.0</small>
+  <small id="appVer" style="color:var(--dim);opacity:.6;font-size:10px;position:absolute;bottom:calc(14px + env(safe-area-inset-bottom))">v41 · Cello, pizzicato y bajo: FluidR3 GM · Piano: Salamander Grand Piano (A. Holm) · CC BY 3.0</small>
 </div>
 
 <script>
@@ -389,7 +389,8 @@ const LAYERS = [
   { id:'piano', name:'Piano', color:'#ffb547', glow:'#ffe1a8', oct:0,  tilt:'-6deg',
     icon:'<rect x="2" y="2" width="18" height="14" rx="2"/><path d="M6.5 9v7M11 9v7M15.5 9v7" stroke-width="1.5"/><path d="M5.3 2h2.4v7.5H5.3zM9.8 2h2.4v7.5H9.8zM14.3 2h2.4v7.5h-2.4z" stroke="none" style="fill:var(--c)"/>',
     hello:[[0,5],[0.1,7],[0.2,9]] },      // arpegio
-  { id:'synth', name:'Sinte', color:'#5eea9a', glow:'#c4f8db', oct:0, tilt:'0deg',
+  // Sinte: oculto por ahora (no tenía carácter propio). Se deja aquí para que las canciones viejas que lo usan sigan sonando.
+  { id:'synth', name:'Sinte', color:'#5eea9a', glow:'#c4f8db', oct:0, tilt:'0deg', hidden:true,
     icon:'<path d="M2 9c2-6 4-6 6 0s4 6 6 0 4-6 6 0"/>',
     hello:[[0,9],[0.1,11],[0.2,13]] },    // sube nota a nota, con un pequeño deslizamiento
   { id:'bass',  name:'Bajo',  color:'#b07cff', glow:'#dcc6ff', oct:-1, tilt:'5deg',
@@ -2357,6 +2358,7 @@ function buildMixer() {
   rows.innerHTML = '';
   LAYERS.forEach((L, i) => {
     const row = document.createElement('div');
+    if (L.hidden) return;
     row.className = 'mixRow' + (mix[i].mute ? ' off' : '');
     row.style.setProperty('--c', L.color);
     row.innerHTML = '<div class="nm"><svg viewBox="0 0 22 18">' + L.icon + '</svg>' + L.name + '</div>' +
@@ -2867,6 +2869,7 @@ LAYERS.forEach((l, i) => {
   bt.style.setProperty('--c', l.color);
   bt.style.setProperty('--tilt', l.tilt);
   bt.innerHTML = '<svg viewBox="0 0 22 18" aria-hidden="true">' + l.icon + '</svg><span>' + l.name + '</span>';
+  if (l.hidden) bt.style.display = 'none';
   bt.onclick = () => {
     if (live.size) return; // no cambiar de capa con el dedo puesto
     if (rec) return; // no cambiar de capa mientras se graba la voz
@@ -3136,7 +3139,7 @@ function levelFrom(lv) {
 
 // ---- Estado del juego ----
 const game = { active: false };
-const MECH = { drums: 'Golpea a tiempo', bass: 'Pulsa, slap y silencia', piano: 'Acordes y corridas', synth: 'La melodía', cello: 'Arco y curvas' };
+const MECH = { drums: 'Golpea a tiempo', bass: 'Pulsa, slap y silencia', piano: 'Acordes y corridas', cello: 'Arco y curvas' };
 const JUDGE = { p: { t: '¡Perfecto!', c: '#7ef0c0', pts: 300, w: 1 }, g: { t: 'Bien', c: '#4de1ff', pts: 200, w: 0.7 }, o: { t: 'Casi', c: '#ffd65c', pts: 100, w: 0.4 }, m: { t: 'Fallo', c: '#ff5c8a', pts: 0, w: 0 } };
 const kindOf = n => n.hit ? 'tap' : n.pizz ? 'pizz' : LAYERS[n.layer].id === 'bass' ? 'pluck' : (n.pts.some(p => Math.round(p.b) !== Math.round(n.pts[0].b)) ? 'slide' : (n.end - n.pts[0].t >= 0.45 ? 'hold' : 'tap'));
 const calib = () => (+store('nt-calib') || 0) / 1000;
