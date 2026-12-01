@@ -352,7 +352,7 @@
   <div class="dot"></div>
   <h1>Toca para empezar</h1>
   <p>Toca una franja para sonar una nota, mantén para alargarla y desliza para cambiar de nota.<br><br><strong>En iPhone:</strong> revisa que el interruptor de silencio esté apagado.</p>
-  <small style="color:var(--dim);opacity:.6;font-size:10px;position:absolute;bottom:calc(14px + env(safe-area-inset-bottom))">v30 · Cello y bajo: FluidR3 GM · Piano: Salamander Grand Piano (A. Holm) · CC BY 3.0</small>
+  <small style="color:var(--dim);opacity:.6;font-size:10px;position:absolute;bottom:calc(14px + env(safe-area-inset-bottom))">v31 · Cello y bajo: FluidR3 GM · Piano: Salamander Grand Piano (A. Holm) · CC BY 3.0</small>
 </div>
 
 <script>
@@ -1498,13 +1498,15 @@ let cbow = null, cbowLvl = 0, cbowT = 0;
 function bowNew(id, x, y, ts, lvl) { return { id, pts: [{ x, y, t: performance.now() }], lvl, upd: performance.now() }; }
 // velocidad = recorrido del dedo en los últimos BOW_WIN ms (en cualquier dirección). Así no salta con cada evento
 // y, si frenas, baja de a poco durante esa ventana.
-const BOW_WIN = 90;
+const BOW_WIN = 200; // larga para que las puntas de un óvalo o un círculo no hagan bajar el volumen
 function bowSpeed(st) {
   const now = performance.now(), from = now - BOW_WIN;
   while (st.pts.length > 1 && st.pts[1].t < from) st.pts.shift();
-  let d = 0;
-  for (let i = 1; i < st.pts.length; i++) if (st.pts[i].t >= from) d += Math.hypot(st.pts[i].x - st.pts[i - 1].x, st.pts[i].y - st.pts[i - 1].y);
-  return d / (BOW_WIN / 1000);
+  let d = 0, first = null;
+  for (let i = 1; i < st.pts.length; i++) if (st.pts[i].t >= from) { if (first === null) first = st.pts[i - 1].t; d += Math.hypot(st.pts[i].x - st.pts[i - 1].x, st.pts[i].y - st.pts[i - 1].y); }
+  // al arrancar se divide por el tiempo real que lleva moviéndose, así la nota responde de inmediato
+  const span = first === null ? BOW_WIN : Math.max(40, Math.min(BOW_WIN, now - Math.max(first, from)));
+  return d / (span / 1000);
 }
 // el volumen sigue a la velocidad: sube rápido cuando aceleras y se desvanece suave cuando frenas
 function bowUpdate(st) {
@@ -1512,7 +1514,13 @@ function bowUpdate(st) {
   const tgt = Math.min(1, bowSpeed(st) / BOW_FULL);
   st.lvl += (tgt - st.lvl) * Math.min(1, dt / (tgt > st.lvl ? 0.035 : 0.22));
 }
-function bowStep(st, x, y) { st.pts.push({ x, y, t: performance.now() }); bowUpdate(st); }
+function bowStep(st, x, y) {
+  const now = performance.now(), last = st.pts[st.pts.length - 1];
+  // si el dedo estuvo quieto, este movimiento empieza un trazo nuevo (para que arranque de inmediato)
+  if (!last || now - last.t > 80) st.pts = [{ x, y, t: now - 16 }];
+  else st.pts.push({ x, y, t: now });
+  bowUpdate(st);
+}
 function bowDecay(st) { bowUpdate(st); }
 function finishRing(r, tEnd, fade, quiet) {
   const n = r.note;
