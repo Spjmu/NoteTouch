@@ -354,7 +354,7 @@
   <div class="dot"></div>
   <h1>Toca para empezar</h1>
   <p>Toca una franja para sonar una nota, mantén para alargarla y desliza para cambiar de nota.<br><br><strong>En iPhone:</strong> revisa que el interruptor de silencio esté apagado.</p>
-  <small id="appVer" style="color:var(--dim);opacity:.6;font-size:10px;position:absolute;bottom:calc(14px + env(safe-area-inset-bottom))">v36 · Cello, pizzicato y bajo: FluidR3 GM · Piano: Salamander Grand Piano (A. Holm) · CC BY 3.0</small>
+  <small id="appVer" style="color:var(--dim);opacity:.6;font-size:10px;position:absolute;bottom:calc(14px + env(safe-area-inset-bottom))">v37 · Cello, pizzicato y bajo: FluidR3 GM · Piano: Salamander Grand Piano (A. Holm) · CC BY 3.0</small>
 </div>
 
 <script>
@@ -1323,10 +1323,6 @@ stage.addEventListener('pointerdown', e => {
   // cello: a la derecha está el arco, también en pausa (así puedes poner los dos dedos a la vez)
   if (isFree(cur) && isBowTouch(e.clientX - stage.getBoundingClientRect().left)) {
     cbow = bowNew(e.pointerId, e.clientX, localY(e));
-    // tocar el arco hace "pin" en las notas que tengas pisadas (y queda grabado)
-    const held = [...live.values()].filter(x => isFree(x.note.layer));
-    Cello.pizz(held.map(x => midiOf(x.fb, x.note.layer)));
-    if (running) for (const x of held) notes.push({ layer: x.note.layer, pts: [{ t: now(), b: x.fb }], end: now() + 0.8, rec: false, pizz: true, heldUntil: now() + 0.8 });
     return;
   }
   // En pausa: tocar una nota la selecciona para moverla o estirarla
@@ -1541,22 +1537,23 @@ const rings = new Map();       // notas de bajo que siguen vibrando después de 
 const mutesC = new Map();      // toques que están silenciando una nota de bajo
 let cbow = null, cbowLvl = 0, cbowT = 0;
 // Arco: la velocidad se calcula en cada movimiento del dedo y sube de inmediato; al parar, cae rápido
-// Arco: deslizar el dedo es lo que mantiene viva la nota (si te quedas quieto se apaga) y la altura decide el volumen
-// (arriba fuerte, abajo suave). Un toque corto en el arco es el pizzicato ("pin").
+// Arco: mientras tengas el dedo puesto la nota suena, y la altura decide el volumen (arriba fuerte, abajo suave).
+// Un toque corto (tocar y soltar rápido, sin arrastrar) es el pizzicato: el "pin" suena al soltar.
+// Para que un toque corto no suene también como arco, el arco arranca a los BOW_HOLD ms (o en cuanto arrastras).
 const BOW_TOP = 0.12, BOW_BOTTOM = 0.88; // por encima de BOW_TOP suena a tope; por debajo de BOW_BOTTOM, casi nada
+const BOW_HOLD = 120, PIZZ_MS = 180, PIZZ_PX = 12;
 const bowLevelAt = y => Math.max(0.08, Math.min(1, (H * BOW_BOTTOM - y) / (H * (BOW_BOTTOM - BOW_TOP))));
-function bowNew(id, x, y) { const t = performance.now(); return { id, x, y, h: bowLevelAt(y), mot: 0, lvl: 0, pts: [{ x, y, t }], upd: t }; }
+function bowNew(id, x, y) { const t = performance.now(); return { id, x, y, x0: x, y0: y, t0: t, song0: now(), moved: false, h: bowLevelAt(y), mot: 0, lvl: 0, upd: t }; }
 function bowUpdate(st) {
-  const now = performance.now(), dt = Math.min(0.05, (now - st.upd) / 1000); st.upd = now;
-  while (st.pts.length > 1 && st.pts[0].t < now - 150) st.pts.shift();
-  let d = 0;
-  for (let i = 1; i < st.pts.length; i++) d += Math.hypot(st.pts[i].x - st.pts[i - 1].x, st.pts[i].y - st.pts[i - 1].y);
-  const moving = d > 6 && now - st.pts[st.pts.length - 1].t < 150; // un temblor del dedo no cuenta como frotar
-  st.mot += ((moving ? 1 : 0) - st.mot) * Math.min(1, dt / (moving ? 0.04 : 0.15));
+  const t = performance.now(), dt = Math.min(0.05, (t - st.upd) / 1000); st.upd = t;
+  const on = st.moved || t - st.t0 >= BOW_HOLD;
+  st.mot += ((on ? 1 : 0) - st.mot) * Math.min(1, dt / 0.05);
   st.h += (bowLevelAt(st.y) - st.h) * Math.min(1, dt / 0.05);
   st.lvl = st.h * st.mot;
 }
-function bowStep(st, x, y) { st.x = x; st.y = y; st.pts.push({ x, y, t: performance.now() }); bowUpdate(st); }
+function bowStep(st, x, y) { st.x = x; st.y = y; if (Math.hypot(x - st.x0, y - st.y0) > PIZZ_PX) st.moved = true; bowUpdate(st); }
+// ¿el toque en el arco fue un pizzicato? (corto y sin arrastrar)
+const bowIsTap = st => !st.moved && performance.now() - st.t0 < PIZZ_MS;
 function finishRing(r, tEnd, fade, quiet) {
   const n = r.note;
   rings.delete(n);
@@ -1581,7 +1578,15 @@ function muteStart(id, r) {
 }
 function createUp(id) {
   downAt.delete(id);
-  if (cbow && cbow.id === id) { cbow = null; return; }
+  if (cbow && cbow.id === id) {
+    // toque corto: "pin" en las notas que tengas pisadas (y queda grabado en el momento del toque)
+    if (bowIsTap(cbow)) {
+      const held = [...live.values()].filter(x => isFree(x.note.layer)), t0 = cbow.song0;
+      Cello.pizz(held.map(x => midiOf(x.fb, x.note.layer)));
+      if (running) for (const x of held) notes.push({ layer: x.note.layer, pts: [{ t: t0, b: x.fb }], end: t0 + 0.8, rec: false, pizz: true, heldUntil: now() + 0.8 });
+    }
+    cbow = null; return;
+  }
   const m = mutesC.get(id);
   if (!m) return;
   mutesC.delete(id);
@@ -1638,7 +1643,7 @@ function drawCreateMarks() {
       const y = yOf(n.pts[0].b, n.layer), r = Math.min(9, bandH(n.layer) * 0.28);
       g.fillStyle = L.color; g.beginPath(); g.moveTo(x, y - r); g.lineTo(x + r, y); g.lineTo(x, y + r); g.lineTo(x - r, y); g.closePath(); g.fill();
     }
-    drawBowZone(cbowLvl, L.color, 'toca: pin · desliza: arco');
+    drawBowZone(cbowLvl, L.color, 'toca: pin · sostén: arco');
   }
 }
 
@@ -3225,7 +3230,7 @@ function gameDown(e) {
   if (!running || game.done || game.paused) return;
   const y = localY(e), x = localX(e), id = LAYERS[game.layer].id;
   // cello: a la derecha está el arco; frotar de arriba a abajo es lo que hace sonar las cuerdas
-  if (game.bowNeed && isBowTouch(x)) { game.bow = bowNew(e.pointerId, x, y); bowPizz(); return; }
+  if (game.bowNeed && isBowTouch(x)) { game.bow = bowNew(e.pointerId, x, y); return; }
   const li = Math.floor((y - game.top) / game.lh);
   if (li < 0 || li >= game.lanes.length) return;
   game.flash[li] = 1;
@@ -3283,8 +3288,8 @@ function muteDone(n, gr, li, text) {
   popup(text, '#e0d4ff', li);
 }
 // pizzicato en el juego: el toque del arco (o de la franja, en fácil) cuenta para las notas "pin" de las franjas pisadas
-function pizzAt(lanes) {
-  const t = now() - calib(); let any = false;
+function pizzAt(lanes, tSong) {
+  const t = (tSong == null ? now() : tSong) - calib(); let any = false;
   for (const n of game.pn) {
     if (n.kind !== 'pizz' || n.g.j || !lanes.has(laneOfNote(n))) continue;
     const d = Math.abs(n.pts[0].t - t);
@@ -3294,10 +3299,10 @@ function pizzAt(lanes) {
   }
   return any;
 }
-function bowPizz() {
+function bowPizz(tSong) {
   const lanes = new Set(game.fingers.values());
   for (const h of game.holds.values()) lanes.add(Math.round((h.y - game.top) / game.lh - 0.5));
-  if (!pizzAt(lanes) && lanes.size) Cello.pizz([...lanes].filter(l => l >= 0 && l < game.lanes.length).map(l => midiOf(game.lanes[l], game.layer)));
+  if (!pizzAt(lanes, tSong) && lanes.size) Cello.pizz([...lanes].filter(l => l >= 0 && l < game.lanes.length).map(l => midiOf(game.lanes[l], game.layer)));
 }
 function gameMove(e) {
   const y = localY(e), x = localX(e);
@@ -3309,7 +3314,7 @@ function gameMove(e) {
 }
 function gameUp(id) {
   game.fingers && game.fingers.delete(id);
-  if (game.bow && game.bow.id === id) { game.bow = null; return; }
+  if (game.bow && game.bow.id === id) { if (bowIsTap(game.bow)) bowPizz(game.bow.song0); game.bow = null; return; }
   const p = game.plucks.get(id);
   if (p) { game.plucks.delete(id); p.hand.done = true; finishPluck(p, 0); return; }
   const m = game.mutes.get(id);
@@ -3377,7 +3382,7 @@ function gameUpdate() {
     // aviso si tienes la nota puesta pero no estás pasando el arco
     if (game.bowNeed && anyCello && !bowing) {
       game.noBow += dt;
-      if (game.noBow > 0.45) { game.noBow = -1.2; popup('Desliza el arco', '#ffb547', game.lanes.length / 2 - 0.5); }
+      if (game.noBow > 0.45) { game.noBow = -1.2; popup('Pon el dedo en el arco', '#ffb547', game.lanes.length / 2 - 0.5); }
     } else if (game.noBow > 0) game.noBow = 0; else game.noBow = Math.min(0, game.noBow + dt);
   }
   // fin de la canción
@@ -3404,7 +3409,7 @@ function drawGame() {
     if (game.flash[i] > 0.02) { g.globalAlpha = game.flash[i] * 0.22; g.fillStyle = L.color; g.fillRect(0, game.top + i * lh, W, lh); g.globalAlpha = 1; }
   }
   // zona del arco (cello)
-  if (game.bowNeed) drawBowZone(game.bowLvl, L.color, 'toca: pin · desliza: arco');
+  if (game.bowNeed) drawBowZone(game.bowLvl, L.color, 'toca: pin · sostén: arco');
   // líneas de pulso
   g.fillStyle = 'rgba(255,255,255,0.05)';
   for (const bt of game.lv.beats) { const x = xOf(bt); if (x > -2 && x < W + 2) g.fillRect(Math.round(x), game.top, 1, lh * n); }
