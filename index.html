@@ -354,7 +354,7 @@
   <div class="dot"></div>
   <h1>Toca para empezar</h1>
   <p>Toca una franja para sonar una nota, mantén para alargarla y desliza para cambiar de nota.<br><br><strong>En iPhone:</strong> revisa que el interruptor de silencio esté apagado.</p>
-  <small id="appVer" style="color:var(--dim);opacity:.6;font-size:10px;position:absolute;bottom:calc(14px + env(safe-area-inset-bottom))">v39 · Cello, pizzicato y bajo: FluidR3 GM · Piano: Salamander Grand Piano (A. Holm) · CC BY 3.0</small>
+  <small id="appVer" style="color:var(--dim);opacity:.6;font-size:10px;position:absolute;bottom:calc(14px + env(safe-area-inset-bottom))">v40 · Cello, pizzicato y bajo: FluidR3 GM · Piano: Salamander Grand Piano (A. Holm) · CC BY 3.0</small>
 </div>
 
 <script>
@@ -1565,7 +1565,7 @@ const BOW_HOLD = 120, PIZZ_MS = 180, PIZZ_PX = 12;
 const bowLevelAt = y => Math.max(0.08, Math.min(1, (H * BOW_BOTTOM - y) / (H * (BOW_BOTTOM - BOW_TOP))));
 // Memoria del arco: si sueltas y vuelves a ponerlo en menos de BOW_GRACE ms (por ejemplo, para hacer un "pin"),
 // la nota se sostiene mientras tanto y al volver sigue al mismo volumen, sin esperar.
-const BOW_GRACE = 300;
+const BOW_GRACE = 0; // memoria del arco desactivada: al soltar, la nota se apaga (así el "pin" se oye limpio)
 function bowNew(id, x, y, mem) {
   const t = performance.now(), resumed = !!mem && t - mem.upAt < BOW_GRACE && mem.lvl > 0.02;
   return { id, x, y, x0: x, y0: y, t0: t, song0: now(), moved: false, resumed, h: bowLevelAt(y), mot: resumed ? 1 : 0, lvl: resumed ? mem.lvl : 0, upd: t };
