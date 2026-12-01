@@ -352,7 +352,7 @@
   <div class="dot"></div>
   <h1>Toca para empezar</h1>
   <p>Toca una franja para sonar una nota, mantén para alargarla y desliza para cambiar de nota.<br><br><strong>En iPhone:</strong> revisa que el interruptor de silencio esté apagado.</p>
-  <small style="color:var(--dim);opacity:.6;font-size:10px;position:absolute;bottom:calc(14px + env(safe-area-inset-bottom))">v33 · Cello y bajo: FluidR3 GM · Piano: Salamander Grand Piano (A. Holm) · CC BY 3.0</small>
+  <small style="color:var(--dim);opacity:.6;font-size:10px;position:absolute;bottom:calc(14px + env(safe-area-inset-bottom))">v34 · Cello y bajo: FluidR3 GM · Piano: Salamander Grand Piano (A. Holm) · CC BY 3.0</small>
 </div>
 
 <script>
@@ -1443,7 +1443,6 @@ const RING_S = 2.0;            // bajo: cuánto vibra sola una nota
 const SLAP_MS = 170, SLAP_PX = 22; // bajo: un jalón de al menos SLAP_PX en los primeros SLAP_MS es slap
 const MUTE_RAMP = 1.0;         // bajo: con el dedo puesto para silenciar, la nota se apaga en este tiempo
 const MUTE_TAP = 0.12;         // bajo: si el toque para silenciar dura menos que esto, es corte seco
-const BOW_FULL = 1000;         // cello: velocidad del arco (px/s) para sonar a todo volumen (lento = suave)
 const BOW_X = 0.62;            // cello: a la derecha de esta proporción del ancho está el arco
 const Bass = {
   ringing: new Set(),          // voces que siguen vibrando: una cuerda, la nota nueva apaga la anterior
@@ -1478,24 +1477,20 @@ const Bass = {
 // Cello: la velocidad del arco se calcula en cada movimiento del dedo y sube de inmediato; al parar, cae rápido
 const isBowTouch = x => x > W * BOW_X;
 function drawBowZone(lvl, color, hint) {
-  const bx = W * BOW_X;
-  g.fillStyle = color; g.globalAlpha = 0.04 + 0.16 * lvl; g.fillRect(bx, 0, W - bx, H); g.globalAlpha = 1;
+  const bx = W * BOW_X, cx = (bx + W) / 2, y0 = H * BOW_TOP, y1 = H * BOW_BOTTOM;
+  g.fillStyle = color; g.globalAlpha = 0.04 + 0.12 * lvl; g.fillRect(bx, 0, W - bx, H); g.globalAlpha = 1;
   g.strokeStyle = 'rgba(255,255,255,0.16)'; g.lineWidth = 1; g.setLineDash([6, 6]);
   g.beginPath(); g.moveTo(bx + 0.5, 0); g.lineTo(bx + 0.5, H); g.stroke(); g.setLineDash([]);
-  if (lvl > 0.01) { g.fillStyle = color; g.fillRect(W - 6, H * (1 - lvl), 6, H * lvl); }
-  // anillo guía: invita a dar vueltas y se llena con la intensidad
-  const cx = (bx + W) / 2, cy = H * 0.5, rr = Math.min((W - bx) * 0.32, 64);
-  g.lineWidth = 3; g.strokeStyle = 'rgba(255,255,255,0.12)';
-  g.beginPath(); g.arc(cx, cy, rr, 0, Math.PI * 2); g.stroke();
-  if (lvl > 0.01) {
-    g.strokeStyle = color; g.lineWidth = 3 + 5 * lvl; g.shadowColor = color; g.shadowBlur = 14 * lvl;
-    g.beginPath(); g.arc(cx, cy, rr, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * lvl); g.stroke(); g.shadowBlur = 0;
-  }
-  g.fillStyle = 'rgba(232,234,246,0.35)'; g.font = '600 20px -apple-system, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.fillText('⟳', cx, cy); g.textBaseline = 'alphabetic';
+  // carril de la perilla: lleno desde abajo hasta el volumen actual
+  g.lineCap = 'round'; g.lineWidth = 8; g.strokeStyle = 'rgba(255,255,255,0.1)';
+  g.beginPath(); g.moveTo(cx, y0); g.lineTo(cx, y1); g.stroke();
+  const yk = y1 - (y1 - y0) * lvl;
+  if (lvl > 0.01) { g.strokeStyle = color; g.shadowColor = color; g.shadowBlur = 12 * lvl; g.beginPath(); g.moveTo(cx, y1); g.lineTo(cx, yk); g.stroke(); g.shadowBlur = 0; }
+  g.lineCap = 'butt';
+  g.beginPath(); g.arc(cx, yk, 12, 0, Math.PI * 2); g.fillStyle = lvl > 0.01 ? color : 'rgba(255,255,255,0.25)'; g.fill();
   g.textAlign = 'center'; g.fillStyle = 'rgba(232,234,246,0.5)'; g.font = '700 12px -apple-system, system-ui, sans-serif';
-  g.fillText('ARCO', (bx + W) / 2, H - (hint ? 32 : 14));
-  if (hint) { g.font = '500 11px -apple-system, system-ui, sans-serif'; g.fillText(hint, (bx + W) / 2, H - 16); }
+  g.fillText('ARCO', cx, y0 - 22); g.font = '500 11px -apple-system, system-ui, sans-serif';
+  g.fillText('fuerte', cx, y0 - 8); g.fillText(hint, cx, y1 + 22);
   g.textAlign = 'left';
 }
 
@@ -1505,38 +1500,16 @@ const rings = new Map();       // notas de bajo que siguen vibrando después de 
 const mutesC = new Map();      // toques que están silenciando una nota de bajo
 let cbow = null, cbowLvl = 0, cbowT = 0;
 // Arco: la velocidad se calcula en cada movimiento del dedo y sube de inmediato; al parar, cae rápido
-function bowNew(id, x, y, ts, lvl) { return { id, pts: [{ x, y, t: performance.now() }], lvl, upd: performance.now() }; }
-// velocidad = recorrido del dedo en los últimos BOW_WIN ms (en cualquier dirección). Así no salta con cada evento
-// y, si frenas, baja de a poco durante esa ventana.
-const BOW_WIN = 300; // larga para que las puntas de un óvalo o un círculo no hagan bajar el volumen
-function bowSpeed(st) {
-  const now = performance.now(), from = now - BOW_WIN;
-  while (st.pts.length > 1 && st.pts[1].t < from) st.pts.shift();
-  let d = 0, first = null;
-  for (let i = 1; i < st.pts.length; i++) if (st.pts[i].t >= from) { if (first === null) first = st.pts[i - 1].t; d += Math.hypot(st.pts[i].x - st.pts[i - 1].x, st.pts[i].y - st.pts[i - 1].y); }
-  // al arrancar se divide por el tiempo real que lleva moviéndose, así la nota responde de inmediato
-  const span = first === null ? BOW_WIN : Math.max(40, Math.min(BOW_WIN, now - Math.max(first, from)));
-  return d / (span / 1000);
-}
-// el volumen sigue a la velocidad con inercia, como un arco de verdad: sube rápido cuando aceleras,
-// baja despacio mientras sigas moviendo el dedo (cambiar de sentido o frenar un instante no corta)
-// y se desvanece solo cuando el dedo se queda quieto
+// Arco como perilla: la altura del dedo en la zona del arco es el volumen (arriba fuerte, abajo se apaga).
+// No hace falta mover el dedo: lo dejas donde quieras y el volumen se queda ahí.
+const BOW_TOP = 0.12, BOW_BOTTOM = 0.88; // por encima de BOW_TOP suena a tope; por debajo de BOW_BOTTOM, silencio
+const bowLevelAt = y => Math.max(0, Math.min(1, (H * BOW_BOTTOM - y) / (H * (BOW_BOTTOM - BOW_TOP))));
+function bowNew(id, x, y, ts, lvl) { return { id, y, lvl, upd: performance.now() }; }
 function bowUpdate(st) {
   const now = performance.now(), dt = Math.min(0.05, (now - st.upd) / 1000); st.upd = now;
-  const last = st.pts[st.pts.length - 1], sp = bowSpeed(st);
-  const moving = last && now - last.t < 120 && sp > 40; // un dedo apoyado que apenas tiembla cuenta como quieto
-  const tgt = moving ? Math.min(1, sp / BOW_FULL) : 0;
-  const tau = tgt > st.lvl ? 0.12 : moving ? 0.9 : 0.15; // subir, bajar mientras te mueves, apagarse al parar
-  st.lvl += (tgt - st.lvl) * Math.min(1, dt / tau);
+  st.lvl += (bowLevelAt(st.y) - st.lvl) * Math.min(1, dt / 0.04); // suavizado mínimo, solo para el temblor del dedo
 }
-function bowStep(st, x, y) {
-  const now = performance.now(), last = st.pts[st.pts.length - 1];
-  // si el dedo estuvo quieto, este movimiento empieza un trazo nuevo (para que arranque de inmediato)
-  if (!last || now - last.t > 80) st.pts = [{ x, y, t: now - 16 }];
-  else st.pts.push({ x, y, t: now });
-  bowUpdate(st);
-}
-function bowDecay(st) { bowUpdate(st); }
+function bowStep(st, x, y) { st.y = y; bowUpdate(st); }
 function finishRing(r, tEnd, fade, quiet) {
   const n = r.note;
   rings.delete(n);
@@ -1572,7 +1545,7 @@ function createUp(id) {
 // cada cuadro: notas de bajo que se apagaron solas y nivel del arco del cello
 function createTick(dt) {
   for (const r of [...rings.values()]) if (running && now() - r.note.pts[0].t >= RING_S) finishRing(r, r.note.pts[0].t + RING_S, 0, true);
-  if (cbow) { bowDecay(cbow); cbowLvl = cbow.lvl; } else cbowLvl += (0 - cbowLvl) * Math.min(1, dt / 0.22);
+  if (cbow) { bowUpdate(cbow); cbowLvl = cbow.lvl; } else cbowLvl += (0 - cbowLvl) * Math.min(1, dt / 0.22);
   for (const s of live.values()) {
     if (!isFree(s.note.layer)) continue;
     // si nunca usaste el arco en esta nota suena entera; desde que lo usas, manda el arco
@@ -1614,7 +1587,7 @@ function drawCreateMarks() {
       }
     }
   }
-  if (isFree(cur)) drawBowZone(cbowLvl, L.color, 'gira el dedo');
+  if (isFree(cur)) drawBowZone(cbowLvl, L.color, 'suave · se apaga');
 }
 
 function scrollTo(t) {
@@ -3290,7 +3263,7 @@ function gameUpdate() {
   game.flash = game.flash.map(f => f * 0.85);
   // arco: la velocidad con que frotas es la intensidad; si te quedas quieto, el cello se apaga
   if (game.bowNeed) {
-    if (game.bow) { bowDecay(game.bow); game.bowLvl = game.bow.lvl; } else game.bowLvl += (0 - game.bowLvl) * Math.min(1, dt / 0.22);
+    if (game.bow) { bowUpdate(game.bow); game.bowLvl = game.bow.lvl; } else game.bowLvl += (0 - game.bowLvl) * Math.min(1, dt / 0.22);
   }
   for (const p of game.plucks.values()) if (!p.done && Bass.slapExpired(p.hand)) finishPluck(p, 0);
   if (running && !counting()) {
@@ -3324,7 +3297,7 @@ function gameUpdate() {
     // aviso si tienes la nota puesta pero no estás pasando el arco
     if (game.bowNeed && anyCello && !bowing) {
       game.noBow += dt;
-      if (game.noBow > 0.45) { game.noBow = -1.2; popup('Frota el arco', '#ffb547', game.lanes.length / 2 - 0.5); }
+      if (game.noBow > 0.45) { game.noBow = -1.2; popup('Pon el dedo en el arco', '#ffb547', game.lanes.length / 2 - 0.5); }
     } else if (game.noBow > 0) game.noBow = 0; else game.noBow = Math.min(0, game.noBow + dt);
   }
   // fin de la canción
@@ -3351,7 +3324,7 @@ function drawGame() {
     if (game.flash[i] > 0.02) { g.globalAlpha = game.flash[i] * 0.22; g.fillStyle = L.color; g.fillRect(0, game.top + i * lh, W, lh); g.globalAlpha = 1; }
   }
   // zona del arco (cello)
-  if (game.bowNeed) drawBowZone(game.bowLvl, L.color, 'gira el dedo');
+  if (game.bowNeed) drawBowZone(game.bowLvl, L.color, 'suave · se apaga');
   // líneas de pulso
   g.fillStyle = 'rgba(255,255,255,0.05)';
   for (const bt of game.lv.beats) { const x = xOf(bt); if (x > -2 && x < W + 2) g.fillRect(Math.round(x), game.top, 1, lh * n); }
