@@ -352,7 +352,7 @@
   <div class="dot"></div>
   <h1>Toca para empezar</h1>
   <p>Toca una franja para sonar una nota, mantén para alargarla y desliza para cambiar de nota.<br><br><strong>En iPhone:</strong> revisa que el interruptor de silencio esté apagado.</p>
-  <small style="color:var(--dim);opacity:.6;font-size:10px;position:absolute;bottom:calc(14px + env(safe-area-inset-bottom))">v31 · Cello y bajo: FluidR3 GM · Piano: Salamander Grand Piano (A. Holm) · CC BY 3.0</small>
+  <small style="color:var(--dim);opacity:.6;font-size:10px;position:absolute;bottom:calc(14px + env(safe-area-inset-bottom))">v32 · Cello y bajo: FluidR3 GM · Piano: Salamander Grand Piano (A. Holm) · CC BY 3.0</small>
 </div>
 
 <script>
@@ -1483,6 +1483,16 @@ function drawBowZone(lvl, color, hint) {
   g.strokeStyle = 'rgba(255,255,255,0.16)'; g.lineWidth = 1; g.setLineDash([6, 6]);
   g.beginPath(); g.moveTo(bx + 0.5, 0); g.lineTo(bx + 0.5, H); g.stroke(); g.setLineDash([]);
   if (lvl > 0.01) { g.fillStyle = color; g.fillRect(W - 6, H * (1 - lvl), 6, H * lvl); }
+  // anillo guía: invita a dar vueltas y se llena con la intensidad
+  const cx = (bx + W) / 2, cy = H * 0.5, rr = Math.min((W - bx) * 0.32, 64);
+  g.lineWidth = 3; g.strokeStyle = 'rgba(255,255,255,0.12)';
+  g.beginPath(); g.arc(cx, cy, rr, 0, Math.PI * 2); g.stroke();
+  if (lvl > 0.01) {
+    g.strokeStyle = color; g.lineWidth = 3 + 5 * lvl; g.shadowColor = color; g.shadowBlur = 14 * lvl;
+    g.beginPath(); g.arc(cx, cy, rr, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * lvl); g.stroke(); g.shadowBlur = 0;
+  }
+  g.fillStyle = 'rgba(232,234,246,0.35)'; g.font = '600 20px -apple-system, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText('⟳', cx, cy); g.textBaseline = 'alphabetic';
   g.textAlign = 'center'; g.fillStyle = 'rgba(232,234,246,0.5)'; g.font = '700 12px -apple-system, system-ui, sans-serif';
   g.fillText('ARCO', (bx + W) / 2, H - (hint ? 32 : 14));
   if (hint) { g.font = '500 11px -apple-system, system-ui, sans-serif'; g.fillText(hint, (bx + W) / 2, H - 16); }
@@ -1508,11 +1518,16 @@ function bowSpeed(st) {
   const span = first === null ? BOW_WIN : Math.max(40, Math.min(BOW_WIN, now - Math.max(first, from)));
   return d / (span / 1000);
 }
-// el volumen sigue a la velocidad: sube rápido cuando aceleras y se desvanece suave cuando frenas
+// el volumen sigue a la velocidad con inercia, como un arco de verdad: sube rápido cuando aceleras,
+// baja despacio mientras sigas moviendo el dedo (cambiar de sentido o frenar un instante no corta)
+// y se desvanece solo cuando el dedo se queda quieto
 function bowUpdate(st) {
   const now = performance.now(), dt = Math.min(0.05, (now - st.upd) / 1000); st.upd = now;
-  const tgt = Math.min(1, bowSpeed(st) / BOW_FULL);
-  st.lvl += (tgt - st.lvl) * Math.min(1, dt / (tgt > st.lvl ? 0.035 : 0.22));
+  const last = st.pts[st.pts.length - 1], sp = bowSpeed(st);
+  const moving = last && now - last.t < 120 && sp > 40; // un dedo apoyado que apenas tiembla cuenta como quieto
+  const tgt = moving ? Math.min(1, sp / BOW_FULL) : 0;
+  const tau = tgt > st.lvl ? 0.05 : moving ? 0.5 : 0.15;
+  st.lvl += (tgt - st.lvl) * Math.min(1, dt / tau);
 }
 function bowStep(st, x, y) {
   const now = performance.now(), last = st.pts[st.pts.length - 1];
@@ -1599,7 +1614,7 @@ function drawCreateMarks() {
       }
     }
   }
-  if (isFree(cur)) drawBowZone(cbowLvl, L.color, 'frota o gira ⟳');
+  if (isFree(cur)) drawBowZone(cbowLvl, L.color, 'gira el dedo');
 }
 
 function scrollTo(t) {
@@ -3336,7 +3351,7 @@ function drawGame() {
     if (game.flash[i] > 0.02) { g.globalAlpha = game.flash[i] * 0.22; g.fillStyle = L.color; g.fillRect(0, game.top + i * lh, W, lh); g.globalAlpha = 1; }
   }
   // zona del arco (cello)
-  if (game.bowNeed) drawBowZone(game.bowLvl, L.color, 'frota o gira ⟳');
+  if (game.bowNeed) drawBowZone(game.bowLvl, L.color, 'gira el dedo');
   // líneas de pulso
   g.fillStyle = 'rgba(255,255,255,0.05)';
   for (const bt of game.lv.beats) { const x = xOf(bt); if (x > -2 && x < W + 2) g.fillRect(Math.round(x), game.top, 1, lh * n); }
