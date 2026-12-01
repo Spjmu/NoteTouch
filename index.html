@@ -352,7 +352,7 @@
   <div class="dot"></div>
   <h1>Toca para empezar</h1>
   <p>Toca una franja para sonar una nota, mantén para alargarla y desliza para cambiar de nota.<br><br><strong>En iPhone:</strong> revisa que el interruptor de silencio esté apagado.</p>
-  <small style="color:var(--dim);opacity:.6;font-size:10px;position:absolute;bottom:calc(14px + env(safe-area-inset-bottom))">v32 · Cello y bajo: FluidR3 GM · Piano: Salamander Grand Piano (A. Holm) · CC BY 3.0</small>
+  <small style="color:var(--dim);opacity:.6;font-size:10px;position:absolute;bottom:calc(14px + env(safe-area-inset-bottom))">v33 · Cello y bajo: FluidR3 GM · Piano: Salamander Grand Piano (A. Holm) · CC BY 3.0</small>
 </div>
 
 <script>
@@ -1508,7 +1508,7 @@ let cbow = null, cbowLvl = 0, cbowT = 0;
 function bowNew(id, x, y, ts, lvl) { return { id, pts: [{ x, y, t: performance.now() }], lvl, upd: performance.now() }; }
 // velocidad = recorrido del dedo en los últimos BOW_WIN ms (en cualquier dirección). Así no salta con cada evento
 // y, si frenas, baja de a poco durante esa ventana.
-const BOW_WIN = 200; // larga para que las puntas de un óvalo o un círculo no hagan bajar el volumen
+const BOW_WIN = 300; // larga para que las puntas de un óvalo o un círculo no hagan bajar el volumen
 function bowSpeed(st) {
   const now = performance.now(), from = now - BOW_WIN;
   while (st.pts.length > 1 && st.pts[1].t < from) st.pts.shift();
@@ -1526,7 +1526,7 @@ function bowUpdate(st) {
   const last = st.pts[st.pts.length - 1], sp = bowSpeed(st);
   const moving = last && now - last.t < 120 && sp > 40; // un dedo apoyado que apenas tiembla cuenta como quieto
   const tgt = moving ? Math.min(1, sp / BOW_FULL) : 0;
-  const tau = tgt > st.lvl ? 0.05 : moving ? 0.5 : 0.15;
+  const tau = tgt > st.lvl ? 0.12 : moving ? 0.9 : 0.15; // subir, bajar mientras te mueves, apagarse al parar
   st.lvl += (tgt - st.lvl) * Math.min(1, dt / tau);
 }
 function bowStep(st, x, y) {
