@@ -1,5 +1,13 @@
 # Versiones de NoteTouch
 
+## v0.6.0 — cello con arco de verdad y pizzicato (30 de noviembre de 2026)
+
+- El cello solo suena con el arco: pisar la nota elige la altura, pero no la hace sonar.
+- Tocar el arco hace "pin" (pizzicato, con sonidos reales de cuerdas pellizcadas de FluidR3 GM).
+- Deslizar en el arco mantiene la nota viva; la altura del dedo decide el volumen. Si te quedas quieto, se apaga.
+- Ievan Polkka: las partes B del cello son en pizzicato. El rey de la montaña: la primera vuelta es en pizzicato, como en el original de Grieg.
+- La app se actualiza sola al abrirla; el link no cambia nunca.
+
 ## v0.5.0 — bajo y cello nuevos también en Crear (27 de noviembre de 2026)
 
 - Bajo en Crear: la nota vibra sola al soltar; con un jalón rápido al tocar sale el slap; tocar su barra la silencia (toque corto = corte seco, dejar el dedo = apagado suave). Todo queda grabado y suena igual al reproducir y al jugar la canción.
