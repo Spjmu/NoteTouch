@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -116,6 +117,7 @@
   #play svg { width:28px; height:28px; }
   #time { font-variant-numeric:tabular-nums; color:var(--txt); font-size:14px; width:40px; text-align:center; }
 
+  #updBtn { position:fixed; left:50%; transform:translateX(-50%); top:calc(10px + env(safe-area-inset-top)); z-index:30; padding:10px 16px; border-radius:20px; border:none; background:var(--accent); color:#0b0d17; font:700 13px -apple-system, system-ui, sans-serif; box-shadow:0 6px 20px rgba(0,0,0,.4); cursor:pointer; white-space:nowrap; }
   /* ---- Modo jugar ---- */
   #app.playing #top, #app.playing #timeline, #app.playing #bar { display:none; }
   #app.playing { padding-top:calc(52px + env(safe-area-inset-top)); }
@@ -352,7 +354,7 @@
   <div class="dot"></div>
   <h1>Toca para empezar</h1>
   <p>Toca una franja para sonar una nota, mantén para alargarla y desliza para cambiar de nota.<br><br><strong>En iPhone:</strong> revisa que el interruptor de silencio esté apagado.</p>
-  <small style="color:var(--dim);opacity:.6;font-size:10px;position:absolute;bottom:calc(14px + env(safe-area-inset-bottom))">v34 · Cello y bajo: FluidR3 GM · Piano: Salamander Grand Piano (A. Holm) · CC BY 3.0</small>
+  <small id="appVer" style="color:var(--dim);opacity:.6;font-size:10px;position:absolute;bottom:calc(14px + env(safe-area-inset-bottom))">v35 · Cello y bajo: FluidR3 GM · Piano: Salamander Grand Piano (A. Holm) · CC BY 3.0</small>
 </div>
 
 <script>
@@ -3633,6 +3635,33 @@ $('vLevel').onclick = async () => {
   lv.title = ($('vSong').value.trim() || 'Mi canción').slice(0, 40);
   await shareText('Hice esta canción en NoteTouch. Tócala y a ver cuánto sacas:', await levelLink(lv));
 };
+
+// ---------- Siempre la última versión ----------
+// El link nunca cambia. Al abrir la app, y cada vez que vuelves a ella, se revisa si ya hay una versión más nueva
+// publicada. En la pantalla de inicio se carga sola; si estás usando la app, aparece un botón para actualizar.
+const APP_VER = +((document.getElementById('appVer') || {}).textContent || '').replace(/^\D*(\d+).*$/s, '$1') || 0;
+if (/[?&]v=\d+/.test(location.search)) window.history.replaceState(null, '', location.pathname + location.hash); // limpia el link
+let updateShown = false;
+async function checkUpdate() {
+  try {
+    const r = await fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' });
+    const m = (await r.text()).match(/id="appVer"[^>]*>v(\d+)/);
+    if (!m || +m[1] <= APP_VER) return;
+    // si ya intentamos cargar esa versión y el servidor aún no la entrega, no insistir (evita recargas en bucle)
+    let tried = null; try { tried = sessionStorage.getItem('ntUpd'); sessionStorage.setItem('ntUpd', m[1]); } catch (e) {}
+    if (tried === m[1]) return;
+    const fresh = location.pathname + '?v=' + m[1] + location.hash;
+    if (document.getElementById('start')) { location.replace(fresh); return; }
+    if (updateShown) return;
+    updateShown = true;
+    const b = document.createElement('button');
+    b.id = 'updBtn'; b.textContent = 'Hay una versión nueva · Actualizar';
+    b.onclick = async () => { b.textContent = 'Guardando…'; try { if (!game.save) await saveSong(); } catch (e) {} location.replace(fresh); };
+    document.body.appendChild(b);
+  } catch (e) { /* sin conexión: sigue con la versión que tienes */ }
+}
+checkUpdate();
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkUpdate(); });
 
 // ---------- Arranque ----------
 document.getElementById('start').addEventListener('click', e => {
