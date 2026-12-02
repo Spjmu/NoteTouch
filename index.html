@@ -354,7 +354,7 @@
   <div class="dot"></div>
   <h1>Toca para empezar</h1>
   <p>Toca una franja para sonar una nota, mantén para alargarla y desliza para cambiar de nota.<br><br><strong>En iPhone:</strong> revisa que el interruptor de silencio esté apagado.</p>
-  <small id="appVer" style="color:var(--dim);opacity:.6;font-size:10px;position:absolute;bottom:calc(14px + env(safe-area-inset-bottom))">v43 · Cello, pizzicato, bajo, slap y pop: FluidR3 GM · Piano: Salamander Grand Piano (A. Holm) · CC BY 3.0</small>
+  <small id="appVer" style="color:var(--dim);opacity:.6;font-size:10px;position:absolute;bottom:calc(14px + env(safe-area-inset-bottom))">v44 · Cello, pizzicato, bajo, slap y pop: FluidR3 GM · Piano: Salamander Grand Piano (A. Holm) · CC BY 3.0</small>
 </div>
 
 <script>
@@ -1381,7 +1381,13 @@ stage.addEventListener('pointerdown', e => {
   if (running) {
     const x = e.clientX - stage.getBoundingClientRect().left;
     // bajo: tocar la barra de una nota que sigue vibrando la silencia
-    if (LAYERS[cur].id === 'bass') { const r = ringAt(x, localY(e)); if (r) { muteStart(e.pointerId, r); return; } }
+    // bajo: tocar a la izquierda de la línea apaga en seco lo que esté sonando (no toca una nota nueva)
+    if (LAYERS[cur].id === 'bass' && Bass.isMuteTouch(x)) {
+      for (const [lid, sv] of [...live]) if (sv.bass) endTouch(lid);
+      for (const r of [...rings.values()]) finishRing(r, now(), 0);
+      mutesC.set(e.pointerId, { done: true });
+      return;
+    }
     startNote(e.pointerId, localY(e)); return;
   }
   // En pausa espera un instante: si el dedo se va de lado es arrastrar el tiempo, si no, es una nota
@@ -1519,7 +1525,7 @@ const RING_SLAP = 1.0;         // bajo: el slap vibra menos (es golpe y ritmo)
 const SLAP_GAIN = 3.2;         // bajo: volumen de las grabaciones de slap respecto al bajo normal
 const SLAP_MS = 170, SLAP_PX = 22; // bajo: un jalón de al menos SLAP_PX en los primeros SLAP_MS es slap
 const MUTE_RAMP = 1.0;         // bajo: con el dedo puesto para silenciar, la nota se apaga en este tiempo
-const MUTE_TAP = 0.12;         // bajo: si el toque para silenciar dura menos que esto, es corte seco
+const MUTE_MARGIN = 28;        // bajo: los toques hasta esta distancia a la izquierda de la línea siguen siendo notas
 const BOW_X = 0.62;            // cello: a la derecha de esta proporción del ancho está el arco
 const Bass = {
   ringing: new Set(),          // voces que siguen vibrando: una cuerda, la nota nueva apaga la anterior
@@ -1549,10 +1555,19 @@ const Bass = {
   muteBegin(voice) { this.ringing.delete(voice); voice.mute(MUTE_RAMP); return { voice, ms: performance.now() }; },
   muteEnd(m) { if (!m.ended) { m.ended = true; m.voice.mute(0.03); } return (performance.now() - m.ms) / 1000; },
   cut(voice) { this.ringing.delete(voice); voice.mute(0.03); },
+  // zona para apagar: todo lo que queda a la izquierda de la línea (con un margen para los toques sobre la línea)
+  isMuteTouch(x) { return x < W * PLAYHEAD - MUTE_MARGIN; },
   silence() { for (const v of this.ringing) v.mute(0.08); this.ringing.clear(); },
 };
 // Cello: la velocidad del arco se calcula en cada movimiento del dedo y sube de inmediato; al parar, cae rápido
 const isBowTouch = x => x > W * BOW_X;
+// sombra de la zona para apagar el bajo (izquierda de la línea); más visible cuando hay algo que apagar
+function drawMuteZone(strength) {
+  const x1 = W * PLAYHEAD - MUTE_MARGIN;
+  g.fillStyle = '#e0d4ff'; g.globalAlpha = 0.03 + 0.09 * strength; g.fillRect(0, 0, x1, H); g.globalAlpha = 1;
+  g.textAlign = 'center'; g.fillStyle = 'rgba(224,212,255,' + (0.3 + 0.5 * strength).toFixed(2) + ')';
+  g.font = '700 12px -apple-system, system-ui, sans-serif'; g.fillText('APAGAR', x1 / 2, H - 16); g.textAlign = 'left';
+}
 const GLISS_MIN = 0.4, GLISS_MAX = 1.5, GLISS_T = 0.25; // glissando: moverse entre estas velocidades (franjas/s) durante GLISS_T s
 const Cello = {
   // toque en el arco: pizzicato en cada nota pisada (midis), suena una vez y se apaga sola
@@ -1699,6 +1714,7 @@ function drawCreateMarks() {
   if (game.active || game.preview) return;
   const L = LAYERS[cur];
   if (L.id === 'bass') {
+    if (running) drawMuteZone(rings.size || [...live.values()].some(x => x.bass) ? 1 : 0);
     for (const n of notes) {
       if (n.layer !== cur) continue;
       const xs = xOf(n.pts[0].t), end = n.rec ? songTime : n.end, xe = xOf(end);
@@ -3318,6 +3334,8 @@ function gameDown(e) {
   const y = localY(e), x = localX(e), id = LAYERS[game.layer].id;
   // cello: a la derecha está el arco; frotar de arriba a abajo es lo que hace sonar las cuerdas
   if (game.bowNeed && isBowTouch(x)) { game.bow = bowNew(e.pointerId, x, y, game.bowMem); return; }
+  // bajo: tocar a la izquierda de la línea apaga en seco (cuenta para la marca de corte que esté llegando)
+  if (id === 'bass' && Bass.isMuteTouch(x)) { bassMuteTap(); return; }
   const li = Math.floor((y - game.top) / game.lh);
   if (li < 0 || li >= game.lanes.length) return;
   game.flash[li] = 1;
@@ -3329,7 +3347,6 @@ function gameDown(e) {
   for (const n of game.pn) {
     if (laneOfNote(n) !== li) continue;
     if (!n.g.j && !n.g.pending && n.kind !== 'pizz') { const d = Math.abs(n.pts[0].t - t); if (d <= game.win.o && d < bd) { best = n; bd = d; isMute = false; } }
-    else if (n.mute && !n.mute.done && n.g.voice) { const d = Math.abs(n.mute.t - t); if (d <= game.win.o && d < bd) { best = n; bd = d; isMute = true; } }
   }
   if (!best) return; // tocar sin nota no castiga: solo se ilumina la franja
   const gr = bd <= game.win.p ? 'p' : bd <= game.win.g ? 'g' : 'o';
@@ -3368,6 +3385,13 @@ function finishPluck(p, vel) {
     else if (!ok) popup(n.needSlap === 'up' ? 'Era hacia arriba' : 'Era hacia abajo', '#ffb547', p.li - 0.5);
   }
   if (vel > 0 && (!n.needSlap || dir === n.needSlap)) { game.score += Math.round(60 * vel) * mult(); popup(dir === 'up' ? '¡Pop!' : '¡Slap!', dir === 'up' ? '#7ef0ff' : '#ffd65c', p.li - 0.5); }
+}
+function bassMuteTap() {
+  const t = now() - calib();
+  let best = null, bd = 9;
+  for (const n of game.pn) if (n.mute && !n.mute.done && n.g.voice) { const d = Math.abs(n.mute.t - t); if (d <= game.win.o && d < bd) { best = n; bd = d; } }
+  if (best) { muteDown(best, null, bd <= game.win.p ? 'p' : bd <= game.win.g ? 'g' : 'o', laneOfNote(best)); return; }
+  for (const n of game.ringing) if (n.g.voice) { Bass.cut(n.g.voice); n.g.voice = null; } // sin marca: igual apaga, pero no suma
 }
 // Silenciar: tocar la barra al final de la nota la corta en seco
 function muteDown(n, pid, gr, li) {
@@ -3501,6 +3525,7 @@ function drawGame() {
   }
   // zona del arco (cello)
   if (game.bowNeed) drawBowZone(game.bowLvl, L.color, 'toca: pin · sostén: arco');
+  if (L.id === 'bass' && game.diff !== 'easy') { const tn = songTime; drawMuteZone(game.pn.some(n => n.mute && !n.mute.done && n.g.voice && Math.abs(n.mute.t - tn) < 0.5) ? 1 : 0); }
   // líneas de pulso
   g.fillStyle = 'rgba(255,255,255,0.05)';
   for (const bt of game.lv.beats) { const x = xOf(bt); if (x > -2 && x < W + 2) g.fillRect(Math.round(x), game.top, 1, lh * n); }
