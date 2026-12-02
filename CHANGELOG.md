@@ -1,5 +1,14 @@
 # Versiones de NoteTouch
 
+## v0.7.0 — bajo con slap y pop, canciones que aprovechan cada instrumento (1 de diciembre de 2026)
+
+- Bajo: jalón hacia abajo = slap (pulgar), hacia arriba = pop, con grabaciones reales distintas (FluidR3 GM Slap Bass 1 y 2). El slap vibra menos que la nota normal.
+- Bajo: deslizar entre notas manteniendo el dedo; silenciar siempre en seco tocando la barra.
+- Juego: las notas de bajo piden dirección (estrella amarilla con flecha abajo = slap, celeste con flecha arriba = pop).
+- Cello: pisar no suena; toque corto en el arco = pizzicato; sostener = arco con volumen por altura; cambio de nota limpio y glissando solo al deslizar despacio.
+- Canciones: el bajo alterna slap y pop y tiene deslizamientos; el cello combina arco, pizzicato, doble cuerda y un glissando final.
+- Se ocultó el Sinte.
+
 ## v0.6.0 — cello con arco de verdad y pizzicato (30 de noviembre de 2026)
 
 - El cello solo suena con el arco: pisar la nota elige la altura, pero no la hace sonar.
