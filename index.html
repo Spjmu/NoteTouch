@@ -14,7 +14,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <meta name="apple-mobile-web-app-title" content="NoteTouch">
 <style>
-  :root { --bg:#0b0d17; --bar:#12152a; --line:#1f2342; --txt:#e8eaf6; --dim:#7c82a8; --accent:#4de1ff; }
+  :root { --bg:#0b0d17; --bar:#12152a; --line:#1f2342; --txt:#e8eaf6; --dim:#9aa1c7; --accent:#4de1ff; }
   * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
   html, body { height:100%; background:var(--bg); color:var(--txt); font-family:-apple-system, system-ui, "Segoe UI", sans-serif; overflow:hidden; overscroll-behavior:none; }
   #app { position:fixed; inset:0; display:flex; flex-direction:column; padding-top:env(safe-area-inset-top); }
@@ -22,23 +22,53 @@
   canvas { position:absolute; inset:0; width:100%; height:100%; display:block; }
   #bar { height:calc(68px + env(safe-area-inset-bottom)); padding:0 8px env(safe-area-inset-bottom); background:var(--bar); border-top:1px solid var(--line); display:flex; align-items:center; gap:2px; touch-action:manipulation; }
   #bar .grp { display:flex; align-items:center; gap:4px; }
-  @media (max-width:499px) { #layers button:not([aria-pressed="true"]) span { display:none; } #layers button:not([aria-pressed="true"]) { flex:0 0 44px; } }
+  @media (max-width:359px) { #layers button:not([aria-pressed="true"]) span { display:none; } #layers button:not([aria-pressed="true"]) { flex:0 0 44px; } }
   @media (max-width:359px) { #bar button span { display:none; } #bar .grp { gap:0; } }
   #bar .sep { flex:1; display:flex; justify-content:center; }
   #bar .sep::before { content:""; width:1px; height:32px; background:var(--line); }
-  #bar button { background:none; border:none; color:var(--txt); min-width:46px; padding:0 3px; height:58px; border-radius:12px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; cursor:pointer; font:500 10px -apple-system, system-ui, sans-serif; }
-  #bar button span { color:var(--dim); white-space:nowrap; }
+  #bar button { background:none; border:none; color:var(--txt); min-width:48px; padding:0 2px; height:58px; border-radius:12px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; cursor:pointer; font:600 11px -apple-system, system-ui, sans-serif; }
+  #bar button span { color:#c3c7e3; white-space:nowrap; }
+  #bar #loopBtn[aria-pressed="true"], #bar #loopBtn[aria-pressed="true"] span { color:#7ef0c0; }
   #bar button:active { background:var(--line); }
   #bar button:disabled { opacity:.3; }
   #bar #play { min-width:50px; width:50px; height:50px; border-radius:50%; background:var(--accent); color:#0b0d17; margin:0 4px; }
   #bar #play:active { background:#b8f4ff; }
   #bar #clear svg { width:20px; height:20px; }
-  #top { display:flex; align-items:center; background:var(--bar); border-bottom:1px solid var(--line); padding-right:6px; }
-  #top #layers { flex:1; border-bottom:none; }
-  #clearAll { background:none; border:none; color:var(--dim); width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; cursor:pointer; }
-  #clearAll:active { background:var(--line); }
-  #clearAll:disabled { opacity:.3; }
-  #clearAll svg { width:20px; height:20px; fill:currentColor; }
+  #top { display:flex; flex-direction:column; background:var(--bar); border-bottom:1px solid var(--line); }
+  #top #layers { border-bottom:none; }
+  .tbar { height:48px; display:flex; align-items:center; gap:6px; padding:0 8px 0 4px; }
+  .iconBtn { width:44px; height:44px; border-radius:12px; border:none; background:none; color:var(--txt); display:flex; align-items:center; justify-content:center; cursor:pointer; flex:0 0 44px; }
+  .iconBtn svg { width:24px; height:24px; fill:currentColor; }
+  .iconBtn:active, .xBtn:active { background:var(--line); }
+  .songName { flex:1; min-width:0; background:none; border:none; color:var(--txt); font:700 16px -apple-system, system-ui, sans-serif; text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer; padding:6px 4px; }
+  .pillBtn { height:36px; padding:0 14px 0 10px; border-radius:18px; border:1px solid var(--accent); background:rgba(77,225,255,.12); color:var(--accent); display:flex; align-items:center; gap:6px; font:700 14px -apple-system, system-ui, sans-serif; cursor:pointer; }
+  .pillBtn svg { width:18px; height:18px; fill:currentColor; }
+  .xBtn { width:40px; height:40px; border-radius:20px; border:none; background:rgba(255,255,255,.06); color:var(--txt); display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0; }
+  .xBtn svg { width:20px; height:20px; fill:currentColor; }
+  .xBtn.corner { position:absolute; top:10px; right:10px; }
+  .optRow { display:flex; align-items:center; gap:14px; width:100%; height:54px; padding:0 6px; border:none; border-bottom:1px solid var(--line); background:none; color:var(--txt); font:500 16px -apple-system, system-ui, sans-serif; text-align:left; cursor:pointer; }
+  .optRow:last-child { border-bottom:none; }
+  .optRow svg { width:22px; height:22px; fill:currentColor; flex:0 0 22px; color:var(--dim); }
+  .optRow span { flex:1; }
+  .optRow.danger, .optRow.danger svg { color:#ff6b84; }
+  .optRow:disabled { opacity:.35; }
+  .optRow .sw { width:44px; height:26px; border-radius:13px; background:var(--line); position:relative; transition:background .2s; }
+  .optRow .sw::after { content:""; position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:50%; background:#fff; transition:transform .2s; }
+  .optRow[aria-pressed="true"] .sw { background:var(--accent); }
+  .optRow[aria-pressed="true"] .sw::after { transform:translateX(18px); }
+  .shareCard { display:flex; flex-direction:column; gap:4px; width:100%; text-align:left; padding:16px; margin-bottom:10px; border-radius:16px; border:1px solid var(--line); background:#0b0d17; color:var(--txt); cursor:pointer; }
+  .shareCard b { font-size:16px; }
+  .shareCard span { font-size:13px; color:var(--dim); line-height:1.35; }
+  .shareCard:active { border-color:var(--accent); }
+  .linkBtn { background:none; border:none; color:var(--accent); font:600 13px -apple-system, system-ui, sans-serif; cursor:pointer; padding:4px 0 4px 8px; float:right; }
+  .tutBox { position:relative; }
+  .tutStep { color:var(--dim); font-size:12px; letter-spacing:.5px; margin-bottom:8px; }
+  .tutArt { height:150px; border-radius:14px; background:#0b0d17; margin-bottom:14px; position:relative; overflow:hidden; }
+  .tutArt svg { width:100%; height:100%; display:block; }
+  #tut h2 { font-size:19px; margin-bottom:6px; }
+  .tutTxt { color:var(--dim); font-size:15px; line-height:1.45; margin-bottom:16px; min-height:44px; }
+  .homeHint { color:var(--dim); font-size:13px; margin-top:6px; text-align:center; }
+  #home .ver { position:absolute; bottom:calc(12px + env(safe-area-inset-bottom)); left:16px; right:16px; text-align:center; color:var(--dim); opacity:.7; font-size:11px; }
   #confirm { position:fixed; inset:0; z-index:20; background:rgba(5,6,12,.72); display:flex; align-items:center; justify-content:center; padding:24px; }
   #confirm[hidden] { display:none; }
   #toast { position:fixed; left:50%; top:calc(56px + env(safe-area-inset-top)); transform:translateX(-50%); z-index:12; background:rgba(18,21,42,.95); border:1px solid var(--line); color:var(--txt); font-size:13px; padding:9px 14px; border-radius:18px; pointer-events:none; white-space:nowrap; }
@@ -53,7 +83,6 @@
   #video .sheet { width:100%; max-height:92vh; overflow:auto; background:var(--bar); border-top:1px solid var(--line); border-radius:18px 18px 0 0; padding:14px 16px calc(18px + env(safe-area-inset-bottom)); }
   #video .head { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
   #video h2 { font-size:17px; }
-  #vClose { background:none; border:none; color:var(--accent); font:600 15px -apple-system, system-ui, sans-serif; padding:8px; cursor:pointer; }
   #video label { display:block; font-size:13px; color:var(--dim); margin-bottom:10px; }
   #video input { display:block; width:100%; margin-top:5px; height:42px; border-radius:10px; border:1px solid var(--line); background:#0b0d17; color:var(--txt); padding:0 12px; font:16px -apple-system, system-ui, sans-serif; -webkit-user-select:text; user-select:text; }
   #video .opts { display:flex; gap:8px; margin:6px 0 14px; }
@@ -65,7 +94,7 @@
   #video .bar { height:8px; border-radius:4px; background:#0b0d17; overflow:hidden; margin:18px 0 4px; }
   #video .bar i { display:block; height:100%; width:0; background:var(--accent); }
   #vPrev { display:block; width:auto; max-width:100%; max-height:52vh; margin:0 auto 14px; border-radius:12px; background:#000; }
-  #timeline { height:40px; display:flex; align-items:center; gap:4px; padding:0 6px 0 8px; background:var(--bar); border-top:1px solid var(--line); touch-action:none; }
+  #timeline { height:36px; display:flex; align-items:center; gap:4px; padding:0 8px; background:var(--bar); border-top:1px solid var(--line); touch-action:none; }
   #timeline #mini { position:relative; inset:auto; flex:1; min-width:0; width:auto; height:30px; border-radius:8px; background:#0b0d17; display:block; }
   #timeline button { background:none; border:none; color:var(--dim); width:38px; height:38px; border-radius:10px; display:flex; align-items:center; justify-content:center; cursor:pointer; flex:0 0 38px; }
   #timeline button svg { width:21px; height:21px; fill:currentColor; }
@@ -76,7 +105,6 @@
   #mixer .sheet { width:100%; background:var(--bar); border-top:1px solid var(--line); border-radius:18px 18px 0 0; padding:14px 16px calc(18px + env(safe-area-inset-bottom)); }
   #mixer .head { display:flex; align-items:center; justify-content:space-between; margin-bottom:6px; }
   #mixer h2 { font-size:17px; }
-  #mixClose { background:none; border:none; color:var(--accent); font:600 15px -apple-system, system-ui, sans-serif; padding:8px; cursor:pointer; }
   .mixRow { display:flex; align-items:center; gap:12px; height:48px; }
   .mixRow .nm { width:92px; display:flex; align-items:center; gap:8px; font-size:14px; color:var(--txt); }
   .mixRow .nm svg { width:22px; height:18px; fill:none; stroke:var(--c); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
@@ -102,8 +130,8 @@
   #confirm .row { display:flex; gap:10px; }
   #confirm .row button { flex:1; height:44px; border-radius:12px; border:1px solid var(--line); background:none; color:var(--txt); font:600 15px -apple-system, system-ui, sans-serif; cursor:pointer; }
   #confirm #cYes { background:#ff5470; border-color:#ff5470; color:#fff; }
-  #layers { height:44px; padding:0 8px; display:flex; align-items:center; gap:6px; background:var(--bar); border-bottom:1px solid var(--line); touch-action:manipulation; }
-  #layers button { flex:1; height:32px; border-radius:16px; border:1px solid var(--line); background:none; color:var(--dim); font:600 12px -apple-system, system-ui, sans-serif; display:flex; align-items:center; justify-content:center; gap:4px; cursor:pointer; min-width:0; padding:0 4px; }
+  #layers { height:46px; padding:0 8px; display:flex; align-items:center; gap:6px; background:var(--bar); border-bottom:1px solid var(--line); touch-action:manipulation; }
+  #layers button { flex:1; height:36px; border-radius:18px; border:1px solid var(--line); background:none; color:var(--dim); font:600 12px -apple-system, system-ui, sans-serif; display:flex; align-items:center; justify-content:center; gap:4px; cursor:pointer; min-width:0; padding:0 4px; }
   #layers button { --lv:0; --kick:0; position:relative; transition:border-color .2s, color .2s;
     box-shadow:0 0 calc(var(--lv) * 14px) calc(var(--lv) * 1px) color-mix(in srgb, var(--c) 55%, transparent); }
   #layers button svg { width:22px; height:18px; fill:none; stroke:var(--c); stroke-width:2; stroke-linecap:round; stroke-linejoin:round;
@@ -111,8 +139,6 @@
     filter:drop-shadow(0 0 calc(var(--lv) * 5px) var(--c)); }
   #layers button[aria-pressed="true"] { color:var(--txt); border-color:var(--c); background:color-mix(in srgb, var(--c) 16%, transparent); }
   #layers button[aria-pressed="true"] svg { opacity:1; }
-  #metro[aria-pressed="true"], #metro[aria-pressed="true"] span { color:var(--accent); }
-  #metro[aria-pressed="false"] { color:var(--dim); }
   #bar svg { width:24px; height:24px; fill:currentColor; }
   #play svg { width:28px; height:28px; }
   #time { font-variant-numeric:tabular-nums; color:var(--txt); font-size:14px; width:40px; text-align:center; }
@@ -131,10 +157,9 @@
   #home .card:active { transform:scale(.98); }
   #songs { position:fixed; inset:0; z-index:14; background:radial-gradient(circle at 50% 40%, #1b2150, var(--bg) 75%); display:flex; flex-direction:column; padding-top:env(safe-area-inset-top); }
   #songs[hidden] { display:none; }
-  #songs .shead { display:flex; align-items:center; justify-content:space-between; padding:10px 14px; }
+  #songs .shead { display:flex; align-items:center; justify-content:space-between; padding:6px 10px 6px 4px; }
   #songs .shead h2 { font-size:17px; }
-  #songs .shead span { width:64px; }
-  #songsClose { width:64px; background:none; border:none; color:var(--accent); font:600 15px -apple-system, system-ui, sans-serif; cursor:pointer; text-align:left; padding:6px 0; }
+  #songs .shead span { width:44px; }
   #carousel { --cw:min(66vw, 300px); flex:1; display:flex; align-items:center; gap:4px; overflow-x:auto; overflow-y:hidden; scroll-snap-type:x mandatory; padding:0 calc(50% - var(--cw) / 2); perspective:900px; scrollbar-width:none; touch-action:pan-x; -webkit-overflow-scrolling:touch; }
   #carousel::-webkit-scrollbar { display:none; }
   .disc { flex:0 0 var(--cw); scroll-snap-align:center; background:none; border:none; color:var(--txt); cursor:pointer; text-align:center; display:flex; flex-direction:column; align-items:center; gap:6px; transition:transform .08s linear; padding:0; }
@@ -154,12 +179,13 @@
   .disc.center .spin { animation:spin 1.1s linear infinite; }
   @keyframes spin { to { transform:rotate(360deg); } }
   #songs .shint { text-align:center; color:var(--dim); font-size:12px; padding:10px 16px calc(18px + env(safe-area-inset-bottom)); }
+  #more, #shareSheet { z-index:16; }
   .gsheet { position:fixed; inset:0; z-index:14; background:rgba(5,6,12,.75); display:flex; align-items:flex-end; }
   .gsheet[hidden], .gsheet [hidden], .gmodal[hidden], #hud[hidden] { display:none !important; }
   .gsheet .sheet { width:100%; max-height:92vh; overflow:auto; background:var(--bar); border-top:1px solid var(--line); border-radius:18px 18px 0 0; padding:14px 16px calc(18px + env(safe-area-inset-bottom)); }
   .gsheet .head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px; }
   .gsheet h2 { font-size:17px; }
-  .gsheet .head button { background:none; border:none; color:var(--accent); font:600 15px -apple-system, system-ui, sans-serif; cursor:pointer; padding:6px 0; }
+  .gsheet .head button:not(.xBtn) { background:none; border:none; color:var(--accent); font:600 15px -apple-system, system-ui, sans-serif; cursor:pointer; padding:6px 0; }
   .songCard { display:flex; flex-direction:column; gap:3px; width:100%; text-align:left; padding:14px 16px; margin-bottom:8px; border-radius:14px; border:1px solid var(--line); background:#0b0d17; color:var(--txt); cursor:pointer; }
   .songCard b { font-size:16px; }
   .songCard span { color:var(--dim); font-size:12px; }
@@ -203,6 +229,8 @@
   .calPad.beat { background:rgba(77,225,255,.35); transform:scale(1.06); }
   .calPad.tap { background:rgba(126,240,192,.45); transform:scale(.95); }
   .calAgain { width:auto !important; padding:0 12px; border-radius:17px !important; font-size:12px !important; }
+  #rStars i { font-style:normal; }
+  #rStars i.off { color:#2c3156; }
   #rStars { font-size:40px; color:#ffd65c; letter-spacing:4px; }
   #rTitle { color:var(--dim); font-size:13px; margin-top:4px; }
   #rScore { font-size:44px; font-weight:800; margin:6px 0 2px; font-variant-numeric:tabular-nums; }
@@ -222,8 +250,13 @@
 </head>
 <body>
 <div id="app">
-  <div id="top"><div id="layers"></div>
-    <button id="clearAll" aria-label="Borrar la capa actual"><svg viewBox="0 0 24 24"><path d="M5 5h14v2H5zm2 3h10l-1 12H8L7 8zm3-5h4v1h-4z" opacity=".9"/><path d="M3 3l18 18" stroke="currentColor" stroke-width="2"/></svg></button>
+  <div id="top">
+    <div class="tbar">
+      <button id="homeBtn" class="iconBtn" aria-label="Volver al inicio"><svg viewBox="0 0 24 24"><path d="M15.4 4.6 8 12l7.4 7.4-1.4 1.4L5.2 12 14 3.2z"/></svg></button>
+      <button id="songName" class="songName" aria-label="Cambiar el nombre de la canción">Mi canción</button>
+      <button id="shareBtn" class="pillBtn" aria-label="Compartir"><svg viewBox="0 0 24 24"><path d="M12 2 7.5 6.5l1.4 1.4L11 5.8V15h2V5.8l2.1 2.1 1.4-1.4zM5 11v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9h-2v8H7v-8z"/></svg><span>Compartir</span></button>
+    </div>
+    <div id="layers"></div>
   </div>
   <div id="stage"><canvas id="cv"></canvas>
     <div id="voiceUI" hidden>
@@ -234,29 +267,55 @@
   </div>
   <div id="timeline">
     <canvas id="mini"></canvas>
-    <button id="homeBtn" aria-label="Inicio: jugar o crear"><svg viewBox="0 0 24 24"><path d="M12 3 2 11.5h3V21h5.5v-6h3v6H19v-9.5h3z"/></svg></button>
-    <button id="loopBtn" aria-label="Repetir un tramo" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2z"/></svg></button>
-    <button id="shareBtn" aria-label="Crear video para compartir"><svg viewBox="0 0 24 24"><path d="M12 2 7.5 6.5l1.4 1.4L11 5.8V15h2V5.8l2.1 2.1 1.4-1.4zM5 11v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9h-2v8H7v-8z"/></svg></button>
-    <button id="mixBtn" aria-label="Mezcla"><svg viewBox="0 0 24 24"><path d="M6 3h2v6h2v2H4V9h2zm1 10h0v8H7zM6 13h2v8H6zm5-10h2v10h2v2H9v-2h2zm0 14h2v4h-2zm5-14h2v2h2v2h-6V5h2zm0 6h2v10h-2z"/></svg></button>
   </div>
   <div id="bar">
     <div class="grp">
-      <button id="rewind" aria-label="Volver al inicio"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg><span>Inicio</span></button>
+      <button id="rewind" aria-label="Ir al principio de la canción"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg><span>Principio</span></button>
       <button id="play" aria-label="Reproducir"><svg viewBox="0 0 24 24"><path id="playIcon" d="M8 5v14l11-7z"/></svg></button>
       <span id="time">0:00</span>
     </div>
     <div class="sep"></div>
     <div class="grp">
       <button id="undo" aria-label="Deshacer última nota"><svg viewBox="0 0 24 24"><path d="M12.5 8c-2.65 0-5.05 1-6.9 2.6L2 7v9h9l-3.62-3.62A7.95 7.95 0 0 1 12.5 10c3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 10.53 17.15 8 12.5 8z"/></svg><span>Deshacer</span></button>
-      <button id="metro" aria-label="Metrónomo" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M10 2h4l5 19H5L10 2zm1.6 2-2.3 9.1L15.9 6.5l1.4 1.4-7.4 7.4L8.3 19h7.4l-3.1-12-1-3z"/></svg><span>Metrónomo</span></button>
+      <button id="loopBtn" aria-label="Repetir un tramo" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2z"/></svg><span>Repetir</span></button>
       <button id="clear" aria-label="Borrar nota seleccionada"><svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg><span>Borrar</span></button>
+      <button id="moreBtn" aria-label="Más opciones"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg><span>Más</span></button>
     </div>
+  </div>
+</div>
+
+<div id="more" class="gsheet" hidden>
+  <div class="sheet">
+    <div class="head"><h2>Más opciones</h2><button id="moreClose" class="xBtn" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4z"/></svg></button></div>
+    <button id="metro" class="optRow" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M10 2h4l5 19H5L10 2zm1.6 2-2.3 9.1L15.9 6.5l1.4 1.4-7.4 7.4L8.3 19h7.4l-3.1-12-1-3z"/></svg><span>Metrónomo</span><em class="sw"></em></button>
+    <button id="mixBtn" class="optRow"><svg viewBox="0 0 24 24"><path d="M6 3h2v6h2v2H4V9h2zm1 10h0v8H7zM6 13h2v8H6zm5-10h2v10h2v2H9v-2h2zm0 14h2v4h-2zm5-14h2v2h2v2h-6V5h2zm0 6h2v10h-2z"/></svg><span>Mezcla de instrumentos</span></button>
+    <button id="helpBtn" class="optRow"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 17h-2v-2h2zm2.1-7.7-.9.9c-.7.7-1.2 1.3-1.2 2.8h-2v-.5c0-1.1.4-2.1 1.2-2.8l1.2-1.3a1.9 1.9 0 0 0 .6-1.4 2 2 0 0 0-4 0H8a4 4 0 0 1 8 0c0 .9-.4 1.7-.9 2.3z"/></svg><span>¿Cómo se toca este instrumento?</span></button>
+    <button id="clearAll" class="optRow danger"><svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg><span>Borrar todo este instrumento</span></button>
+  </div>
+</div>
+
+<div id="shareSheet" class="gsheet" hidden>
+  <div class="sheet">
+    <div class="head"><h2>Compartir tu canción</h2><button id="shareClose" class="xBtn" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4z"/></svg></button></div>
+    <button id="shVideo" class="shareCard"><b>Video para TikTok o Instagram</b><span>Se arma un video con tu canción sonando, listo para subir.</span></button>
+    <button id="shLevel" class="shareCard"><b>Reto para jugar</b><span>Envía un enlace: tus amigos tocan tu canción como nivel y comparan puntaje.</span></button>
+  </div>
+</div>
+
+<div id="tut" class="gmodal" hidden>
+  <div class="box tutBox">
+    <p class="tutStep" id="tutStep"></p>
+    <div class="tutArt" id="tutArt"></div>
+    <h2 id="tutTitle"></h2>
+    <p class="tutTxt" id="tutTxt"></p>
+    <button id="tutNext" class="big">Siguiente</button>
+    <button id="tutSkip" class="ghost">Saltar</button>
   </div>
 </div>
 
 <div id="mixer" hidden>
   <div class="sheet">
-    <div class="head"><h2>Mezcla</h2><button id="mixClose">Listo</button></div>
+    <div class="head"><h2>Mezcla</h2><button id="mixClose" class="xBtn" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4z"/></svg></button></div>
     <div id="mixRows"></div>
   </div>
 </div>
@@ -271,7 +330,7 @@
 
 <div id="video" hidden>
   <div class="sheet">
-    <div class="head"><h2 id="vTitle">Video para compartir</h2><button id="vClose">Cerrar</button></div>
+    <div class="head"><h2 id="vTitle">Video para compartir</h2><button id="vClose" class="xBtn" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4z"/></svg></button></div>
     <div id="vSetup">
       <label>Nombre de la canción<input id="vSong" maxlength="40" placeholder="Mi canción"></label>
       <label>Tu nombre de artista<input id="vArtist" maxlength="30" placeholder="Tu nombre"></label>
@@ -282,7 +341,7 @@
       </div>
       <button id="vGo" class="big">Crear video</button>
       <p class="hint" id="vHint">El video se arma en unos segundos.</p>
-      <button id="vLevel" class="ghost">Enviar como nivel para jugar</button>
+      <button id="vLevel" class="ghost" hidden>Enviar como nivel para jugar</button>
     </div>
     <div id="vRec" hidden>
       <div class="bar"><i id="vProg"></i></div>
@@ -307,20 +366,22 @@
 </div>
 
 
-<div id="home" hidden>
+<div id="home">
   <div class="logo">NoteTouch</div>
   <button id="hPlay" class="card play"><b>Jugar</b><span>Toca canciones famosas con el instrumento que elijas</span></button>
-  <button id="hCreate" class="card"><b>Crear</b><span>Compón dibujando y comparte tu canción</span></button>
+  <button id="hCreate" class="card"><b>Crear</b><span>Compón tocando y comparte tu canción</span></button>
+  <p class="homeHint">En iPhone, revisa que el interruptor de silencio esté apagado.</p>
+  <small id="appVer" class="ver">v46 · Cello, pizzicato, bajo, slap y pop: FluidR3 GM · Piano: Salamander Grand Piano (A. Holm) · CC BY 3.0</small>
 </div>
 
 <div id="songs" hidden>
-  <div class="shead"><button id="songsClose">‹ Inicio</button><h2>Elige una canción</h2><span></span></div>
+  <div class="shead"><button id="songsClose" class="iconBtn" aria-label="Volver al inicio"><svg viewBox="0 0 24 24"><path d="M15.4 4.6 8 12l7.4 7.4-1.4 1.4L5.2 12 14 3.2z"/></svg></button><h2>Elige una canción</h2><span></span></div>
   <div id="carousel"></div>
   <p class="shint">Desliza para escuchar · toca la del centro para jugar</p>
   <div id="pickSheet" class="gsheet" hidden>
     <div class="sheet" id="pick">
-      <div class="head"><h2 id="pickTitle"></h2><button id="pickBack">Cerrar</button></div>
-      <p class="lbl">Instrumento</p>
+      <div class="head"><h2 id="pickTitle"></h2><button id="pickBack" class="xBtn" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4z"/></svg></button></div>
+      <p class="lbl">Instrumento <button id="pickHelp" class="linkBtn">¿Cómo se toca?</button></p>
       <div id="pickInst"></div>
       <p class="lbl">Dificultad</p>
       <div id="pickDiff" class="seg"><button data-d="easy">Fácil</button><button data-d="normal">Normal</button></div>
@@ -357,6 +418,7 @@
 
 <div id="results" class="gmodal" hidden>
   <div class="box">
+    <button id="rClose" class="xBtn corner" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4z"/></svg></button>
     <div id="rStars"></div>
     <p id="rTitle"></p>
     <div id="rScore"></div>
@@ -368,12 +430,7 @@
   </div>
 </div>
 
-<div id="start">
-  <div class="dot"></div>
-  <h1>Toca para empezar</h1>
-  <p>Toca una franja para sonar una nota, mantén para alargarla y desliza para cambiar de nota.<br><br><strong>En iPhone:</strong> revisa que el interruptor de silencio esté apagado.</p>
-  <small id="appVer" style="color:var(--dim);opacity:.6;font-size:10px;position:absolute;bottom:calc(14px + env(safe-area-inset-bottom))">v45 · Cello, pizzicato, bajo, slap y pop: FluidR3 GM · Piano: Salamander Grand Piano (A. Holm) · CC BY 3.0</small>
-</div>
+
 
 <script>
 // ---------- Configuración ----------
@@ -1731,6 +1788,15 @@ function slapArrow(x, y, r, up) {
 function drawCreateMarks() {
   if (game.active || game.preview) return;
   const L = LAYERS[cur];
+  // capa vacía y en pausa: decir qué hacer
+  if (!running && !isVoice(cur) && !notes.some(n => n.layer === cur)) {
+    g.textAlign = 'center'; g.fillStyle = 'rgba(232,234,246,0.85)'; g.font = '700 17px -apple-system, system-ui, sans-serif';
+    const cx = isFree(cur) ? W * BOW_X / 2 : W / 2;
+    g.fillText('Toca y mantén una franja', cx, H * 0.42);
+    g.font = '500 14px -apple-system, system-ui, sans-serif'; g.fillStyle = 'rgba(232,234,246,0.6)';
+    g.fillText(isFree(cur) ? 'y usa el arco para que suene' : 'para empezar a grabar ' + (L.id === 'drums' ? 'la batería' : 'el ' + L.name.toLowerCase()), cx, H * 0.42 + 24);
+    g.textAlign = 'left';
+  }
   if (L.id === 'bass') {
     if (running) drawMuteZone(rings.size || [...live.values()].some(x => x.bass) ? 1 : 0);
     for (const n of notes) {
@@ -2744,7 +2810,6 @@ vEl('vOpts').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
   [...vEl('vOpts').children].forEach(x => x.setAttribute('aria-pressed', x === b));
 };
-vEl('shareBtn').onclick = openVideo;
 vEl('vClose').onclick = () => { cancelVideo(); vEl('video').hidden = true; };
 
 // ---- Video rápido: se arma sin tener que escuchar la canción ----
@@ -2952,6 +3017,7 @@ LAYERS.forEach((l, i) => {
     if (changed && ac && !running) sayHello(i); // el instrumento "saluda" con su timbre
     [...layersEl.children].forEach((c, j) => c.setAttribute('aria-pressed', j === cur));
     updateButtons();
+    if (changed && !running && needsTut(l.id)) showTut(l.id);
   };
   layersEl.appendChild(bt);
 });
@@ -3574,11 +3640,11 @@ function drawGame() {
   g.fillStyle = 'rgba(255,255,255,0.05)';
   for (const bt of game.lv.beats) { const x = xOf(bt); if (x > -2 && x < W + 2) g.fillRect(Math.round(x), game.top, 1, lh * n); }
   // nombres de las franjas
-  g.font = '600 12px -apple-system, system-ui, sans-serif'; g.textBaseline = 'middle'; g.textAlign = 'left';
+  g.font = '600 14px -apple-system, system-ui, sans-serif'; g.textBaseline = 'middle'; g.textAlign = 'left';
   for (let i = 0; i < n; i++) {
     const b = game.lanes[i];
-    if (drums) { g.fillStyle = L.color; g.globalAlpha = 0.6; drumShape(b, 18, laneY(i), 7); g.globalAlpha = 1; g.fillStyle = 'rgba(232,234,246,0.45)'; g.fillText(DRUMS[b].name, 32, laneY(i)); }
-    else { g.fillStyle = 'rgba(232,234,246,0.45)'; g.fillText(NAMES[midiOf(b, game.layer) % 12] || '', 10, laneY(i)); }
+    if (drums) { g.fillStyle = L.color; g.globalAlpha = 0.6; drumShape(b, 18, laneY(i), 7); g.globalAlpha = 1; g.fillStyle = 'rgba(232,234,246,0.75)'; g.fillText(DRUMS[b].name, 32, laneY(i)); }
+    else { g.fillStyle = 'rgba(232,234,246,0.75)'; g.fillText(NAMES[midiOf(b, game.layer) % 12] || '', 10, laneY(i)); }
   }
   // línea y receptores
   g.fillStyle = 'rgba(255,255,255,0.85)'; g.fillRect(px - 1, game.top, 2, lh * n);
@@ -3734,14 +3800,14 @@ function finishGame() {
   const prev = +store(key) || 0, score = Math.round(game.score);
   if (score > prev) store(key, String(score));
   game.result = { score, acc, stars };
-  document.getElementById('rStars').textContent = '★★★'.slice(0, stars) + '☆☆☆'.slice(0, 3 - stars);
+  document.getElementById('rStars').innerHTML = [0, 1, 2].map(i => '<i class="' + (i < stars ? 'on' : 'off') + '">★</i>').join(''); // estrellas ganadas encendidas, las demás apagadas
   document.getElementById('rTitle').textContent = game.lv.title + ' · ' + LAYERS[game.layer].name;
   document.getElementById('rScore').textContent = score.toLocaleString('es');
   document.getElementById('rStats').innerHTML =
     '<div><b>' + Math.round(acc * 100) + '%</b><span>precisión</span></div>' +
     '<div><b>' + game.maxCombo + '</b><span>racha máxima</span></div>' +
     '<div><b>' + c.p + ' · ' + c.g + ' · ' + c.o + ' · ' + c.m + '</b><span>perfecto · bien · casi · fallo</span></div>';
-  document.getElementById('rBest').textContent = score > prev ? (prev ? '¡Nuevo récord!' : '') : 'Tu récord: ' + prev.toLocaleString('es');
+  document.getElementById('rBest').textContent = score > prev ? (prev ? '¡Nuevo récord!' : '¡Primer récord!') : prev ? 'Tu récord: ' + prev.toLocaleString('es') : '¡Sigue intentando!';
   document.getElementById('results').hidden = false;
 }
 
@@ -3785,7 +3851,8 @@ function openSongs(select) {
     b.innerHTML = '<div class="cover"><svg viewBox="0 0 100 100" aria-hidden="true">' + ART[lv.art] + '</svg><div class="eq"><i></i><i></i><i></i><i></i></div></div><b></b><span></span><small></small>';
     b.querySelector('b').textContent = lv.title;
     b.querySelector('span').textContent = lv.tag;
-    b.querySelector('small').textContent = lv.credit;
+    const best = Math.max(0, ...LAYERS.flatMap(L => ['easy', 'normal'].map(d => +store('nt-best-' + lv.id + '-' + L.id + '-' + d) || 0)));
+    b.querySelector('small').textContent = lv.credit + (best ? ' · Tu mejor: ' + best.toLocaleString('es') : '');
     b.onclick = () => { if (i === centerIdx) openPick(lv); else scrollToSong(i); };
     car.appendChild(b);
   });
@@ -3887,8 +3954,8 @@ async function readHash() {
 
 // ---- Botones ----
 const $ = id => document.getElementById(id);
-$('hPlay').onclick = () => openSongs();
-$('hCreate').onclick = () => { $('home').hidden = true; };
+$('hPlay').onclick = () => { boot(); if (pendingLv) { const lv = pendingLv; pendingLv = null; openSongs(lv); } else openSongs(); };
+$('hCreate').onclick = () => { boot(); $('home').hidden = true; refreshSongName(); if (needsTut(LAYERS[cur].id)) showTut(LAYERS[cur].id); };
 $('homeBtn').onclick = showHome;
 $('songsClose').onclick = () => { clearTimeout(previewTimer); stopPreview(); $('songs').hidden = true; $('home').hidden = false; };
 $('pickBack').onclick = () => { $('pickSheet').hidden = true; };
@@ -3899,9 +3966,91 @@ $('calPlus').onclick = () => { store('nt-calib', String(Math.min(200, (+store('n
 $('pickGo').onclick = () => {
   if (!pickLv || pickLayer == null) return;
   clearTimeout(previewTimer); $('pickSheet').hidden = true;
-  const go = () => enterGame(pickLv, pickLayer, pickDiff);
-  if (store('nt-calib') === '') { stopPreview(); startCalib(go); } else go(); // la primera vez se mide el retraso del celular
+  const lv = pickLv, layer = pickLayer, diff = pickDiff, id = LAYERS[layer].id;
+  const go = () => enterGame(lv, layer, diff);
+  const tut = () => needsTut(id) && diff !== 'easy' ? showTut(id, go) : go(); // la primera vez: cómo se toca
+  if (store('nt-calib') === '') { stopPreview(); startCalib(tut); } else { if (needsTut(id) && diff !== 'easy') stopPreview(); tut(); } // y antes, el ajuste de ritmo
 };
+// ---- Crear: barra superior, más opciones y compartir ----
+const songTitle = () => store('nt-song') || 'Mi canción';
+function refreshSongName() { $('songName').textContent = songTitle(); }
+$('songName').onclick = () => { const v = prompt('Nombre de la canción', songTitle()); if (v != null && v.trim()) { store('nt-song', v.trim().slice(0, 40)); refreshSongName(); } };
+const closeOnBackdrop = id => $(id).addEventListener('click', e => { if (e.target.id === id) $(id).hidden = true; });
+$('moreBtn').onclick = () => { if (running) stopRun(); updateButtons(); $('more').hidden = false; };
+$('moreClose').onclick = () => { $('more').hidden = true; };
+closeOnBackdrop('more');
+{ const openMix = $('mixBtn').onclick; $('mixBtn').onclick = () => { $('more').hidden = true; openMix(); }; }
+{ const askClear = $('clearAll').onclick; $('clearAll').onclick = () => { $('more').hidden = true; askClear(); }; }
+$('helpBtn').onclick = () => { $('more').hidden = true; showTut(LAYERS[cur].id); };
+$('shareBtn').onclick = () => { if (!ac) return; if (!hasContent()) { toast('Primero haz algo de música'); return; } if (running) stopRun(); $('shareSheet').hidden = false; };
+$('shareClose').onclick = () => { $('shareSheet').hidden = true; };
+closeOnBackdrop('shareSheet');
+$('shVideo').onclick = () => { $('shareSheet').hidden = true; openVideo(); };
+$('shLevel').onclick = () => { $('shareSheet').hidden = true; $('vSong').value = songTitle(); $('vLevel').onclick(); };
+$('rClose').onclick = () => $('rMenu').onclick();
+$('pickHelp').onclick = () => { if (pickLayer != null) { $('pickSheet').hidden = true; showTut(LAYERS[pickLayer].id, () => { $('pickSheet').hidden = false; }); } };
+
+// ---- Tutorial: cómo se toca cada instrumento (tarjetas con una animación sencilla) ----
+const TUT = {
+  drums: [['drum', 'Golpea a tiempo', 'Toca la franja justo cuando la figura llegue a la línea blanca.']],
+  piano: [['tap', 'Toca las notas', 'Toca la franja cuando la nota llegue a la línea. Si la nota es larga, mantén el dedo.'],
+          ['chord', 'Acordes', 'Las notas unidas por una línea se tocan juntas, con varios dedos a la vez.']],
+  bass: [['tap', 'Pulsa y deja vibrar', 'Toca la nota y suelta: el bajo sigue vibrando solo.'],
+         ['slap', 'Slap hacia abajo', 'Al tocar, jala el dedo rápido hacia abajo. En el juego lo pide la estrella amarilla con flecha ↓.'],
+         ['pop', 'Pop hacia arriba', 'Al tocar, jala el dedo rápido hacia arriba. En el juego lo pide la estrella celeste con flecha ↑.'],
+         ['mute', 'Apagar en seco', 'Toca a la izquierda de la línea para callar la nota de golpe. En el juego lo pide la marca blanca al final de la barra.'],
+         ['slide', 'Deslizar', 'Después de tocar, mantén el dedo y llévalo a otra nota.']],
+  cello: [['bow', 'Dos manos', 'Una mano elige la nota en su franja (sola no suena). La otra, en el arco a la derecha, la hace sonar mientras la sostienes: arriba fuerte, abajo suave.'],
+          ['slide', 'Sigue la curva', 'Mantén el dedo de la nota y muévelo: el cello cambia de nota contigo.'],
+          ['pizz', 'Pin (pizzicato)', 'Con la nota puesta, da un toque corto en el arco y suelta rápido.']],
+};
+function tutArt(kind, c) {
+  const L = 'stroke="#2a2f52" stroke-width="1"', line = '<line x1="110" y1="10" x2="110" y2="140" stroke="#fff" stroke-width="2" opacity=".85"/>';
+  const lanes = '<rect x="0" y="20" width="300" height="36" fill="#ffffff08"/><rect x="0" y="94" width="300" height="36" fill="#ffffff08"/>';
+  const move = (dur, from) => `<animateTransform attributeName="transform" type="translate" from="${from} 0" to="0 0" dur="${dur}s" repeatCount="indefinite"/>`;
+  const finger = (x, y, extra = '') => `<circle cx="${x}" cy="${y}" r="13" fill="#fff" opacity="0"><animate attributeName="opacity" values="0;0;.85;.85;0" keyTimes="0;.55;.62;.85;1" dur="1.8s" repeatCount="indefinite"/>${extra}</circle>`;
+  const zoneL = '<rect x="0" y="0" width="92" height="150" fill="#e0d4ff14"/><text x="46" y="142" fill="#e0d4ff" font-size="11" font-weight="700" text-anchor="middle">APAGAR</text>';
+  const zoneR = `<rect x="200" y="0" width="100" height="150" fill="${c}22"/><text x="250" y="142" fill="#e8eaf6" font-size="11" font-weight="700" text-anchor="middle">ARCO</text>`;
+  const star = (col, up) => `<g><polygon points="0,-17 4,-6 16,-6 6,1 10,13 0,6 -10,13 -6,1 -16,-6 -4,-6" fill="${col}"/><polygon points="${up ? '0,-7 -6,3 6,3' : '0,7 -6,-3 6,-3'}" fill="#0b0d17"/></g>`;
+  let body = '';
+  if (kind === 'tap' || kind === 'drum') body = `<g>${move(1.8, 190)}<rect x="104" y="64" width="${kind === 'tap' ? 60 : 14}" height="22" rx="8" fill="${c}"/></g>${finger(110, 75)}`;
+  if (kind === 'chord') body = `<g>${move(1.8, 190)}<line x1="110" y1="38" x2="110" y2="112" stroke="#fff6" stroke-width="4"/><circle cx="110" cy="38" r="11" fill="${c}"/><circle cx="110" cy="75" r="11" fill="${c}"/><circle cx="110" cy="112" r="11" fill="${c}"/></g>${finger(110, 38)}${finger(110, 112)}`;
+  if (kind === 'slap' || kind === 'pop') { const up = kind === 'pop', y0 = 75, dy = up ? -34 : 34;
+    body = `<g>${move(1.8, 190)}<g transform="translate(110 75)">${star(up ? '#7ef0ff' : '#ffd65c', up)}</g></g>
+      <circle cx="110" cy="${y0}" r="13" fill="#fff" opacity="0"><animate attributeName="opacity" values="0;0;.9;.9;0" keyTimes="0;.55;.6;.75;1" dur="1.8s" repeatCount="indefinite"/><animate attributeName="cy" values="${y0};${y0};${y0};${y0 + dy};${y0 + dy}" keyTimes="0;.55;.6;.7;1" dur="1.8s" repeatCount="indefinite"/></circle>`; }
+  if (kind === 'mute') body = `${zoneL}<g>${move(2.4, 120)}<line x1="40" y1="75" x2="150" y2="75" stroke="${c}" stroke-width="8" stroke-linecap="round"/><rect x="147" y="61" width="6" height="28" fill="#e0d4ff"/></g>
+      <circle cx="46" cy="75" r="13" fill="#fff" opacity="0"><animate attributeName="opacity" values="0;0;.9;0" keyTimes="0;.68;.72;1" dur="2.4s" repeatCount="indefinite"/></circle>`;
+  if (kind === 'slide') body = `<g>${move(2.4, 150)}<path d="M110 112 C 160 112, 170 38, 230 38 L 300 38" stroke="${c}" stroke-width="10" fill="none" stroke-linecap="round"/></g>
+      <circle cx="110" cy="112" r="13" fill="#fff" opacity=".85"><animate attributeName="cy" values="112;112;75;38;38" keyTimes="0;.3;.55;.75;1" dur="2.4s" repeatCount="indefinite"/></circle>`;
+  if (kind === 'bow') body = `${zoneR}<line x1="40" y1="75" x2="190" y2="75" stroke="${c}" stroke-width="10" stroke-linecap="round" opacity=".9"/><circle cx="110" cy="75" r="13" fill="#fff" opacity=".85"/>
+      <circle cx="250" cy="60" r="13" fill="#fff" opacity=".85"><animate attributeName="cy" values="40;105;40" dur="2.2s" repeatCount="indefinite"/></circle>
+      <g fill="none" stroke="${c}" stroke-width="2"><path d="M160 60 q8 15 0 30"><animate attributeName="opacity" values="1;.2;1" dur="2.2s" repeatCount="indefinite"/></path><path d="M172 54 q12 21 0 42"><animate attributeName="opacity" values=".6;.1;.6" dur="2.2s" repeatCount="indefinite"/></path></g>`;
+  if (kind === 'pizz') body = `${zoneR}<g>${move(1.8, 190)}<polygon points="110,64 121,75 110,86 99,75" fill="${c}"/></g><circle cx="110" cy="75" r="13" fill="#fff" opacity=".6"/>
+      <circle cx="250" cy="75" r="13" fill="#fff" opacity="0"><animate attributeName="opacity" values="0;0;.9;0;0" keyTimes="0;.58;.62;.68;1" dur="1.8s" repeatCount="indefinite"/></circle>`;
+  return `<svg viewBox="0 0 300 150" aria-hidden="true"><g ${L}>${lanes}</g>${line}${body}</svg>`;
+}
+let tutState = null;
+function showTut(id, after) {
+  const cards = TUT[id];
+  if (!cards) { after && after(); return; }
+  store('nt-tut-' + id, '1');
+  tutState = { id, cards, i: 0, after };
+  $('tut').hidden = false; drawTut();
+}
+function drawTut() {
+  const { id, cards, i } = tutState, [kind, title, txt] = cards[i], L = LAYERS[LI(id)];
+  $('tutStep').textContent = L.name.toUpperCase() + (cards.length > 1 ? ' · ' + (i + 1) + ' DE ' + cards.length : '');
+  $('tutArt').innerHTML = tutArt(kind, L.color);
+  $('tutTitle').textContent = title; $('tutTxt').textContent = txt;
+  $('tutNext').textContent = i + 1 < cards.length ? 'Siguiente' : '¡Entendido!';
+  $('tutSkip').hidden = i + 1 >= cards.length;
+}
+function endTut() { const st = tutState; tutState = null; $('tut').hidden = true; st && st.after && st.after(); }
+$('tutNext').onclick = () => { if (!tutState) return; if (tutState.i + 1 < tutState.cards.length) { tutState.i++; drawTut(); } else endTut(); };
+$('tutSkip').onclick = endTut;
+// la primera vez que tocas un instrumento con gestos propios, se muestra cómo se toca
+const needsTut = id => TUT[id] && !store('nt-tut-' + id);
+
 // ---- Ajuste del ritmo: suenan golpes y la persona toca al ritmo; la diferencia promedio es el retraso de su celular ----
 let calRun = null;
 function calBlip(t, hi) {
@@ -3977,7 +4126,7 @@ async function checkUpdate() {
     let tried = null; try { tried = sessionStorage.getItem('ntUpd'); sessionStorage.setItem('ntUpd', m[1]); } catch (e) {}
     if (tried === m[1]) return;
     const fresh = location.pathname + '?v=' + m[1] + location.hash;
-    if (document.getElementById('start')) { location.replace(fresh); return; }
+    if (!booted) { location.replace(fresh); return; }
     if (updateShown) return;
     updateShown = true;
     const b = document.createElement('button');
@@ -3990,14 +4139,18 @@ checkUpdate();
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkUpdate(); });
 
 // ---------- Arranque ----------
-document.getElementById('start').addEventListener('click', e => {
-  initAudio();
-  restoreSong();
-  e.currentTarget.remove();
-  resize();
-  // un enlace de reto abre directo la canción; si no, la pantalla de inicio
-  readHash().then(lv => { if (lv) { window.history.replaceState(null, '', location.pathname); openSongs(lv); } else showHome(); });
-}, { once: true });
+// No hay pantalla de "toca para empezar": el iPhone exige un toque para activar el sonido,
+// y ese toque es el mismo de Jugar o Crear.
+let booted = false, pendingLv = null;
+function boot() { if (booted) return; booted = true; initAudio(); restoreSong(); resize(); }
+document.addEventListener('click', boot, { capture: true });
+// un enlace de reto: la tarjeta de Jugar invita a jugarlo
+readHash().then(lv => {
+  if (!lv) return;
+  pendingLv = lv; window.history.replaceState(null, '', location.pathname);
+  $('hPlay').querySelector('b').textContent = '¡Te retaron!';
+  $('hPlay').querySelector('span').textContent = 'Toca para jugar «' + lv.title + '»';
+});
 updateButtons();
 requestAnimationFrame(tick);
 </script>

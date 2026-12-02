@@ -1,5 +1,14 @@
 # Versiones de NoteTouch
 
+## v0.8.0 — juego más satisfactorio e interfaz más clara (1 de diciembre de 2026)
+
+- Aciertos con chispas, destellos y sacudón; carteles de racha y multiplicador; ajuste de ritmo la primera vez.
+- Tutorial animado por instrumento la primera vez (y "¿Cómo se toca?" cuando quieras).
+- Navegación consistente: ‹ arriba a la izquierda en las pantallas, ✕ arriba a la derecha en las hojas.
+- Crear: barra superior con volver, nombre de la canción y Compartir; instrumentos con nombre; barra inferior con botones grandes y etiquetas; "Más" con metrónomo, mezcla, ayuda y borrar.
+- Compartir ofrece video o reto para jugar.
+- Sin pantalla "Toca para empezar"; textos más grandes y con más contraste; mensajes en estados vacíos; tu mejor puntaje en cada canción.
+
 ## v0.7.0 — bajo con slap y pop, canciones que aprovechan cada instrumento (1 de diciembre de 2026)
 
 - Bajo: jalón hacia abajo = slap (pulgar), hacia arriba = pop, con grabaciones reales distintas (FluidR3 GM Slap Bass 1 y 2). El slap vibra menos que la nota normal.
