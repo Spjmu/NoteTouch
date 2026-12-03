@@ -373,7 +373,7 @@
   <button id="hPlay" class="card play"><b>Jugar</b><span>Toca canciones famosas con el instrumento que elijas</span></button>
   <button id="hCreate" class="card"><b>Crear</b><span>Compón tocando y comparte tu canción</span></button>
   <p class="homeHint">En iPhone, revisa que el interruptor de silencio esté apagado.</p>
-  <small id="appVer" class="ver">v48 · Cello, pizzicato, bajo, slap y pop: FluidR3 GM · Piano: Salamander Grand Piano (A. Holm) · CC BY 3.0</small>
+  <small id="appVer" class="ver">v49 · Cello, pizzicato, bajo, slap y pop: FluidR3 GM · Piano: Salamander Grand Piano (A. Holm) · CC BY 3.0</small>
 </div>
 
 <div id="songs" hidden>
@@ -2093,13 +2093,27 @@ function draw() {
     g.strokeStyle = active ? NL.glow : NL.color;
     g.shadowColor = NL.color; g.shadowBlur = active ? (mine ? 18 : 8) : 0;
     g.globalAlpha = (mine ? 1 : 0.75) * (xe < px && !active ? 0.55 : 1) * (mix[n.layer].mute ? 0.3 : 1);
-    g.beginPath();
     // Se dibuja muestreando la curva de inicio a fin: así nunca se sale de sus extremos
     const a = Math.max(xs, -20), z = Math.min(xe, W + 20);
-    g.moveTo(a, off + noteY(n, start + (a - xs) / PPS, end));
-    for (let x = a + 2; x < z; x += 2) g.lineTo(x, off + noteY(n, start + (x - xs) / PPS, end));
-    g.lineTo(z, off + noteY(n, start + (z - xs) / PPS, end));
-    g.stroke();
+    if (n.bow && n.bow.length && isFree(n.layer)) {
+      // cello: la línea muestra cuánto sonó con el arco. Sin arco se ve tenue y delgada (el dedo está puesto pero no suena)
+      const baseA = g.globalAlpha, baseW = g.lineWidth;
+      for (let x = a; x < z; x += 3) {
+        const t0 = start + (x - xs) / PPS, t1 = start + (Math.min(x + 3, z) - xs) / PPS;
+        const lv = n.rec && t1 >= songTime - 0.02 ? cbowLvl : bowAt(n, t0);
+        g.globalAlpha = baseA * (0.18 + 0.82 * Math.min(1, lv * 1.4));
+        g.lineWidth = baseW * (0.35 + 0.65 * Math.min(1, lv * 1.4));
+        g.shadowBlur = lv > 0.1 ? g.shadowBlur : 0;
+        g.beginPath(); g.moveTo(x, off + noteY(n, t0, end)); g.lineTo(Math.min(x + 3, z), off + noteY(n, t1, end)); g.stroke();
+      }
+      g.globalAlpha = baseA; g.lineWidth = baseW;
+    } else {
+      g.beginPath();
+      g.moveTo(a, off + noteY(n, start + (a - xs) / PPS, end));
+      for (let x = a + 2; x < z; x += 2) g.lineTo(x, off + noteY(n, start + (x - xs) / PPS, end));
+      g.lineTo(z, off + noteY(n, start + (z - xs) / PPS, end));
+      g.stroke();
+    }
     // Borde de inicio más brillante: marca exactamente dónde empieza la nota
     g.shadowBlur = 0;
     g.fillStyle = '#ffffff';
