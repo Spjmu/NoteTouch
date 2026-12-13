@@ -1,5 +1,14 @@
 # Versiones de NoteTouch
 
+## v0.9.1 — en el juego los instrumentos suenan y se tocan igual que en Crear (13 de diciembre de 2026)
+
+- Cada toque suena, aunque no haya nota que atrapar, igual que en Crear.
+- Cello: mismo registro, el dedo sigue la línea y se afina al quedarse quieto (el mismo código que Crear); suena con el arco y el pizzicato funciona con cualquier dedo puesto. La estela del arco se dibuja sobre la nota.
+- Bajo: la nota sigue vibrando al soltar, se desliza de nota en nota, el slap deja la nota fija y la zona de apagar calla todo lo que suena.
+- Piano: la tecla suena mientras el dedo esté puesto y deslizar toca la tecla siguiente.
+- Batería: cada golpe suena.
+- Los retos compartidos guardan el registro de cada instrumento y el arco del cello; los enlaces viejos siguen sonando como cuando se hicieron.
+
 ## v0.9.0 — tres canciones nuevas en el juego (13 de diciembre de 2026)
 
 - Korobeiniki (canción popular rusa, la de los bloques que caen): cuatro vueltas, la B más lenta y la última mucho más rápida.
