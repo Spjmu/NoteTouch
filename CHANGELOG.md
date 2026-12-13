@@ -1,5 +1,14 @@
 # Versiones de NoteTouch
 
+## v0.9.0 — tres canciones nuevas en el juego (13 de diciembre de 2026)
+
+- Korobeiniki (canción popular rusa, la de los bloques que caen): cuatro vueltas, la B más lenta y la última mucho más rápida.
+- Can-can (Offenbach, 1858): el galope que se acelera en cada vuelta.
+- Jefe final: tema original de NoteTouch, estilo videojuego de 8 bits, con arpegios en el piano.
+- Cada una arreglada para los cuatro instrumentos: bajo con slap, pop, deslizamientos y cortes secos; piano con acordes y corridas; cello con arco, pizzicato, doble cuerda y glissando.
+- El cello toca entre do3 y si4 y el bajo entre do2 y si3, como en Crear.
+- Salen del juego Ievan Polkka y El rey de la montaña.
+
 ## v0.8.0 — juego más satisfactorio e interfaz más clara (1 de diciembre de 2026)
 
 - Aciertos con chispas, destellos y sacudón; carteles de racha y multiplicador; ajuste de ritmo la primera vez.

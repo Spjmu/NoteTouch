@@ -3212,16 +3212,6 @@ const WELL = {
   drums: [...wellDrums(1, 32), [CRASH, 129]],
 };
 
-// --- Ievan Polkka: polca popular finlandesa (la del puerro que gira, 2006) ---
-// Melodía tradicional (The Traditional Tune Archive, "Finnish Polka"), bajada de si menor a la menor.
-const IEVA_A = [['A4',.75],['A4',.25],['A4',.5],['B4',.5], ['C5',.5],['A4',.5],['A4',.5],['C5',.5], ['B4',.5],['G4',.5],['G4',.5],['B4',.5],
-  ['C5',.25],['B4',.25],['A4',.25],['G4',.25],['A4',.5],['E4',.5], ['A4',.75],['A4',.25],['A4',.5],['B4',.5], ['C5',.5],['A4',.5],['A4',1],
-  ['D5',.5],['E5',.25],['D5',.25],['C5',.5],['B4',.5], ['A4',1],['A4',1]];
-const IEVA_B = [['E5',.75],['C5',.25],['C5',.5],['E5',.5], ['D5',.5],['B4',.5],['B4',.5],['C5',.5], ['D5',.5],['E5',.25],['D5',.25],['C5',.5],['B4',.5],
-  ['A4',.5],['B4',.5],['C5',.5],['D5',.5], ['E5',.75],['C5',.25],['C5',.5],['E5',.5], ['D5',.5],['B4',.5],['B4',.5],['C5',.5],
-  ['D5',.5],['E5',.25],['D5',.25],['C5',.5],['B4',.5], ['A4',1],['A4',1]];
-const IEVA_CH = { A: ['Am','Am','G','Am','Am','Am','G','Am'], B: ['C','G','G','Am','C','G','G','Am'] };
-const IEVA_FORM = 'AABBAABB';
 // Cello: lleva la melodía. Cada frase es un gesto: tocas, y sigues la melodía deslizando sin soltar.
 function celloMelody(list, start, groupBeats) {
   const groups = new Map();
@@ -3239,71 +3229,198 @@ function celloMelody(list, start, groupBeats) {
 // Piano: acordes de tres notas (varios dedos a la vez) y corridas rápidas
 const CH3 = { Am: ['A4','C5','E5'], G: ['G4','B4','D5'], C: ['G4','C5','E5'], B7: ['B4','D#5','A5'], Bb: ['Bb4','D5','G5'] };
 const chord = (c, s, d) => CH3[c].map(q => [q, s, d]);
-function ievaPiano(part, s0) {
-  return IEVA_CH[part].flatMap((c, k) => {
-    const s = s0 + 2 * k;
-    if (part === 'A' && (k === 3 || k === 7)) return ['A4','B4','C5','D5'].map((q, i) => [q, s + 1 + i * 0.25, 0.25]); // corrida
-    if (part === 'A') return chord(c, s + 1, 0.45);           // el "pa" de la polca
-    return [...chord(c, s + 0.5, 0.4), ...chord(c, s + 1.5, 0.4)]; // contratiempos
+// Notas una octava abajo (el cello del juego va de do3 a si4 y el bajo de do2 a si3, como en Crear)
+const lo = p => p.replace(/\d$/, n => n - 1);
+const loList = list => list.map(([p, s, d]) => [lo(p), s, d]);
+const tri = (v, s, d) => v.map(q => [q, s, d]);
+// arco: notas sueltas en pizzicato
+const pizzOf = list => list.map(([p, s, d]) => ({ pts: [[p, s]], end: s + Math.max(0.5, d), pizz: true }));
+
+// --- Korobeiniki: canción popular rusa (s. XIX), la de los bloques que caen ---
+// Melodía tradicional en la menor. Cuatro vueltas: A, A, B (más lenta) y A final, mucho más rápida.
+const KORO_A = [['E5',1],['B4',.5],['C5',.5],['D5',1],['C5',.5],['B4',.5], ['A4',1],['A4',.5],['C5',.5],['E5',1],['D5',.5],['C5',.5],
+  ['B4',1.5],['C5',.5],['D5',1],['E5',1], ['C5',1],['A4',1],['A4',2],
+  ['D5',1.5],['F5',.5],['A5',1],['G5',.5],['F5',.5], ['E5',1.5],['C5',.5],['E5',1],['D5',.5],['C5',.5],
+  ['B4',1],['B4',.5],['C5',.5],['D5',1],['E5',1], ['C5',1],['A4',1],['A4',2]];
+const KORO_B = [['E5',2],['C5',2], ['D5',2],['B4',2], ['C5',2],['A4',2], ['G#4',4],
+  ['E5',2],['C5',2], ['D5',2],['B4',2], ['C5',1],['E5',1],['A5',2], ['G#5',4]];
+const KORO_FORM = 'AABA';
+const KORO_CH = { A: ['E','Am','E','Am','Dm','Am','E','Am'], B: ['Am','E','Am','E','Am','E','Am','E'] };
+const KORO_PC = { Am: ['A4','C5','E5'], E: ['G#4','B4','E5'], Dm: ['F4','A4','D5'] };
+const KORO_BS = { Am: ['A2','A3'], E: ['E2','E3'], Dm: ['D3','A2'] };
+const KORO_MEL = [...KORO_FORM].flatMap((p, i) => seq(i * 32, p === 'A' ? KORO_A : KORO_B));
+const koroRound = (i) => KORO_MEL.filter(n => Math.floor(n[1] / 32) === i);
+function koroPiano(part, s0, fast) {
+  return KORO_CH[part].flatMap((c, k) => {
+    const s = s0 + 4 * k;
+    if (part === 'B') {
+      if (k === 7) return [...tri(KORO_PC[c], s, 1.8), ...['G#4','B4','D5','E5'].map((q, i) => [q, s + 2 + i * 0.5, 0.5])]; // corrida que vuelve a la A
+      return [...tri(KORO_PC[c], s, 1.8), ...tri(KORO_PC[c], s + 2, 1.8)];
+    }
+    if (k === 2 || k === 6) return [...tri(KORO_PC[c], s + 1, 0.45), ...['B4','C5','D5','E5'].map((q, i) => [q, s + 2 + i * 0.5, 0.5])]; // corrida con la melodía
+    if (k === 3 || k === 7) return [...tri(KORO_PC[c], s + 1, 0.45), ...(fast ? ['A4','B4','C5','D5'].map((q, i) => [q, s + 2 + i * 0.5, 0.5])
+      : ['A4','B4','C5','D5'].map((q, i) => [q, s + 3 + i * 0.25, 0.25]))];
+    return [...tri(KORO_PC[c], s + 1, 0.45), ...tri(KORO_PC[c], s + 3, 0.45)];
   });
 }
-// Bajo: pulsa y deja vibrar; slap al empezar cada parte; al final de la parte, nota corta que hay que callar
-function ievaBass(part, s0) {
-  return IEVA_CH[part].flatMap((c, k) => {
-    // A: pulsado normal, con slap al empezar. B: el clásico pulgar abajo (slap) en la fundamental y pop arriba en la quinta
-    const s = s0 + 2 * k, [r, f] = BASS_OF[c], b = part === 'B', slap = k === 0 || (b && k % 2 === 0);
-    if (k === 7) return [[r, s, 0.5, { slap: true }]];                      // nota corta que hay que callar en seco
-    if (part === 'A' && k === 6) return [[r, s, 1, { slap }], [r, s + 1, 1, { slideTo: 'A3' }]]; // sol que sube deslizándose a la
-    return [[r, s, 1, { slap }], [f, s + 1, 1, { pop: b && k % 2 === 0 }]];
+function koroBass(part, s0, slapPop) {
+  return KORO_CH[part].flatMap((c, k) => {
+    const s = s0 + 4 * k, [r, o] = KORO_BS[c];
+    if (part === 'B') {
+      if (k === 7) return [[r, s, 2, { slap: true }], ['B2', s + 2, 1.6, { slideTo: 'E3' }]]; // sube deslizándose
+      return [[r, s, 2, { slap: k % 2 === 0 }], [c === 'Am' ? 'E3' : 'B2', s + 2, 2]];
+    }
+    if (k === 3 || k === 7) return [[r, s, 1, { slap: slapPop }], [o, s + 1, 1, { pop: slapPop }], [r, s + 2, 0.5, { slap: true }]]; // corte seco
+    if (k === 6) return [[r, s, 1, { slap: slapPop }], [o, s + 1, 1, { pop: slapPop }], [r, s + 2, 1], ['B2', s + 3, 1, { slideTo: 'A2' }]];
+    return [[r, s, 1, { slap: slapPop || k === 0 }], [o, s + 1, 1, { pop: slapPop }], [r, s + 2, 1, { slap: slapPop }], [o, s + 3, 1, { pop: slapPop }]];
   });
 }
-function ievaDrums(start, bars) { // polca: bombo en 1, caja en 2, hi-hat a contratiempo
+function rockDrums(start, bars) {
   const d = [];
-  for (let k = 0; k < bars; k++) { const s = start + 2 * k; d.push([k % 8 === 0 ? CRASH : KICK, s], [HAT, s + .5], [SNARE, s + 1], [HAT, s + 1.5]); }
+  for (let k = 0; k < bars; k++) { const s = start + 4 * k; d.push([k % 8 === 0 ? CRASH : KICK, s], [HAT, s + .5], [SNARE, s + 1], [HAT, s + 1.5], [KICK, s + 2], [HAT, s + 2.5], [SNARE, s + 3], [HAT, s + 3.5]); }
   return d;
 }
-const IEVA_MEL = [...IEVA_FORM].flatMap((p, i) => seq(i * 16, p === 'A' ? IEVA_A : IEVA_B));
-const IEVA = {
-  id: 'ievan', title: 'Ievan Polkka', credit: 'Polca popular finlandesa', tag: 'La del puerro que gira',
-  colors: ['#1f7a3a', '#9dff7a'], art: 'leek', bpm: 132, demo: [32, 64],
-  // cello: las partes A con arco (siguiendo la melodía) y las B en pizzicato ("pin, pin")
-  // cello: las partes A con arco siguiendo la melodía, cerrando con doble cuerda (dos dedos: mi y la);
-  // las partes B en pizzicato ("pin, pin"); y el final, doble cuerda con arco
-  cello: [...celloMelody(IEVA_MEL.filter(n => IEVA_FORM[Math.floor(n[1] / 16)] === 'A'), 0, 8),
-    ...[0, 1, 4, 5].map(i => ({ pts: [['E4', i * 16 + 14]], end: i * 16 + 15.6 })),
-    ...IEVA_MEL.filter(n => IEVA_FORM[Math.floor(n[1] / 16)] === 'B').map(([p, s, d]) => ({ pts: [[p, s]], end: s + Math.max(0.5, d), pizz: true })),
-    { pts: [['A4', 128]], end: 129.6 }, { pts: [['E5', 128]], end: 129.6 }],
-  piano: [...IEVA_FORM].flatMap((p, i) => ievaPiano(p, i * 16)).concat(chord('Am', 128, 1.5)),
-  bass: [...IEVA_FORM].flatMap((p, i) => ievaBass(p, i * 16)).concat([['A3', 128, 1.5, { slap: true }]]),
-  drums: [...ievaDrums(0, 64), [CRASH, 128]],
+function halfDrums(start, bars) { // medio tiempo, con redoble al final
+  const d = [];
+  for (let k = 0; k < bars; k++) {
+    const s = start + 4 * k;
+    d.push([k % 4 === 0 ? CRASH : KICK, s], [HAT, s + 1]);
+    if (k === bars - 1) d.push([SNARE, s + 2], [SNARE, s + 2.5], [SNARE, s + 3], [SNARE, s + 3.5]);
+    else d.push([SNARE, s + 2], [HAT, s + 3]);
+  }
+  return d;
+}
+const KORO = {
+  id: 'korobeiniki', title: 'Korobeiniki', credit: 'Canción popular rusa (s. XIX)', tag: 'La de los bloques que caen',
+  colors: ['#8a1c1c', '#ffcf5c'], art: 'doll', tempo: [[0, 144], [64, 126], [96, 172]], demo: [32, 64],
+  // cello: la melodía una octava abajo. Primera vuelta en pizzicato; después con arco; en la B, notas largas
+  // con doble cuerda al final; cierra en doble cuerda (la y mi)
+  cello: [...pizzOf(loList(koroRound(0))), ...celloMelody(loList(koroRound(1)), 32, 8), ...celloMelody(loList(koroRound(2)), 64, 8),
+    { pts: [['E4', 92]], end: 95.6 }, ...celloMelody(loList(koroRound(3)), 96, 8),
+    { pts: [['A3', 128]], end: 129.8 }, { pts: [['E4', 128]], end: 129.8 }],
+  piano: [...KORO_FORM].flatMap((p, i) => koroPiano(p, i * 32, i === 3)).concat(tri(KORO_PC.Am, 128, 2)),
+  bass: [...KORO_FORM].flatMap((p, i) => koroBass(p, i * 32, i > 0)).concat([['A2', 128, 2, { slap: true }]]),
+  drums: [...rockDrums(0, 16), ...halfDrums(64, 8), ...rockDrums(96, 8), [CRASH, 128]],
 };
 
-// --- En la gruta del rey de la montaña: Edvard Grieg (1875). Se acelera en cada vuelta ---
-const KING_M = [['A4',.5],['B4',.5],['C5',.5],['D5',.5],['E5',.5],['C5',.5],['E5',1],
-  ['D#5',.5],['B4',.5],['D#5',1],['D5',.5],['Bb4',.5],['D5',1],
-  ['A4',.5],['B4',.5],['C5',.5],['D5',.5],['E5',.5],['C5',.5],['E5',.5],['A5',.5],
-  ['G5',.5],['E5',.5],['C5',.5],['E5',.5],['G5',2]];
-const KING_B = ['A2','E3','A2','E3', 'B2','B2','Bb2','Bb2', 'A2','E3','A2','E3', 'C3','G3','C3','G3'];
-const kingPiano = s => [...chord('Am', s, 1.5), ...chord('Am', s + 2, 1.5), ...chord('B7', s + 4, 1.5), ...chord('Bb', s + 6, 1.5),
-  ...chord('Am', s + 8, 1.5), ...chord('Am', s + 10, 1.5), ...chord('C', s + 12, 1.5), ...['C5','D5','E5','G5'].map((q, i) => [q, s + 14 + i * 0.5, 0.5])];
-const KING_MEL = [...Array(8)].flatMap((_, k) => seq(k * 16, KING_M));
-const KING = {
-  id: 'rey', title: 'El rey de la montaña', credit: 'Edvard Grieg (1875)', tag: 'Empieza suave y termina en caos',
-  colors: ['#5a1a6e', '#ff7ae0'], art: 'crown', tempo: [[0, 96], [32, 116], [64, 140], [96, 168]], demo: [64, 96],
-  // como en el original de Grieg, la primera vuelta es en pizzicato; después entra el arco
-  // cello: primera vuelta en pizzicato (como en Grieg); luego con arco. Cada sol largo del final de frase lleva
-  // doble cuerda (un segundo dedo en mi); la última frase sube en glissando lento de sol a la y cierra en doble cuerda
-  cello: [...KING_MEL.filter(n => n[1] < 32).map(([p, s, d]) => ({ pts: [[p, s]], end: s + Math.max(0.5, d), pizz: true })),
-    ...celloMelody(KING_MEL.filter(n => n[1] >= 32 && n[1] < 126), 32, 8),
-    ...[2, 3, 4, 5, 6].map(k => ({ pts: [['E5', k * 16 + 14]], end: k * 16 + 15.7 })),
-    { pts: [['G5', 126], ['A5', 127.9]], end: 127.95 },
-    { pts: [['A5', 128]], end: 129.8 }, { pts: [['E5', 128]], end: 129.8 }],
-  piano: [...Array(8)].flatMap((_, k) => kingPiano(k * 16)).concat(chord('Am', 128, 2)),
-  // bajo: slap con el pulgar en los tiempos fuertes de la frase y pop en las quintas que les responden
-  bass: [...Array(8)].flatMap((_, k) => KING_B.map((p, i) => [p, k * 16 + i, i === 15 ? 0.5 : 1, { slap: i === 0 || i === 8, pop: i === 3 || i === 11, slideTo: i === 5 ? 'Bb2' : undefined }])).concat([['A2', 128, 2, { slap: true }]]),
-  drums: [...Array(32)].flatMap((_, k) => { const s = 4 * k; return [[k % 8 === 0 ? CRASH : KICK, s], [SNARE, s + 1], [KICK, s + 2], [SNARE, s + 3]]; }).concat([[CRASH, 128]]),
+// --- Can-can (Galop infernal): Jacques Offenbach (1858). Se acelera en cada vuelta ---
+const CAN_M = [['G4',2],['A4',.5],['C5',.5],['B4',.5],['A4',.5], ['D5',1],['D5',1],['D5',.5],['E5',.5],['B4',.5],['C5',.5],
+  ['A4',1],['A4',1],['A4',.5],['C5',.5],['B4',.5],['A4',.5], ['G4',.5],['G5',.5],['F#5',.5],['E5',.5],['D5',.5],['C5',.5],['B4',.5],['A4',.5],
+  ['G4',2],['A4',.5],['C5',.5],['B4',.5],['A4',.5], ['D5',1],['D5',1],['D5',.5],['E5',.5],['B4',.5],['C5',.5],
+  ['A4',1],['A4',1],['A4',.5],['C5',.5],['B4',.5],['A4',.5], ['G4',.5],['D5',.5],['A4',.5],['B4',.5],['G4',2]];
+const CAN_CH = ['G','D7','G','G','D7','D7','G','D7', 'G','D7','G','G','D7','D7','G','G']; // un acorde cada dos golpes
+const CAN_PC = { G: ['G3','B3','D4'], D7: ['C4','D4','F#4'] };
+const CAN_BS = { G: ['G2','D3'], D7: ['D3','A2'] };
+const CAN_MEL = [...Array(4)].flatMap((_, i) => seq(i * 32, CAN_M));
+const canRound = i => CAN_MEL.filter(n => Math.floor(n[1] / 32) === i);
+function canPiano(s0, runs) {
+  return CAN_CH.flatMap((c, k) => {
+    const s = s0 + 2 * k;
+    // en las vueltas 2 y 4 el piano dobla la escala que baja y el remate final, en su altura
+    if (runs && (k === 6 || k === 7)) return canRound(s0 / 32).filter(n => n[1] >= s && n[1] < s + 2);
+    if (runs && k === 15) return [['G4', s - 2, 0.5], ['D5', s - 1.5, 0.5], ['A4', s - 1, 0.5], ['B4', s - 0.5, 0.5], ...tri(CAN_PC.G, s, 1.5)].slice(0);
+    if (k === 14 && runs) return [];
+    return tri(CAN_PC[c], s + 1, 0.45); // el "pa" del galope
+  });
+}
+function canBass(s0, slapPop) {
+  return CAN_CH.flatMap((c, k) => {
+    const s = s0 + 2 * k, [r, f] = CAN_BS[c], first = k % 2 === 0, p = first ? r : f;
+    if (k === 15) return [[r, s, 0.5, { slap: true }]]; // corte seco antes de la siguiente vuelta
+    if (k === 7) return [[p, s, 1, { pop: slapPop }], ['A2', s + 1, 1, { slideTo: 'G2' }]];
+    return [[p, s, 1, { slap: slapPop && first, pop: slapPop && !first }]];
+  });
+}
+function galopDrums(start, units, busy) { // bombo en el golpe, caja en el "pa"
+  const d = [];
+  for (let k = 0; k < units; k++) {
+    const s = start + 2 * k;
+    d.push([k % 16 === 0 ? CRASH : KICK, s], [SNARE, s + 1]);
+    if (busy) d.push([HAT, s + .5], [HAT, s + 1.5]);
+  }
+  return d;
+}
+const CAN = {
+  id: 'cancan', title: 'Can-can', credit: 'Jacques Offenbach (1858)', tag: 'El galope que se acelera sin parar',
+  colors: ['#7a0f3e', '#ff8ad0'], art: 'cancan', tempo: [[0, 120], [32, 138], [64, 156], [96, 176]], demo: [96, 128],
+  // cello: melodía una octava abajo. Vuelta 1 en pizzicato, luego con arco; en la vuelta 3, doble cuerda
+  // (sol y re) en las notas largas; al final, glissando que sube de re a sol y doble cuerda
+  cello: [...pizzOf(loList(canRound(0))), ...celloMelody(loList(canRound(1)), 32, 4), ...celloMelody(loList(canRound(2)), 64, 4),
+    { pts: [['D4', 64]], end: 65.8 }, { pts: [['D4', 80]], end: 81.8 },
+    ...celloMelody(loList(canRound(3)).filter(n => n[1] < 126), 96, 4),
+    { pts: [['D4', 126], ['G4', 127.9]], end: 127.95 },
+    { pts: [['G3', 128]], end: 129.8 }, { pts: [['D4', 128]], end: 129.8 }],
+  piano: [0, 1, 2, 3].flatMap(i => canPiano(i * 32, i % 2 === 1)).concat(tri(CAN_PC.G, 128, 2)),
+  bass: [0, 1, 2, 3].flatMap(i => canBass(i * 32, i > 1)).concat([['G2', 128, 2, { slap: true }]]),
+  drums: [...galopDrums(0, 32, false), ...galopDrums(64, 32, true), [CRASH, 128]],
 };
-const BUILTIN = [IEVA, KING].map(d => ({ id: d.id, title: d.title, credit: d.credit, tag: d.tag, colors: d.colors, art: d.art, def: d }));
+
+// --- Jefe final: tema original de NoteTouch, estilo videojuego de 8 bits, en mi menor ---
+const BOSS_A = [['E4',.5],['E4',.5],['G4',.5],['E4',.5],['B4',1],['A4',.5],['G4',.5],
+  ['G4',.5],['E4',.5],['C4',.5],['E4',.5],['G4',1.5],['E4',.5],
+  ['F#4',.5],['F#4',.5],['A4',.5],['F#4',.5],['D4',1],['F#4',.5],['A4',.5],
+  ['B4',1.5],['A4',.5],['G4',.5],['F#4',.5],['D#4',1],
+  ['E4',.5],['E4',.5],['G4',.5],['E4',.5],['B4',1],['A4',.5],['G4',.5],
+  ['G4',.5],['A4',.5],['B4',.5],['G4',.5],['E4',1],['G4',.5],['A4',.5],
+  ['C4',.5],['E4',.5],['A4',1],['G4',.5],['F#4',.5],['E4',1],
+  ['D#4',.5],['F#4',.5],['B4',2],['B3',1]];
+const BOSS_B = [['E4',2],['G4',2], ['F#4',2],['A4',2], ['B4',3],['G4',1], ['E4',4],
+  ['G4',2],['E4',2], ['A4',2],['F#4',2], ['D#4',2],['F#4',2], ['F#4',1],['A4',1],['B4',2]];
+const BOSS_FORM = 'AABA';
+const BOSS_CH = { A: ['Em','C','D','B','Em','C','Am','B'], B: ['C','D','Em','Em','C','D','B','B'] };
+const BOSS_PC = { Em: ['E4','G4','B4'], C: ['C4','E4','G4'], D: ['D4','F#4','A4'], B: ['B3','D#4','F#4'], Am: ['A3','C4','E4'] };
+const BOSS_BS = { Em: ['E2','E3'], C: ['C2','C3'], D: ['D2','D3'], B: ['B2','B3'], Am: ['A2','A3'] };
+const BOSS_MEL = [...BOSS_FORM].flatMap((p, i) => seq(i * 32, p === 'A' ? BOSS_A : BOSS_B));
+const bossRound = i => BOSS_MEL.filter(n => Math.floor(n[1] / 32) === i);
+const arp = (v, s) => [v[0], v[1], v[2], v[1], v[0], v[1], v[2], v[1]].map((q, i) => [q, s + i * 0.5, 0.5]);
+function bossPiano(part, s0, mode) {
+  return BOSS_CH[part].flatMap((c, k) => {
+    const s = s0 + 4 * k, v = BOSS_PC[c];
+    if (part === 'B') return k === 7 ? [...tri(v, s, 1.8), ...['B3','D#4','F#4','A4'].map((q, i) => [q, s + 2 + i * 0.5, 0.5])] : [...tri(v, s, 1.8), ...tri(v, s + 2, 1.8)];
+    if (mode === 'arp') return arp(v, s);                                   // arpegio de 8 bits
+    if (k === 3 || k === 7) return [...tri(v, s, 0.45), ...tri(v, s + 1.5, 0.45), ...['B3','D#4','F#4','B4'].map((q, i) => [q, s + 2.5 + i * 0.25, 0.25])];
+    return [...tri(v, s + .5, 0.4), ...tri(v, s + 1.5, 0.4), ...tri(v, s + 2.5, 0.4), ...tri(v, s + 3.5, 0.4)]; // golpes a contratiempo
+  });
+}
+function bossBass(part, s0, slapPop) {
+  return BOSS_CH[part].flatMap((c, k) => {
+    const s = s0 + 4 * k, [r, o] = BOSS_BS[c];
+    if (part === 'B') {
+      if (k === 1) return [[r, s, 1.5, { slap: true }], [o, s + 2, 1.6, { slideTo: 'E3' }]]; // sube deslizándose a mi
+      return [[r, s, 1.5, { slap: true }], [r, s + 2, 1.5]];
+    }
+    if (k === 7) return [[r, s, 1, { slap: slapPop }], [o, s + 1, 1, { pop: slapPop }], [r, s + 2, 0.5, { slap: true }]]; // corte seco
+    return [[r, s, 1, { slap: slapPop || k === 0 }], [o, s + 1, 1, { pop: slapPop }], [r, s + 2, 1, { slap: slapPop }], [o, s + 3, 1, { pop: slapPop }]];
+  });
+}
+function bossDrums(start, bars) {
+  const d = [];
+  for (let k = 0; k < bars; k++) { const s = start + 4 * k; d.push([k % 8 === 0 ? CRASH : KICK, s], [HAT, s + .5], [SNARE, s + 1], [HAT, s + 1.5], [KICK, s + 2], [KICK, s + 2.5], [SNARE, s + 3], [HAT, s + 3.5]); }
+  return d;
+}
+function stompDrums(start, bars) { // cuatro bombos por compás, caja en 2 y 4, redoble al final
+  const d = [];
+  for (let k = 0; k < bars; k++) {
+    const s = start + 4 * k;
+    d.push([k % 4 === 0 ? CRASH : KICK, s], [KICK, s + 1], [KICK, s + 2], [KICK, s + 3]);
+    if (k === bars - 1) d.push([SNARE, s + 2.5], [SNARE, s + 3.5]);
+    else d.push([SNARE, s + 1.5], [SNARE, s + 3.5]);
+  }
+  return d;
+}
+const BOSS = {
+  id: 'jefe', title: 'Jefe final', credit: 'Tema original de NoteTouch', tag: 'Música de videojuego para la pelea final',
+  colors: ['#2a0a3a', '#ff3b5c'], art: 'boss', tempo: [[0, 150], [96, 164]], demo: [0, 32],
+  // cello: lleva el tema. Primera vuelta con arco, segunda en pizzicato, puente con notas largas y doble cuerda,
+  // y cierre en doble cuerda (mi y si)
+  cello: [...celloMelody(bossRound(0), 0, 8), ...pizzOf(bossRound(1)), ...celloMelody(bossRound(2), 64, 8),
+    { pts: [['B3', 76]], end: 79.6 }, { pts: [['B3', 94]], end: 95.6 }, ...celloMelody(bossRound(3), 96, 8),
+    { pts: [['E3', 128]], end: 129.8 }, { pts: [['B3', 128]], end: 129.8 }],
+  piano: [...BOSS_FORM].flatMap((p, i) => bossPiano(p, i * 32, i === 1 ? 'arp' : 'stab')).concat(tri(BOSS_PC.Em, 128, 2)),
+  bass: [...BOSS_FORM].flatMap((p, i) => bossBass(p, i * 32, i > 0)).concat([['E2', 128, 2, { slap: true }]]),
+  drums: [...bossDrums(0, 16), ...stompDrums(64, 8), ...bossDrums(96, 8), [CRASH, 128]],
+};
+const BUILTIN = [KORO, CAN, BOSS].map(d => ({ id: d.id, title: d.title, credit: d.credit, tag: d.tag, colors: d.colors, art: d.art, def: d }));
 function levelFrom(lv) {
   if (!lv.notes) lv.notes = levelNotes(lv);
   if (!lv.beats) { // canciones hechas en Crear: tempo fijo y escala pentatónica
@@ -3858,6 +3975,9 @@ const ART = {
   ship: '<path d="M14 62h72l-10 14H26z" fill="#fff"/><path d="M48 18v42M48 20l-22 34h22M50 24l20 30H50" fill="rgba(255,255,255,.85)" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M4 84q8-6 16 0t16 0 16 0 16 0 16 0 16 0" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".7"/>',
   leek: '<g class="spin"><rect x="44" y="34" width="12" height="54" rx="6" fill="#f4ffe8"/><path d="M50 40C40 22 30 14 22 8M50 40c2-16 2-26 0-34M50 40c10-18 20-26 30-30" fill="none" stroke="#c9ff9a" stroke-width="9" stroke-linecap="round"/><path d="M46 88h8" stroke="#e9e3c9" stroke-width="4" stroke-linecap="round"/></g>',
   crown: '<path d="M6 88 34 44l14 18 14-26 32 52z" fill="rgba(255,255,255,.35)"/><path d="M30 34l8 10 12-16 12 16 8-10v20H30z" fill="#ffe27a" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>',
+  doll: '<ellipse cx="50" cy="68" rx="25" ry="24" fill="#fff"/><circle cx="50" cy="35" r="19" fill="#fff"/><circle cx="50" cy="37" r="11" fill="#ffe3cc"/><circle cx="46" cy="36" r="1.8" fill="#3a1010"/><circle cx="54" cy="36" r="1.8" fill="#3a1010"/><path d="M46 42q4 3 8 0" stroke="#d33" stroke-width="2" fill="none"/><circle cx="50" cy="70" r="10" fill="#ff5c5c"/><circle cx="50" cy="70" r="4" fill="#ffcf5c"/>',
+  cancan: '<circle cx="44" cy="14" r="8" fill="#fff"/><path d="M38 24h12l4 22H34z" fill="#fff"/><path d="M18 62q4-8 8 0t8 0 8 0 8 0 8 0 8 0L62 42H32z" fill="#fff"/><path d="M38 62v26" stroke="#ffd0e0" stroke-width="7" stroke-linecap="round"/><path d="M58 58 86 22" stroke="#ffd0e0" stroke-width="7" stroke-linecap="round"/>',
+  boss: '<path d="M30 20h40v8h8v26h-8v10h-8v10H38V64h-8V54h-8V28h8z" fill="#fff"/><path d="M34 36h12v12H34zM54 36h12v12H54z" fill="#ff3b5c"/><path d="M46 54h8v6h-8z" fill="#2a0a3a"/><path d="M40 68h4v6h-4zM48 68h4v6h-4zM56 68h4v6h-4z" fill="#2a0a3a"/>',
   pencil: '<path d="M24 76 68 32l10 10-44 44-14 4z" fill="#fff"/><path d="M68 32l6-6 10 10-6 6z" fill="#ffd0e0"/><circle cx="30" cy="30" r="7" fill="#fff"/><path d="M37 30V12l12 4" fill="none" stroke="#fff" stroke-width="3"/>',
   trophy: '<path d="M32 16h36v18c0 12-8 20-18 20s-18-8-18-20z" fill="#ffe27a"/><path d="M32 22H20c0 10 6 16 14 16M68 22h12c0 10-6 16-14 16" fill="none" stroke="#ffe27a" stroke-width="4"/><path d="M44 54h12v14H44zM34 74h32v8H34z" fill="#fff"/>',
 };
