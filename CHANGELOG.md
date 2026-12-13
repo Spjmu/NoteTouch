@@ -6,6 +6,8 @@
 - Can-can (Offenbach, 1858): el galope que se acelera en cada vuelta.
 - Jefe final: tema original de NoteTouch, estilo videojuego de 8 bits, con arpegios en el piano.
 - Cada una arreglada para los cuatro instrumentos: bajo con slap, pop, deslizamientos y cortes secos; piano con acordes y corridas; cello con arco, pizzicato, doble cuerda y glissando.
+- Cada vuelta cambia el carácter: la batería cambia de ritmo y cierra las frases con redobles; el bajo pasa de notas sencillas a slap y pop; el piano alterna acordes, arpegios y barridos; el cello empieza en pizzicato y luego toca con arco, notas largas, doble cuerda y glissando.
+- Jefe final ahora empieza con una intro amenazante (riff de bajo, glissando grave del cello y redoble que crece).
 - El cello toca entre do3 y si4 y el bajo entre do2 y si3, como en Crear.
 - Salen del juego Ievan Polkka y El rey de la montaña.
 
