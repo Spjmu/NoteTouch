@@ -1,7 +1,7 @@
 {
   "name": "NoteTouch",
   "short_name": "NoteTouch",
-  "description": "Compón música dibujando con el dedo.",
+  "description": "Compose music by drawing with your finger.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
