@@ -1,11 +1,11 @@
 # NoteTouch
 
-Compón música dibujando con el dedo, pensada para el celular.
+Compose music by drawing with your finger, made for your phone.
 
-Versión actual: v0.1.0-alpha (ver CHANGELOG.md).
+Current version: v0.10.0 (see CHANGELOG.md).
 
-Abre la app: https://spjmu.github.io/NoteTouch/
+Open the app: https://spjmu.github.io/NoteTouch/
 
-Sonidos: cello y bajo de FluidR3 GM, piano Salamander Grand Piano (Alexander Holm), ambos con licencia CC BY 3.0.
+Sounds: cello and bass from FluidR3 GM, piano from Salamander Grand Piano (Alexander Holm), both licensed CC BY 3.0.
 
-Empaquetado de video: mp4-muxer de Vanilagy (licencia MIT).
+Video packaging: mp4-muxer by Vanilagy (MIT license).

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -253,16 +253,16 @@
 <div id="app">
   <div id="top">
     <div class="tbar">
-      <button id="homeBtn" class="iconBtn" aria-label="Volver al inicio"><svg viewBox="0 0 24 24"><path d="M15.4 4.6 8 12l7.4 7.4-1.4 1.4L5.2 12 14 3.2z"/></svg></button>
-      <button id="songName" class="songName" aria-label="Cambiar el nombre de la canción">Mi canción</button>
-      <button id="shareBtn" class="pillBtn" aria-label="Compartir"><svg viewBox="0 0 24 24"><path d="M12 2 7.5 6.5l1.4 1.4L11 5.8V15h2V5.8l2.1 2.1 1.4-1.4zM5 11v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9h-2v8H7v-8z"/></svg><span>Compartir</span></button>
+      <button id="homeBtn" class="iconBtn" aria-label="Back to home"><svg viewBox="0 0 24 24"><path d="M15.4 4.6 8 12l7.4 7.4-1.4 1.4L5.2 12 14 3.2z"/></svg></button>
+      <button id="songName" class="songName" aria-label="Rename song">My song</button>
+      <button id="shareBtn" class="pillBtn" aria-label="Share"><svg viewBox="0 0 24 24"><path d="M12 2 7.5 6.5l1.4 1.4L11 5.8V15h2V5.8l2.1 2.1 1.4-1.4zM5 11v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9h-2v8H7v-8z"/></svg><span>Share</span></button>
     </div>
     <div id="layers"></div>
   </div>
   <div id="stage"><canvas id="cv"></canvas>
     <div id="voiceUI" hidden>
-      <div id="selBar" hidden><button id="punchBtn">Regrabar este pedazo</button><button id="selDelBtn">Borrar</button></div>
-      <button id="recBtn" aria-label="Grabar voz"><i></i><span>Grabar</span></button>
+      <div id="selBar" hidden><button id="punchBtn">Re-record this part</button><button id="selDelBtn">Delete</button></div>
+      <button id="recBtn" aria-label="Record voice"><i></i><span>Record</span></button>
       <div id="micMsg" hidden></div>
     </div>
   </div>
@@ -271,36 +271,36 @@
   </div>
   <div id="bar">
     <div class="grp">
-      <button id="rewind" aria-label="Ir al principio de la canción"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg><span>Principio</span></button>
-      <button id="play" aria-label="Reproducir"><svg viewBox="0 0 24 24"><path id="playIcon" d="M8 5v14l11-7z"/></svg></button>
+      <button id="rewind" aria-label="Go to the start of the song"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg><span>Start</span></button>
+      <button id="play" aria-label="Play"><svg viewBox="0 0 24 24"><path id="playIcon" d="M8 5v14l11-7z"/></svg></button>
       <span id="time">0:00</span>
     </div>
     <div class="sep"></div>
     <div class="grp">
-      <button id="undo" aria-label="Deshacer última nota"><svg viewBox="0 0 24 24"><path d="M12.5 8c-2.65 0-5.05 1-6.9 2.6L2 7v9h9l-3.62-3.62A7.95 7.95 0 0 1 12.5 10c3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 10.53 17.15 8 12.5 8z"/></svg><span>Deshacer</span></button>
-      <button id="loopBtn" aria-label="Repetir un tramo" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2z"/></svg><span>Repetir</span></button>
-      <button id="clear" aria-label="Borrar nota seleccionada"><svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg><span>Borrar</span></button>
-      <button id="moreBtn" aria-label="Más opciones"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg><span>Más</span></button>
+      <button id="undo" aria-label="Undo last note"><svg viewBox="0 0 24 24"><path d="M12.5 8c-2.65 0-5.05 1-6.9 2.6L2 7v9h9l-3.62-3.62A7.95 7.95 0 0 1 12.5 10c3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 10.53 17.15 8 12.5 8z"/></svg><span>Undo</span></button>
+      <button id="loopBtn" aria-label="Loop a section" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2z"/></svg><span>Loop</span></button>
+      <button id="clear" aria-label="Delete selected note"><svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg><span>Delete</span></button>
+      <button id="moreBtn" aria-label="More options"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg><span>More</span></button>
     </div>
   </div>
 </div>
 
 <div id="more" class="gsheet" hidden>
   <div class="sheet">
-    <div class="head"><h2>Más opciones</h2><button id="moreClose" class="xBtn" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4z"/></svg></button></div>
-    <button id="metro" class="optRow" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M10 2h4l5 19H5L10 2zm1.6 2-2.3 9.1L15.9 6.5l1.4 1.4-7.4 7.4L8.3 19h7.4l-3.1-12-1-3z"/></svg><span>Metrónomo</span><em class="sw"></em></button>
-    <button id="scaleBtn" class="optRow" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 18h3V9H3zm5 0h3V5H8zm5 0h3v-7h-3zm5 0h3V3h-3z"/></svg><span>Todas las notas<small class="optSub">Agrega fa y si. Apagado, todo suena bien junto.</small></span><em class="sw"></em></button>
-    <button id="mixBtn" class="optRow"><svg viewBox="0 0 24 24"><path d="M6 3h2v6h2v2H4V9h2zm1 10h0v8H7zM6 13h2v8H6zm5-10h2v10h2v2H9v-2h2zm0 14h2v4h-2zm5-14h2v2h2v2h-6V5h2zm0 6h2v10h-2z"/></svg><span>Mezcla de instrumentos</span></button>
-    <button id="helpBtn" class="optRow"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 17h-2v-2h2zm2.1-7.7-.9.9c-.7.7-1.2 1.3-1.2 2.8h-2v-.5c0-1.1.4-2.1 1.2-2.8l1.2-1.3a1.9 1.9 0 0 0 .6-1.4 2 2 0 0 0-4 0H8a4 4 0 0 1 8 0c0 .9-.4 1.7-.9 2.3z"/></svg><span>¿Cómo se toca este instrumento?</span></button>
-    <button id="clearAll" class="optRow danger"><svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg><span>Borrar todo este instrumento</span></button>
+    <div class="head"><h2>More options</h2><button id="moreClose" class="xBtn" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4z"/></svg></button></div>
+    <button id="metro" class="optRow" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M10 2h4l5 19H5L10 2zm1.6 2-2.3 9.1L15.9 6.5l1.4 1.4-7.4 7.4L8.3 19h7.4l-3.1-12-1-3z"/></svg><span>Metronome</span><em class="sw"></em></button>
+    <button id="scaleBtn" class="optRow" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 18h3V9H3zm5 0h3V5H8zm5 0h3v-7h-3zm5 0h3V3h-3z"/></svg><span>All notes<small class="optSub">Adds F and B. When off, everything sounds good together.</small></span><em class="sw"></em></button>
+    <button id="mixBtn" class="optRow"><svg viewBox="0 0 24 24"><path d="M6 3h2v6h2v2H4V9h2zm1 10h0v8H7zM6 13h2v8H6zm5-10h2v10h2v2H9v-2h2zm0 14h2v4h-2zm5-14h2v2h2v2h-6V5h2zm0 6h2v10h-2z"/></svg><span>Instrument mix</span></button>
+    <button id="helpBtn" class="optRow"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 17h-2v-2h2zm2.1-7.7-.9.9c-.7.7-1.2 1.3-1.2 2.8h-2v-.5c0-1.1.4-2.1 1.2-2.8l1.2-1.3a1.9 1.9 0 0 0 .6-1.4 2 2 0 0 0-4 0H8a4 4 0 0 1 8 0c0 .9-.4 1.7-.9 2.3z"/></svg><span>How do I play this instrument?</span></button>
+    <button id="clearAll" class="optRow danger"><svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg><span>Clear this whole instrument</span></button>
   </div>
 </div>
 
 <div id="shareSheet" class="gsheet" hidden>
   <div class="sheet">
-    <div class="head"><h2>Compartir tu canción</h2><button id="shareClose" class="xBtn" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4z"/></svg></button></div>
-    <button id="shVideo" class="shareCard"><b>Video para TikTok o Instagram</b><span>Se arma un video con tu canción sonando, listo para subir.</span></button>
-    <button id="shLevel" class="shareCard"><b>Reto para jugar</b><span>Envía un enlace: tus amigos tocan tu canción como nivel y comparan puntaje.</span></button>
+    <div class="head"><h2>Share your song</h2><button id="shareClose" class="xBtn" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4z"/></svg></button></div>
+    <button id="shVideo" class="shareCard"><b>Video for TikTok or Instagram</b><span>Makes a video of your song playing, ready to post.</span></button>
+    <button id="shLevel" class="shareCard"><b>Challenge to play</b><span>Send a link: your friends play your song as a level and compare scores.</span></button>
   </div>
 </div>
 
@@ -310,14 +310,14 @@
     <div class="tutArt" id="tutArt"></div>
     <h2 id="tutTitle"></h2>
     <p class="tutTxt" id="tutTxt"></p>
-    <button id="tutNext" class="big">Siguiente</button>
-    <button id="tutSkip" class="ghost">Saltar</button>
+    <button id="tutNext" class="big">Next</button>
+    <button id="tutSkip" class="ghost">Skip</button>
   </div>
 </div>
 
 <div id="mixer" hidden>
   <div class="sheet">
-    <div class="head"><h2>Mezcla</h2><button id="mixClose" class="xBtn" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4z"/></svg></button></div>
+    <div class="head"><h2>Mix</h2><button id="mixClose" class="xBtn" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4z"/></svg></button></div>
     <div id="mixRows"></div>
   </div>
 </div>
@@ -326,109 +326,109 @@
 
 <div id="resume" hidden>
   <div class="dot"></div>
-  <h1>Toca para continuar</h1>
-  <p>Tu canción sigue aquí.</p>
+  <h1>Tap to continue</h1>
+  <p>Your song is still here.</p>
 </div>
 
 <div id="video" hidden>
   <div class="sheet">
-    <div class="head"><h2 id="vTitle">Video para compartir</h2><button id="vClose" class="xBtn" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4z"/></svg></button></div>
+    <div class="head"><h2 id="vTitle">Video to share</h2><button id="vClose" class="xBtn" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4z"/></svg></button></div>
     <div id="vSetup">
-      <label>Nombre de la canción<input id="vSong" maxlength="40" placeholder="Mi canción"></label>
-      <label>Tu nombre de artista<input id="vArtist" maxlength="30" placeholder="Tu nombre"></label>
+      <label>Song name<input id="vSong" maxlength="40" placeholder="My song"></label>
+      <label>Your artist name<input id="vArtist" maxlength="30" placeholder="Your name"></label>
       <div class="opts" id="vOpts">
-        <button data-k="full" aria-pressed="true">Canción completa</button>
-        <button data-k="clip" aria-pressed="false">15 s desde aquí</button>
-        <button data-k="loop" aria-pressed="false" hidden>El bucle</button>
+        <button data-k="full" aria-pressed="true">Whole song</button>
+        <button data-k="clip" aria-pressed="false">15 s from here</button>
+        <button data-k="loop" aria-pressed="false" hidden>The loop</button>
       </div>
-      <button id="vGo" class="big">Crear video</button>
-      <p class="hint" id="vHint">El video se arma en unos segundos.</p>
-      <button id="vLevel" class="ghost" hidden>Enviar como nivel para jugar</button>
+      <button id="vGo" class="big">Make video</button>
+      <p class="hint" id="vHint">The video takes just a few seconds.</p>
+      <button id="vLevel" class="ghost" hidden>Send as a level to play</button>
     </div>
     <div id="vRec" hidden>
       <div class="bar"><i id="vProg"></i></div>
-      <p id="vTime" class="hint">Grabando…</p>
-      <button id="vCancel" class="ghost">Cancelar</button>
+      <p id="vTime" class="hint">Recording…</p>
+      <button id="vCancel" class="ghost">Cancel</button>
     </div>
     <div id="vDone" hidden>
       <video id="vPrev" playsinline controls></video>
-      <button id="vShare" class="big">Compartir en TikTok o Instagram</button>
-      <p id="vShareHint" class="hint">En el menú que se abre, elige TikTok, o Instagram y luego Historia.</p>
-      <a id="vSave" class="ghost" download>Guardar video</a>
+      <button id="vShare" class="big">Share to TikTok or Instagram</button>
+      <p id="vShareHint" class="hint">In the menu that opens, pick TikTok, or Instagram and then Story.</p>
+      <a id="vSave" class="ghost" download>Save video</a>
     </div>
   </div>
 </div>
 
 <div id="confirm" hidden>
   <div class="box">
-    <h2 id="cTitle">¿Borrar esta capa?</h2>
-    <p id="cText">Se borran todas sus notas. Las demás capas no se tocan.</p>
-    <div class="row"><button id="cNo">Cancelar</button><button id="cYes">Borrar</button></div>
+    <h2 id="cTitle">Delete this layer?</h2>
+    <p id="cText">All its notes will be deleted. Other layers stay as they are.</p>
+    <div class="row"><button id="cNo">Cancel</button><button id="cYes">Delete</button></div>
   </div>
 </div>
 
 
 <div id="home">
   <div class="logo">NoteTouch</div>
-  <button id="hPlay" class="card play"><b>Jugar</b><span>Toca canciones famosas con el instrumento que elijas</span></button>
-  <button id="hCreate" class="card"><b>Crear</b><span>Compón tocando y comparte tu canción</span></button>
-  <p class="homeHint">En iPhone, revisa que el interruptor de silencio esté apagado.</p>
-  <small id="appVer" class="ver">v50 · Cello, pizzicato, bajo, slap y pop: FluidR3 GM · Piano: Salamander Grand Piano (A. Holm) · CC BY 3.0</small>
+  <button id="hPlay" class="card play"><b>Play</b><span>Play famous songs on the instrument you choose</span></button>
+  <button id="hCreate" class="card"><b>Create</b><span>Compose by playing and share your song</span></button>
+  <p class="homeHint">On iPhone, make sure the silent switch is off.</p>
+  <small id="appVer" class="ver">v51 · Cello, pizzicato, bass, slap and pop: FluidR3 GM · Piano: Salamander Grand Piano (A. Holm) · CC BY 3.0</small>
 </div>
 
 <div id="songs" hidden>
-  <div class="shead"><button id="songsClose" class="iconBtn" aria-label="Volver al inicio"><svg viewBox="0 0 24 24"><path d="M15.4 4.6 8 12l7.4 7.4-1.4 1.4L5.2 12 14 3.2z"/></svg></button><h2>Elige una canción</h2><span></span></div>
+  <div class="shead"><button id="songsClose" class="iconBtn" aria-label="Back to home"><svg viewBox="0 0 24 24"><path d="M15.4 4.6 8 12l7.4 7.4-1.4 1.4L5.2 12 14 3.2z"/></svg></button><h2>Pick a song</h2><span></span></div>
   <div id="carousel"></div>
-  <p class="shint">Desliza para escuchar · toca la del centro para jugar</p>
+  <p class="shint">Swipe to listen · tap the middle one to play</p>
   <div id="pickSheet" class="gsheet" hidden>
     <div class="sheet" id="pick">
-      <div class="head"><h2 id="pickTitle"></h2><button id="pickBack" class="xBtn" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4z"/></svg></button></div>
-      <p class="lbl">Instrumento <button id="pickHelp" class="linkBtn">¿Cómo se toca?</button></p>
+      <div class="head"><h2 id="pickTitle"></h2><button id="pickBack" class="xBtn" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4z"/></svg></button></div>
+      <p class="lbl">Instrument <button id="pickHelp" class="linkBtn">How to play?</button></p>
       <div id="pickInst"></div>
-      <p class="lbl">Dificultad</p>
-      <div id="pickDiff" class="seg"><button data-d="easy">Fácil</button><button data-d="normal">Normal</button></div>
-      <div class="cal"><span>Ritmo ajustado a tu celular</span><button id="calMinus">−</button><b id="calVal">0 ms</b><button id="calPlus">+</button><button id="calAgain" class="calAgain">Medir</button></div>
-      <button id="pickGo" class="big">Jugar</button>
+      <p class="lbl">Difficulty</p>
+      <div id="pickDiff" class="seg"><button data-d="easy">Easy</button><button data-d="normal">Normal</button></div>
+      <div class="cal"><span>Timing tuned to your phone</span><button id="calMinus">−</button><b id="calVal">0 ms</b><button id="calPlus">+</button><button id="calAgain" class="calAgain">Measure</button></div>
+      <button id="pickGo" class="big">Play</button>
     </div>
   </div>
 </div>
 
 <div id="hud" hidden>
-  <button id="gQuit" aria-label="Pausa"><svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg></button>
+  <button id="gQuit" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg></button>
   <div class="mid"><span id="gTitle"></span><div class="prog"><i id="gProg"></i></div></div>
   <div class="sc"><b id="gScore">0</b><span><em id="gMult"></em> <i id="gCombo"></i></span></div>
 </div>
 
 <div id="gpause" class="gmodal" hidden>
   <div class="box">
-    <h2>Pausa</h2>
-    <button id="gpResume" class="big">Seguir</button>
-    <button id="gpRestart" class="ghost">Empezar de nuevo</button>
-    <button id="gpExit" class="ghost">Salir</button>
+    <h2>Pause</h2>
+    <button id="gpResume" class="big">Resume</button>
+    <button id="gpRestart" class="ghost">Restart</button>
+    <button id="gpExit" class="ghost">Quit</button>
   </div>
 </div>
 
 <div id="calib" class="gmodal" hidden>
   <div class="box">
-    <h2>Ajustemos el ritmo</h2>
-    <p id="calTxt" class="calTxt">Escucha los primeros golpes y luego toca el círculo cada vez que suene uno.</p>
-    <button id="calPad" class="calPad" aria-label="Tocar al ritmo"></button>
+    <h2>Let's tune the timing</h2>
+    <p id="calTxt" class="calTxt">Listen to the first beats, then tap the circle every time you hear one.</p>
+    <button id="calPad" class="calPad" aria-label="Tap to the beat"></button>
     <p id="calRes" class="calTxt"></p>
-    <button id="calSkip" class="ghost">Saltar</button>
+    <button id="calSkip" class="ghost">Skip</button>
   </div>
 </div>
 
 <div id="results" class="gmodal" hidden>
   <div class="box">
-    <button id="rClose" class="xBtn corner" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4z"/></svg></button>
+    <button id="rClose" class="xBtn corner" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4z"/></svg></button>
     <div id="rStars"></div>
     <p id="rTitle"></p>
     <div id="rScore"></div>
     <p id="rBest"></p>
     <div id="rStats"></div>
-    <button id="rShare" class="big">Retar a un amigo</button>
-    <button id="rAgain" class="ghost">Otra vez</button>
-    <button id="rMenu" class="ghost">Elegir otra canción</button>
+    <button id="rShare" class="big">Challenge a friend</button>
+    <button id="rAgain" class="ghost">Play again</button>
+    <button id="rMenu" class="ghost">Pick another song</button>
   </div>
 </div>
 
@@ -439,12 +439,12 @@
 // Escala pentatónica de Do: nada suena desafinado.
 // Crear muestra dos octavas: cada nota aparece dos veces. Pentatónica: 10 franjas (do re mi sol la ×2).
 let MIDI     = [60,62,64,67,69, 72,74,76,79,81]; // de grave a agudo
-const NAMES  = { 0:'Do', 1:'Do#', 2:'Re', 3:'Re#', 4:'Mi', 5:'Fa', 6:'Fa#', 7:'Sol', 8:'Sol#', 9:'La', 10:'Sib', 11:'Si' };
+const NAMES  = { 0:'C', 1:'C#', 2:'D', 3:'D#', 4:'E', 5:'F', 6:'F#', 7:'G', 8:'G#', 9:'A', 10:'Bb', 11:'B' };
 let NB           = MIDI.length;  // cuántas franjas hay ahora (cambia con la escala)
 const LEVEL_NB = 15;            // las canciones del juego pueden usar hasta 15 alturas distintas
 function useScale(sc) { MIDI = sc; NB = sc.length; }
 // Batería: 4 franjas grandes, de arriba a abajo
-const DRUMS = [ { id:'crash', name:'Platillo' }, { id:'hat', name:'Hi-hat' }, { id:'snare', name:'Caja' }, { id:'kick', name:'Bombo' } ];
+const DRUMS = [ { id:'crash', name:'Crash' }, { id:'hat', name:'Hi-hat' }, { id:'snare', name:'Snare' }, { id:'kick', name:'Kick' } ];
 const isDrum = l => !!LAYERS[l].drums;
 const isVoice = l => !!LAYERS[l].voice;
 const nb = (l = cur) => isDrum(l) ? DRUMS.length : NB;
@@ -470,16 +470,16 @@ const LAYERS = [
     icon:'<rect x="2" y="2" width="18" height="14" rx="2"/><path d="M6.5 9v7M11 9v7M15.5 9v7" stroke-width="1.5"/><path d="M5.3 2h2.4v7.5H5.3zM9.8 2h2.4v7.5H9.8zM14.3 2h2.4v7.5h-2.4z" stroke="none" style="fill:var(--c)"/>',
     hello:[[0,5],[0.1,7],[0.2,9]] },      // arpegio
   // Sinte: oculto por ahora (no tenía carácter propio). Se deja aquí para que las canciones viejas que lo usan sigan sonando.
-  { id:'synth', name:'Sinte', color:'#5eea9a', glow:'#c4f8db', oct:0, tilt:'0deg', hidden:true,
+  { id:'synth', name:'Synth', color:'#5eea9a', glow:'#c4f8db', oct:0, tilt:'0deg', hidden:true,
     icon:'<path d="M2 9c2-6 4-6 6 0s4 6 6 0 4-6 6 0"/>',
     hello:[[0,9],[0.1,11],[0.2,13]] },    // sube nota a nota, con un pequeño deslizamiento
-  { id:'bass',  name:'Bajo',  color:'#b07cff', glow:'#dcc6ff', oct:-2, tilt:'5deg',
+  { id:'bass',  name:'Bass',  color:'#b07cff', glow:'#dcc6ff', oct:-2, tilt:'5deg',
     icon:'<path d="M2 5h18M2 9.5h18M2 14h18" stroke-width="1.4"/><path d="M2 9.5q9 6 18 0" stroke-width="2.4"/>',
     hello:[[0,0],[0.16,5]] },              // dos golpes graves
-  { id:'drums', name:'Batería', color:'#ff5c8a', glow:'#ffc2d3', oct:0, tilt:'8deg', drums:true,
+  { id:'drums', name:'Drums', color:'#ff5c8a', glow:'#ffc2d3', oct:0, tilt:'8deg', drums:true,
     icon:'<ellipse cx="11" cy="7" rx="8" ry="3"/><path d="M3 7v6c0 1.7 3.6 3 8 3s8-1.3 8-3V7"/><path d="M15 1l-3 5M7 1l3 5" stroke-width="1.6"/>',
     hello:[[0,0],[0.14,2],[0.28,1]] },     // bombo, hi-hat, caja
-  { id:'voice', name:'Voz', color:'#ffd65c', glow:'#fff0bd', oct:0, tilt:'0deg', voice:true,
+  { id:'voice', name:'Voice', color:'#ffd65c', glow:'#fff0bd', oct:0, tilt:'0deg', voice:true,
     icon:'<rect x="8" y="1.5" width="6" height="10" rx="3"/><path d="M5 8.5a6 6 0 0 0 12 0M11 14.5v2.5M8 17h6"/>',
     hello:[] },
 ];
@@ -1662,7 +1662,7 @@ function drawMuteZone(strength) {
   const x1 = W * PLAYHEAD - MUTE_MARGIN;
   g.fillStyle = '#e0d4ff'; g.globalAlpha = 0.03 + 0.09 * strength; g.fillRect(0, 0, x1, H); g.globalAlpha = 1;
   g.textAlign = 'center'; g.fillStyle = 'rgba(224,212,255,' + (0.3 + 0.5 * strength).toFixed(2) + ')';
-  g.font = '700 12px -apple-system, system-ui, sans-serif'; g.fillText('APAGAR', x1 / 2, H - 16); g.textAlign = 'left';
+  g.font = '700 12px -apple-system, system-ui, sans-serif'; g.fillText('MUTE', x1 / 2, H - 16); g.textAlign = 'left';
 }
 const GLISS_MIN = 0.4, GLISS_MAX = 1.5, GLISS_T = 0.25; // glissando: moverse entre estas velocidades (franjas/s) durante GLISS_T s
 const Cello = {
@@ -1776,8 +1776,8 @@ function drawBowZone(lvl, color, hint) {
   g.lineCap = 'butt';
   g.beginPath(); g.arc(cx, yk, 12, 0, Math.PI * 2); g.fillStyle = lvl > 0.01 ? color : 'rgba(255,255,255,0.25)'; g.fill();
   g.textAlign = 'center'; g.fillStyle = 'rgba(232,234,246,0.5)'; g.font = '700 12px -apple-system, system-ui, sans-serif';
-  g.fillText('ARCO', cx, y0 - 22); g.font = '500 11px -apple-system, system-ui, sans-serif';
-  g.fillText('fuerte', cx, y0 - 8); g.fillText('suave', cx, y1 + 18); g.fillText(hint, cx, y1 + 34);
+  g.fillText('BOW', cx, y0 - 22); g.font = '500 11px -apple-system, system-ui, sans-serif';
+  g.fillText('loud', cx, y0 - 8); g.fillText('soft', cx, y1 + 18); g.fillText(hint, cx, y1 + 34);
   g.textAlign = 'left';
 }
 
@@ -1888,9 +1888,9 @@ function drawCreateMarks() {
   if (!running && !isVoice(cur) && !notes.some(n => n.layer === cur)) {
     g.textAlign = 'center'; g.fillStyle = 'rgba(232,234,246,0.85)'; g.font = '700 17px -apple-system, system-ui, sans-serif';
     const cx = isFree(cur) ? W * BOW_X / 2 : W / 2;
-    g.fillText('Toca y mantén una franja', cx, H * 0.42);
+    g.fillText('Touch and hold a lane', cx, H * 0.42);
     g.font = '500 14px -apple-system, system-ui, sans-serif'; g.fillStyle = 'rgba(232,234,246,0.6)';
-    g.fillText(isFree(cur) ? 'y usa el arco para que suene' : 'para empezar a grabar ' + (L.id === 'drums' ? 'la batería' : 'el ' + L.name.toLowerCase()), cx, H * 0.42 + 24);
+    g.fillText(isFree(cur) ? 'and use the bow to make it sound' : 'to start recording the ' + L.name.toLowerCase(), cx, H * 0.42 + 24);
     g.textAlign = 'left';
   }
   if (L.id === 'bass') {
@@ -1911,7 +1911,7 @@ function drawCreateMarks() {
       const y = yOf(n.pts[0].b, n.layer), r = Math.min(9, bandH(n.layer) * 0.28);
       g.fillStyle = L.color; g.beginPath(); g.moveTo(x, y - r); g.lineTo(x + r, y); g.lineTo(x, y + r); g.lineTo(x - r, y); g.closePath(); g.fill();
     }
-    drawBowZone(cArm.lvl, L.color, 'toca: pin · sostén: arco');
+    drawBowZone(cArm.lvl, L.color, 'tap: pluck · hold: bow');
   }
 }
 
@@ -1961,7 +1961,7 @@ document.addEventListener('touchmove', e => { if (!(e.target.closest && e.target
 const playBtn = document.getElementById('play');
 function updatePlayIcon() {
   document.getElementById('playIcon').setAttribute('d', running ? 'M6 5h4v14H6zm8 0h4v14h-4z' : 'M8 5v14l11-7z');
-  playBtn.setAttribute('aria-label', running ? 'Pausar' : 'Reproducir');
+  playBtn.setAttribute('aria-label', running ? 'Pause' : 'Play');
 }
 function updateButtons() {
   const empty = notes.length === 0;
@@ -2012,9 +2012,9 @@ const confirmEl = document.getElementById('confirm');
 document.getElementById('clearAll').onclick = () => {
   if ((isVoice(cur) ? !clips.length : !notes.some(n => n.layer === cur)) || live.size) return;
   if (running) stopRun();
-  const name = LAYERS[cur].name, fem = LAYERS[cur].id === 'drums' || isVoice(cur);
-  document.getElementById('cTitle').textContent = '¿Borrar ' + (fem ? 'toda la ' : 'todo el ') + name + '?';
-  document.getElementById('cText').textContent = (isVoice(cur) ? 'Se borra toda la voz grabada.' : 'Se borran todas las notas de esta capa.') + ' Las demás capas no se tocan.';
+  const name = LAYERS[cur].name;
+  document.getElementById('cTitle').textContent = 'Clear the whole ' + name.toLowerCase() + '?';
+  document.getElementById('cText').textContent = (isVoice(cur) ? 'All your recorded voice will be deleted.' : 'All notes on this layer will be deleted.') + ' Other layers stay as they are.';
   confirmEl.hidden = false;
 };
 document.getElementById('cNo').onclick = () => { confirmEl.hidden = true; };
@@ -2332,8 +2332,8 @@ async function ensureMic() {
     return true;
   } catch (err) {
     showMicMsg(location.protocol === 'https:' || location.protocol === 'file:' || location.hostname === 'localhost'
-      ? 'Para grabar tu voz, permite el uso del micrófono cuando el navegador lo pida.'
-      : 'Para grabar tu voz, el navegador solo da acceso al micrófono si la app se abre desde una dirección segura (https).');
+      ? 'To record your voice, allow the microphone when the browser asks.'
+      : 'To record your voice, the browser only allows the microphone when the app is opened from a secure address (https).');
     return false;
   }
 }
@@ -2515,7 +2515,7 @@ function updateVoiceUI() {
   document.getElementById('voiceUI').hidden = !on;
   const btn = document.getElementById('recBtn');
   btn.classList.toggle('on', !!rec);
-  btn.querySelector('span').textContent = rec ? 'Detener' : 'Grabar';
+  btn.querySelector('span').textContent = rec ? 'Stop' : 'Record';
   document.getElementById('selBar').hidden = !(on && voiceSel && !rec && !running);
   if (!on) selClip = null;
 }
@@ -2531,12 +2531,12 @@ function drawVoice(px) {
     // franja para moverse en el tiempo
     g.fillStyle = 'rgba(255,255,255,0.04)'; g.fillRect(0, H - RULER, W, RULER);
     g.fillStyle = 'rgba(232,234,246,0.4)'; g.font = '11px -apple-system, system-ui, sans-serif'; g.textBaseline = 'middle';
-    g.fillText('desliza aquí para moverte', 10, H - RULER / 2);
+    g.fillText('swipe here to move around', 10, H - RULER / 2);
     if (!clips.length && !rec) {
       g.fillStyle = 'rgba(232,234,246,0.45)'; g.font = '600 15px -apple-system, system-ui, sans-serif'; g.textAlign = 'center';
-      g.fillText('Toca Grabar y canta encima de tu canción', W / 2, cy - 10);
+      g.fillText('Tap Record and sing over your song', W / 2, cy - 10);
       g.font = '12px -apple-system, system-ui, sans-serif';
-      g.fillText('Con audífonos suena mejor: el micrófono no capta la música', W / 2, cy + 14);
+      g.fillText('Sounds better with headphones: the mic won\'t pick up the music', W / 2, cy + 14);
       g.textAlign = 'left';
     }
   }
@@ -2595,8 +2595,8 @@ function buildMixer() {
     row.className = 'mixRow' + (mix[i].mute ? ' off' : '');
     row.style.setProperty('--c', L.color);
     row.innerHTML = '<div class="nm"><svg viewBox="0 0 22 18">' + L.icon + '</svg>' + L.name + '</div>' +
-      '<input type="range" min="0" max="100" value="' + Math.round(mix[i].vol * 100) + '" aria-label="Volumen de ' + L.name + '">' +
-      '<button class="mute" aria-label="Silenciar ' + L.name + '">' + (mix[i].mute ? SPEAKER_OFF : SPEAKER) + '</button>';
+      '<input type="range" min="0" max="100" value="' + Math.round(mix[i].vol * 100) + '" aria-label="' + L.name + ' volume">' +
+      '<button class="mute" aria-label="Mute ' + L.name + '">' + (mix[i].mute ? SPEAKER_OFF : SPEAKER) + '</button>';
     row.querySelector('input').oninput = e => { mix[i].vol = e.target.value / 100; applyMix(i); };
     row.querySelector('.mute').onclick = () => {
       mix[i].mute = !mix[i].mute; applyMix(i);
@@ -2714,7 +2714,7 @@ const DB_NAME = 'dibuja-tu-musica', STORE = 'canciones', KEY = 'actual';
 let saveTimer = null, restoring = true; // no se guarda nada hasta terminar de recuperar
 function openStore() {
   return new Promise((ok, fail) => {
-    if (!window.indexedDB) return fail(new Error('sin almacenamiento'));
+    if (!window.indexedDB) return fail(new Error('no storage'));
     const r = indexedDB.open(DB_NAME, 1);
     r.onupgradeneeded = () => r.result.createObjectStore(STORE);
     r.onsuccess = () => ok(r.result);
@@ -2769,7 +2769,7 @@ async function restoreSong() {
       }
       clips = (song.clips || []).filter(c => bufs[c.buf]).map(c => ({ t: c.t, off: c.off, dur: c.dur, buf: bufs[c.buf] }));
       (song.mix || []).forEach((m, i) => { if (mix[i]) { mix[i].vol = m.vol; mix[i].mute = m.mute; applyMix(i); } });
-      if (hasContent()) toast('Tu canción quedó guardada en este celular');
+      if (hasContent()) toast('Your song is saved on this phone');
     }
   } catch (e) {}
   restoring = false;
@@ -2877,9 +2877,9 @@ function drawVideoFrame() {
   // marca de la app
   vg.textAlign = 'center';
   vg.fillStyle = '#4de1ff'; vg.font = '700 30px -apple-system, system-ui, "Segoe UI", sans-serif';
-  vg.fillText('Hecho con NoteTouch', VW / 2, VH - 74);
+  vg.fillText('Made with NoteTouch', VW / 2, VH - 74);
   vg.fillStyle = '#7c82a8'; vg.font = '22px -apple-system, system-ui, "Segoe UI", sans-serif';
-  vg.fillText('compón dibujando con el dedo', VW / 2, VH - 40);
+  vg.fillText('compose by drawing with your finger', VW / 2, VH - 40);
 }
 function fit(txt, size, weight) {
   let t = txt; vg.font = weight + ' ' + size + 'px -apple-system, system-ui, sans-serif';
@@ -2894,7 +2894,7 @@ function pickType() {
 
 function openVideo() {
   if (!ac) return;
-  if (!hasContent()) { toast('Primero haz algo de música para tu video'); return; }
+  if (!hasContent()) { toast('Make some music first, then make your video'); return; }
   if (running) stopRun();
   vEl('vSong').value = store('nt-song'); vEl('vArtist').value = store('nt-artist');
   vEl('vOpts').querySelector('[data-k="loop"]').hidden = !loop.on;
@@ -2965,8 +2965,8 @@ async function fastVideo(song, artist, a, b, sup) {
   showStep('vRec');
   const prog = (p, txt) => { vEl('vProg').style.width = (p * 100).toFixed(1) + '%'; vEl('vTime').textContent = txt; };
   try {
-    prog(0, 'Preparando el sonido…');
-    const audio = await renderSongAudio(a, b, p => prog(p * 0.4, 'Preparando el sonido…'));
+    prog(0, 'Preparing the sound…');
+    const audio = await renderSongAudio(a, b, p => prog(p * 0.4, 'Preparing the sound…'));
     if (vState.cancelled) return;
     const target = new ArrayBufferTarget();
     const muxer = new Muxer({ target, fastStart: 'in-memory',
@@ -2996,7 +2996,7 @@ async function fastVideo(song, artist, a, b, sup) {
         const vf = new VideoFrame(vcv, { timestamp: Math.round(i * 1e6 / FPS), duration: Math.round(1e6 / FPS) });
         ve.encode(vf, { keyFrame: i % (FPS * 2) === 0 }); vf.close();
         if (ve.encodeQueueSize > 8) await new Promise(r => setTimeout(r, 0));
-        if (i % 10 === 0) { prog(0.4 + 0.6 * i / frames, 'Armando el video… ' + Math.round(100 * (0.4 + 0.6 * i / frames)) + '%'); await new Promise(r => setTimeout(r, 0)); }
+        if (i % 10 === 0) { prog(0.4 + 0.6 * i / frames, 'Building the video… ' + Math.round(100 * (0.4 + 0.6 * i / frames)) + '%'); await new Promise(r => setTimeout(r, 0)); }
       }
     } finally { running = keepRun; }
     await ve.flush(); await ae.flush();
@@ -3013,7 +3013,7 @@ async function fastVideo(song, artist, a, b, sup) {
 }
 
 async function startVideo() {
-  const song0 = vEl('vSong').value.trim() || 'Mi canción', artist0 = vEl('vArtist').value.trim() || 'Artista';
+  const song0 = vEl('vSong').value.trim() || 'My song', artist0 = vEl('vArtist').value.trim() || 'Artist';
   const k0 = vEl('vOpts').querySelector('[aria-pressed="true"]').dataset.k;
   let a0 = 0, b0 = songEnd() + 0.8;
   if (k0 === 'clip') { a0 = Math.max(0, songTime); b0 = Math.min(a0 + 15, songEnd() + 0.8); if (b0 - a0 < 2) { a0 = 0; b0 = Math.min(15, songEnd() + 0.8); } }
@@ -3028,8 +3028,8 @@ async function startVideo() {
 }
 function realtimeVideo() {
   const type = pickType();
-  if (!type || !vcv.captureStream) { toast('Este navegador no puede crear videos'); return; }
-  const song = vEl('vSong').value.trim() || 'Mi canción', artist = vEl('vArtist').value.trim() || 'Artista';
+  if (!type || !vcv.captureStream) { toast('This browser can\'t make videos'); return; }
+  const song = vEl('vSong').value.trim() || 'My song', artist = vEl('vArtist').value.trim() || 'Artist';
   store('nt-song', song); store('nt-artist', artist);
   const k = vEl('vOpts').querySelector('[aria-pressed="true"]').dataset.k;
   let a = 0, b = songEnd() + 0.8;
@@ -3061,7 +3061,7 @@ function videoTick() {
   const p = Math.min(1, (songTime - vState.a) / (vState.b - vState.a));
   vEl('vProg').style.width = (p * 100).toFixed(1) + '%';
   const left = Math.max(0, Math.ceil(vState.b - songTime));
-  vEl('vTime').textContent = 'Grabando el video… faltan ' + left + ' s';
+  vEl('vTime').textContent = 'Recording the video… ' + left + ' s left';
   if (songTime >= vState.b || !running) { if (running) stopRun(); vState.mr.stop(); }
 }
 function cancelVideo() {
@@ -3084,7 +3084,7 @@ function finishVideo() {
 }
 function showVideoResult(songName, blob, mp4) {
   const st = { song: songName };
-  const name = (st.song.replace(/[^\wáéíóúñü -]/gi, '').trim() || 'cancion') + (mp4 ? '.mp4' : '.webm');
+  const name = (st.song.replace(/[^\wáéíóúñü -]/gi, '').trim() || 'song') + (mp4 ? '.mp4' : '.webm');
   vFile = new File([blob], name, { type: blob.type });
   const url = URL.createObjectURL(blob);
   vEl('vPrev').src = url;
@@ -3206,7 +3206,7 @@ function levelNotesRaw(lv) {
   for (const [p, , , f] of def.bass || []) { used.add(norm(B, p)); if (f && f.slideTo) used.add(norm(B, f.slideTo)); }
   for (const c of def.cello || []) for (const [p] of c.pts) used.add(norm(C, p));
   const sc = [...used].sort((a, b) => a - b);
-  if (sc.length > LEVEL_NB) throw new Error(lv.title + ': usa ' + sc.length + ' notas distintas');
+  if (sc.length > LEVEL_NB) throw new Error(lv.title + ': uses ' + sc.length + ' different notes');
   // si sobran franjas, se completan con notas de la escala mayor por arriba y por abajo
   for (let k = 1; sc.length < LEVEL_NB; k++) {
     const up = sc[sc.length - 1] + 1, dn = sc[0] - 1;
@@ -3278,7 +3278,7 @@ function wellDrums(start, bars) { // pisotón y palmada, como en el video
   return d;
 }
 const WELL = {
-  id: 'wellerman', title: 'Wellerman', credit: 'Canción marinera de Nueva Zelanda (c. 1860)', tag: 'El shanty que explotó en TikTok',
+  id: 'wellerman', title: 'Wellerman', credit: 'New Zealand sea shanty (c. 1860)', tag: 'The shanty that blew up on TikTok',
   colors: ['#0b4f8a', '#4de1ff'], art: 'ship', bpm: 104, demo: [32, 52],
   piano: [...seq(0, WELL_V), ...seq(64, WELL_V)],
   bass: bassBar([...WELL_CH, ...WELL_CH], 1, 4),
@@ -3385,7 +3385,7 @@ const koroBassB = KORO_CH.B.flatMap((c, k) => {
     : [['E2', s, 2, { slap: true }], ['G#2', s + 2, 1.5, { slideTo: 'A2' }]];                       // sube deslizando y se calla
 });
 const KORO = {
-  id: 'korobeiniki', title: 'Korobeiniki', credit: 'Canción popular rusa (s. XIX)', tag: 'La de los bloques que caen',
+  id: 'korobeiniki', title: 'Korobeiniki', credit: 'Russian folk song (19th century)', tag: 'The falling-blocks tune',
   colors: ['#8a1c1c', '#ffcf5c'], art: 'doll', tempo: [[0, 144], [64, 126], [96, 172]], demo: [32, 64],
   // cello: la melodía una octava abajo. Vuelta 1 en pizzicato; vuelta 2 con arco y doble cuerda al cerrar frases;
   // la B lenta, notas largas con doble cuerda; la última, con arco y un glissando que sube a la doble cuerda final
@@ -3433,7 +3433,7 @@ function canBass(s0, slapPop) {
 // cello en la vuelta 3: notas largas con arco que se deslizan de un acorde al siguiente, y doble cuerda
 const CAN_PAD = celloLine(['B3','D4','C4','B3','B3','D4','C4','G3'], 64, 4);
 const CAN = {
-  id: 'cancan', title: 'Can-can', credit: 'Jacques Offenbach (1858)', tag: 'El galope que se acelera sin parar',
+  id: 'cancan', title: 'Can-can', credit: 'Jacques Offenbach (1858)', tag: 'The gallop that keeps speeding up',
   colors: ['#7a0f3e', '#ff8ad0'], art: 'cancan', tempo: [[0, 120], [32, 138], [64, 156], [96, 176]], demo: [96, 128],
   // cello: melodía una octava abajo en pizzicato, luego con arco y doble cuerda; en la vuelta 3 acompaña con notas
   // largas mientras el piano canta; al final, glissando que sube de re a sol y doble cuerda
@@ -3498,7 +3498,7 @@ const bossBassB = BOSS_CH.B.flatMap((c, k) => {
   return [[r, s, 2, { slap: true }], [o, s + 2, 1.5, { pop: true }]];
 });
 const BOSS = {
-  id: 'jefe', title: 'Jefe final', credit: 'Tema original de NoteTouch', tag: 'Música de videojuego para la pelea final',
+  id: 'jefe', title: 'Final Boss', credit: 'Original NoteTouch theme', tag: 'Video game music for the final fight',
   colors: ['#2a0a3a', '#ff3b5c'], art: 'boss', tempo: [[0, 150], [B4, 164]], demo: [B1, B2],
   // cello: entra con mi grave y glissandos que suben; lleva el tema con arco, luego en pizzicato; en el puente,
   // notas largas con doble cuerda y un glissando grande; cierra en doble cuerda (mi y si)
@@ -3531,8 +3531,8 @@ function levelFrom(lv) {
 
 // ---- Estado del juego ----
 const game = { active: false };
-const MECH = { drums: 'Golpea a tiempo', bass: 'Pulsa, slap y silencia', piano: 'Acordes y corridas', cello: 'Arco y curvas' };
-const JUDGE = { p: { t: '¡Perfecto!', c: '#7ef0c0', pts: 300, w: 1 }, g: { t: 'Bien', c: '#4de1ff', pts: 200, w: 0.7 }, o: { t: 'Casi', c: '#ffd65c', pts: 100, w: 0.4 }, m: { t: 'Fallo', c: '#ff5c8a', pts: 0, w: 0 } };
+const MECH = { drums: 'Hit on the beat', bass: 'Pluck, slap and mute', piano: 'Chords and runs', cello: 'Bow and slides' };
+const JUDGE = { p: { t: 'Perfect!', c: '#7ef0c0', pts: 300, w: 1 }, g: { t: 'Good', c: '#4de1ff', pts: 200, w: 0.7 }, o: { t: 'Close', c: '#ffd65c', pts: 100, w: 0.4 }, m: { t: 'Miss', c: '#ff5c8a', pts: 0, w: 0 } };
 const kindOf = n => n.hit ? 'tap' : n.pizz ? 'pizz' : LAYERS[n.layer].id === 'bass' ? 'pluck' : (n.pts.some(p => Math.round(p.b) !== Math.round(n.pts[0].b)) ? 'slide' : (n.end - n.pts[0].t >= 0.45 ? 'hold' : 'tap'));
 const calib = () => (+store('nt-calib') || 0) / 1000;
 
@@ -3648,14 +3648,14 @@ const popup = (text, c, li) => game.popups.push({ text, c, li, t0: performance.n
 function judge(n, j, li) {
   n.g.j = j;
   game.counts[j]++;
-  if (j === 'm') { if (game.combo >= 10) popup('Racha perdida', '#7c82a8', li); game.combo = 0; }
+  if (j === 'm') { if (game.combo >= 10) popup('Streak lost', '#7c82a8', li); game.combo = 0; }
   else {
     const m0 = mult();
     game.combo++; game.maxCombo = Math.max(game.maxCombo, game.combo); game.score += JUDGE[j].pts * mult();
     game.bursts.push({ li, t0: performance.now(), c: JUDGE[j].c });
     hitFx(li, j === 'p' ? 1 : j === 'g' ? 0.7 : 0.45);
-    if (mult() > m0) game.banner = { text: '×' + mult(), sub: 'multiplicador', t0: performance.now(), c: '#ffd65c' };
-    if ([10, 25, 50, 100, 150, 200].includes(game.combo)) game.banner = { text: game.combo, sub: 'seguidas', t0: performance.now(), c: '#7ef0c0' };
+    if (mult() > m0) game.banner = { text: '×' + mult(), sub: 'multiplier', t0: performance.now(), c: '#ffd65c' };
+    if ([10, 25, 50, 100, 150, 200].includes(game.combo)) game.banner = { text: game.combo, sub: 'in a row', t0: performance.now(), c: '#7ef0c0' };
   }
   popup(JUDGE[j].t, JUDGE[j].c, li);
 }
@@ -3724,10 +3724,10 @@ function settlePluck(h) {
     // la nota pide una dirección: abajo (slap) o arriba (pop)
     const ok = vel > 0 && dir === n.needSlap;
     judge(n, ok ? p.gr : 'o', p.li);
-    if (vel <= 0) popup(n.needSlap === 'up' ? 'Faltó el pop' : 'Faltó el slap', '#ffb547', p.li - 0.5);
-    else if (!ok) popup(n.needSlap === 'up' ? 'Era hacia arriba' : 'Era hacia abajo', '#ffb547', p.li - 0.5);
+    if (vel <= 0) popup(n.needSlap === 'up' ? 'Missed the pop' : 'Missed the slap', '#ffb547', p.li - 0.5);
+    else if (!ok) popup(n.needSlap === 'up' ? 'That one was up' : 'That one was down', '#ffb547', p.li - 0.5);
   }
-  if (vel > 0 && (!n.needSlap || dir === n.needSlap)) { game.score += Math.round(60 * vel) * mult(); popup(dir === 'up' ? '¡Pop!' : '¡Slap!', dir === 'up' ? '#7ef0ff' : '#ffd65c', p.li - 0.5); hitFx(p.li, 1); game.shake = Math.max(game.shake || 0, 5); }
+  if (vel > 0 && (!n.needSlap || dir === n.needSlap)) { game.score += Math.round(60 * vel) * mult(); popup(dir === 'up' ? 'Pop!' : 'Slap!', dir === 'up' ? '#7ef0ff' : '#ffd65c', p.li - 0.5); hitFx(p.li, 1); game.shake = Math.max(game.shake || 0, 5); }
 }
 function bassMuteTap() {
   const t = now() - calib();
@@ -3741,7 +3741,7 @@ function bassMuteTap() {
 // Silenciar: tocar la barra al final de la nota la corta en seco
 function muteDown(n, pid, gr, li) {
   Bass.cut(n.g.voice); n.g.voice = null;
-  muteDone(n, gr, li, 'Corte');
+  muteDone(n, gr, li, 'Muted');
 }
 function muteDone(n, gr, li, text) {
   n.mute.done = gr;
@@ -3785,7 +3785,7 @@ function gameUp(id) {
   game.holds.delete(id);
   if (!h.n) return;
   if (h.n.g.bow) h.n.g.bow.push([songTime, 0]);
-  if (songTime < h.n.end - 0.12) { h.n.g.cut = true; game.combo = 0; popup('Soltaste antes', '#7c82a8', laneOfNote(h.n)); }
+  if (songTime < h.n.end - 0.12) { h.n.g.cut = true; game.combo = 0; popup('Let go too soon', '#7c82a8', laneOfNote(h.n)); }
 }
 // Posición del dedo (en franjas del juego) convertida a altura de nota, para que el cello suene donde está el dedo
 function posToBand(pos) {
@@ -3832,21 +3832,21 @@ function gameUpdate() {
         if (h.track && bowing) { h.off = 0; n.g.on = (n.g.on || 0) + dt; game.score += 140 * dt * mult() * game.arm.lvl; }
         else if (!h.track) {
           h.off = (h.off || 0) + dt;
-          if (h.off > 0.25 && !h.lost) { h.lost = true; game.combo = 0; popup('Sigue la curva', '#ff5c8a', Math.max(0, Math.min(game.lanes.length - 1, Math.round(pos)))); }
+          if (h.off > 0.25 && !h.lost) { h.lost = true; game.combo = 0; popup('Follow the curve', '#ff5c8a', Math.max(0, Math.min(game.lanes.length - 1, Math.round(pos)))); }
         }
       } else if (h.track) { n.g.on = (n.g.on || 0) + dt; game.score += 90 * dt * mult(); }
     }
     // aviso si tienes la nota puesta pero no estás pasando el arco
     if (game.bowNeed && anyCello && !bowing) {
       game.noBow += dt;
-      if (game.noBow > 0.45) { game.noBow = -1.2; popup('Pon el dedo en el arco', '#ffb547', game.lanes.length / 2 - 0.5); }
+      if (game.noBow > 0.45) { game.noBow = -1.2; popup('Put a finger on the bow', '#ffb547', game.lanes.length / 2 - 0.5); }
     } else if (game.noBow > 0) game.noBow = 0; else game.noBow = Math.min(0, game.noBow + dt);
   }
   // fin de la canción
   if (!running && !game.done && !game.paused && !counting()) finishGame();
-  const sc = document.getElementById('gScore'); sc.textContent = Math.round(game.score).toLocaleString('es');
+  const sc = document.getElementById('gScore'); sc.textContent = Math.round(game.score).toLocaleString('en');
   const gc = document.getElementById('gCombo');
-  gc.textContent = game.combo >= 3 ? game.combo + ' seguidas' : '';
+  gc.textContent = game.combo >= 3 ? game.combo + ' in a row' : '';
   gc.className = game.combo >= 50 ? 'hot3' : game.combo >= 25 ? 'hot2' : game.combo >= 10 ? 'hot1' : '';
   document.getElementById('gMult').textContent = mult() > 1 ? '×' + mult() : '';
   const end = songEnd() || 1;
@@ -3871,7 +3871,7 @@ function drawGame() {
     if (game.flash[i] > 0.02) { g.globalAlpha = Math.min(0.45, game.flash[i] * 0.25); g.fillStyle = L.color; g.fillRect(0, game.top + i * lh, W, lh); g.globalAlpha = 1; }
   }
   // zona del arco (cello)
-  if (game.bowNeed) drawBowZone(game.arm.lvl, L.color, 'toca: pin · sostén: arco');
+  if (game.bowNeed) drawBowZone(game.arm.lvl, L.color, 'tap: pluck · hold: bow');
   if (L.id === 'bass') { const tn = songTime; drawMuteZone(game.pn.some(n => n.mute && !n.mute.done && n.g.voice && Math.abs(n.mute.t - tn) < 0.5) ? 1 : 0); }
   // líneas de pulso
   g.fillStyle = 'rgba(255,255,255,0.05)';
@@ -4053,12 +4053,12 @@ function finishGame() {
   game.result = { score, acc, stars };
   document.getElementById('rStars').innerHTML = [0, 1, 2].map(i => '<i class="' + (i < stars ? 'on' : 'off') + '">★</i>').join(''); // estrellas ganadas encendidas, las demás apagadas
   document.getElementById('rTitle').textContent = game.lv.title + ' · ' + LAYERS[game.layer].name;
-  document.getElementById('rScore').textContent = score.toLocaleString('es');
+  document.getElementById('rScore').textContent = score.toLocaleString('en');
   document.getElementById('rStats').innerHTML =
-    '<div><b>' + Math.round(acc * 100) + '%</b><span>precisión</span></div>' +
-    '<div><b>' + game.maxCombo + '</b><span>racha máxima</span></div>' +
-    '<div><b>' + c.p + ' · ' + c.g + ' · ' + c.o + ' · ' + c.m + '</b><span>perfecto · bien · casi · fallo</span></div>';
-  document.getElementById('rBest').textContent = score > prev ? (prev ? '¡Nuevo récord!' : '¡Primer récord!') : prev ? 'Tu récord: ' + prev.toLocaleString('es') : '¡Sigue intentando!';
+    '<div><b>' + Math.round(acc * 100) + '%</b><span>accuracy</span></div>' +
+    '<div><b>' + game.maxCombo + '</b><span>best streak</span></div>' +
+    '<div><b>' + c.p + ' · ' + c.g + ' · ' + c.o + ' · ' + c.m + '</b><span>perfect · good · close · miss</span></div>';
+  document.getElementById('rBest').textContent = score > prev ? (prev ? 'New record!' : 'First record!') : prev ? 'Your record: ' + prev.toLocaleString('en') : 'Keep trying!';
   document.getElementById('results').hidden = false;
 }
 
@@ -4076,7 +4076,7 @@ function userLevel() {
   const s = game.save ? game.save.notes : notes;
   const ns = s.filter(n => !n.rec && !LAYERS[n.layer].voice);
   if (!ns.length) return null;
-  return { id: 'mia', title: 'Tu canción', credit: 'Hecha por ti en Crear', tag: 'Juega lo que compusiste', colors: ['#3a2a10', '#ffb547'], art: 'pencil', scale: (game.save ? game.save.MIDI : MIDI).slice(), notes: ns, clips: (game.save ? game.save.clips : clips).slice() };
+  return { id: 'mia', title: 'Your song', credit: 'Made by you in Create', tag: 'Play what you composed', colors: ['#3a2a10', '#ffb547'], art: 'pencil', scale: (game.save ? game.save.MIDI : MIDI).slice(), notes: ns, clips: (game.save ? game.save.clips : clips).slice() };
 }
 // Portadas dibujadas a mano (formas simples)
 const ART = {
@@ -4095,7 +4095,7 @@ function openSongs(select) {
   document.getElementById('pickSheet').hidden = true;
   const car = document.getElementById('carousel');
   car.innerHTML = '';
-  if (sharedLv) Object.assign(sharedLv, { tag: 'Te retaron con esta canción', colors: ['#5c4a00', '#ffd65c'], art: 'trophy' });
+  if (sharedLv) Object.assign(sharedLv, { tag: 'You\'ve been challenged with this song', colors: ['#5c4a00', '#ffd65c'], art: 'trophy' });
   songLvls = [...(sharedLv ? [sharedLv] : []), ...BUILTIN, ...(userLevel() ? [userLevel()] : [])];
   if (select && !songLvls.includes(select)) { const i = songLvls.findIndex(l => l.id === select.id); if (i >= 0) songLvls[i] = select; else songLvls.unshift(select); }
   songLvls.forEach((lv, i) => {
@@ -4106,7 +4106,7 @@ function openSongs(select) {
     b.querySelector('b').textContent = lv.title;
     b.querySelector('span').textContent = lv.tag;
     const best = Math.max(0, ...LAYERS.flatMap(L => ['easy', 'normal'].map(d => +store('nt-best-' + lv.id + '-' + L.id + '-' + d) || 0)));
-    b.querySelector('small').textContent = lv.credit + (best ? ' · Tu mejor: ' + best.toLocaleString('es') : '');
+    b.querySelector('small').textContent = lv.credit + (best ? ' · Your best: ' + best.toLocaleString('en') : '');
     b.onclick = () => { if (i === centerIdx) openPick(lv); else scrollToSong(i); };
     car.appendChild(b);
   });
@@ -4158,7 +4158,7 @@ function openPick(lv) {
     b.querySelector('b').textContent = L.name;
     b.querySelector('span').textContent = MECH[L.id];
     const best = +store('nt-best-' + lv.id + '-' + L.id + '-' + pickDiff) || 0;
-    b.querySelector('em').textContent = best ? 'Récord ' + best.toLocaleString('es') : '';
+    b.querySelector('em').textContent = best ? 'Best ' + best.toLocaleString('en') : '';
     b.onclick = () => { pickLayer = l; [...box.children].forEach(c => c.setAttribute('aria-pressed', c === b)); };
     box.appendChild(b);
   }
@@ -4195,12 +4195,12 @@ async function decodeLevel(code) {
   const OLD_OCT = { cello: 0, piano: 0, synth: 0, bass: -1, drums: 0, voice: 0 };
   const octs = d.o && typeof d.o === 'object' ? Object.fromEntries(Object.entries(d.o).filter(([k, v]) => LAYERS.some(L => L.id === k) && Number.isInteger(v) && Math.abs(v) <= 3))
     : Array.isArray(d.s) && d.s.length === 15 ? OLD_OCT : undefined;
-  return { id: 'reto', title: String(d.t || 'Reto').slice(0, 40), credit: 'Hecha por un amigo en NoteTouch', scale: Array.isArray(d.s) && d.s.length >= 5 && d.s.length <= LEVEL_NB ? d.s.map(Number) : PENTA, octs, notes: keep };
+  return { id: 'reto', title: String(d.t || 'Challenge').slice(0, 40), credit: 'Made by a friend in NoteTouch', scale: Array.isArray(d.s) && d.s.length >= 5 && d.s.length <= LEVEL_NB ? d.s.map(Number) : PENTA, octs, notes: keep };
 }
 const appUrl = () => location.href.split('#')[0];
 async function shareText(text, url) {
   try { if (navigator.share) { await navigator.share({ title: 'NoteTouch', text, url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
-  try { await navigator.clipboard.writeText(text + ' ' + url); toast('Enlace copiado: pégalo donde quieras'); } catch (e) { toast('No se pudo compartir el enlace'); }
+  try { await navigator.clipboard.writeText(text + ' ' + url); toast('Link copied: paste it anywhere'); } catch (e) { toast('Couldn\'t share the link'); }
 }
 async function levelLink(lv) {
   if (BUILTIN.some(b => b.id === lv.id)) return appUrl() + '#jugar=' + lv.id;
@@ -4211,7 +4211,7 @@ async function readHash() {
   try {
     if (h.startsWith('#jugar=')) return BUILTIN.find(b => b.id === h.slice(7)) || null;
     if (h.startsWith('#nivel=')) return sharedLv = await decodeLevel(h.slice(7));
-  } catch (e) { toast('No se pudo abrir el reto'); }
+  } catch (e) { toast('Couldn\'t open the challenge'); }
   return null;
 }
 
@@ -4235,9 +4235,9 @@ $('pickGo').onclick = () => {
   if (store('nt-calib') === '') { stopPreview(); startCalib(tut); } else { if (needsTut(id)) stopPreview(); tut(); } // y antes, el ajuste de ritmo
 };
 // ---- Crear: barra superior, más opciones y compartir ----
-const songTitle = () => store('nt-song') || 'Mi canción';
+const songTitle = () => store('nt-song') || 'My song';
 function refreshSongName() { $('songName').textContent = songTitle(); }
-$('songName').onclick = () => { const v = prompt('Nombre de la canción', songTitle()); if (v != null && v.trim()) { store('nt-song', v.trim().slice(0, 40)); refreshSongName(); } };
+$('songName').onclick = () => { const v = prompt('Song name', songTitle()); if (v != null && v.trim()) { store('nt-song', v.trim().slice(0, 40)); refreshSongName(); } };
 const closeOnBackdrop = id => $(id).addEventListener('click', e => { if (e.target.id === id) $(id).hidden = true; });
 $('moreBtn').onclick = () => { if (running) stopRun(); updateButtons(); $('more').hidden = false; };
 $('moreClose').onclick = () => { $('more').hidden = true; };
@@ -4245,7 +4245,7 @@ closeOnBackdrop('more');
 { const openMix = $('mixBtn').onclick; $('mixBtn').onclick = () => { $('more').hidden = true; openMix(); }; }
 { const askClear = $('clearAll').onclick; $('clearAll').onclick = () => { $('more').hidden = true; askClear(); }; }
 $('helpBtn').onclick = () => { $('more').hidden = true; showTut(LAYERS[cur].id); };
-$('shareBtn').onclick = () => { if (!ac) return; if (!hasContent()) { toast('Primero haz algo de música'); return; } if (running) stopRun(); $('shareSheet').hidden = false; };
+$('shareBtn').onclick = () => { if (!ac) return; if (!hasContent()) { toast('Make some music first'); return; } if (running) stopRun(); $('shareSheet').hidden = false; };
 $('shareClose').onclick = () => { $('shareSheet').hidden = true; };
 closeOnBackdrop('shareSheet');
 $('shVideo').onclick = () => { $('shareSheet').hidden = true; openVideo(); };
@@ -4286,31 +4286,31 @@ $('scaleBtn').onclick = () => {
   }
   history.length = 0; // deshacer no puede cruzar un cambio de escala
   setScale(to); updateButtons(); scheduleSave();
-  toast(to === FULL_SCALE ? 'Ahora tienes todas las notas, con fa y si' : 'Volviste a las cinco notas que siempre suenan bien' + (moved ? '' : ''));
-  if (moved) setTimeout(() => toast('Tus notas se ajustaron a la nueva escala'), 1600);
+  toast(to === FULL_SCALE ? 'Now you have all the notes, including F and B' : 'Back to the five notes that always sound good' + (moved ? '' : ''));
+  if (moved) setTimeout(() => toast('Your notes were moved to the new scale'), 1600);
 };
 
 // ---- Tutorial: cómo se toca cada instrumento (tarjetas con una animación sencilla) ----
 const TUT = {
-  drums: [['drum', 'Golpea a tiempo', 'Toca la franja justo cuando la figura llegue a la línea blanca.']],
-  piano: [['tap', 'Toca las notas', 'Toca la franja cuando la nota llegue a la línea. Si la nota es larga, mantén el dedo.'],
-          ['chord', 'Acordes', 'Las notas unidas por una línea se tocan juntas, con varios dedos a la vez.']],
-  bass: [['tap', 'Pulsa y deja vibrar', 'Toca la nota y suelta: el bajo sigue vibrando solo.'],
-         ['slap', 'Slap hacia abajo', 'Al tocar, jala el dedo rápido hacia abajo. En el juego lo pide la estrella amarilla con flecha ↓.'],
-         ['pop', 'Pop hacia arriba', 'Al tocar, jala el dedo rápido hacia arriba. En el juego lo pide la estrella celeste con flecha ↑.'],
-         ['mute', 'Apagar en seco', 'Toca a la izquierda de la línea para callar la nota de golpe. En el juego lo pide la marca blanca al final de la barra.'],
-         ['slide', 'Deslizar', 'Después de tocar, mantén el dedo y llévalo a otra nota.']],
-  cello: [['bow', 'Dos manos', 'Una mano elige la nota en su franja (sola no suena). La otra, en el arco a la derecha, la hace sonar mientras la sostienes: arriba fuerte, abajo suave.'],
-          ['slide', 'Sigue la curva', 'Mantén el dedo de la nota y muévelo: el cello cambia de nota contigo.'],
-          ['pizz', 'Pin (pizzicato)', 'Con la nota puesta, da un toque corto en el arco y suelta rápido.']],
+  drums: [['drum', 'Hit on the beat', 'Tap the lane right when the shape reaches the white line.']],
+  piano: [['tap', 'Play the notes', 'Tap the lane when the note reaches the line. If the note is long, keep your finger down.'],
+          ['chord', 'Chords', 'Notes joined by a line are played together, with several fingers at once.']],
+  bass: [['tap', 'Pluck and let it ring', 'Tap the note and let go: the bass keeps ringing on its own.'],
+         ['slap', 'Slap down', 'As you tap, flick your finger down fast. In the game, the yellow star with a ↓ arrow asks for it.'],
+         ['pop', 'Pop up', 'As you tap, flick your finger up fast. In the game, the light blue star with a ↑ arrow asks for it.'],
+         ['mute', 'Cut it short', 'Tap left of the line to stop the note dead. In the game, the white mark at the end of the bar asks for it.'],
+         ['slide', 'Slide', 'After you tap, keep your finger down and move it to another note.']],
+  cello: [['bow', 'Two hands', 'One hand picks the note in its lane (on its own it makes no sound). The other, on the bow at the right, makes it sound while you hold it: higher is louder, lower is softer.'],
+          ['slide', 'Follow the curve', 'Keep your finger on the note and move it: the cello changes notes with you.'],
+          ['pizz', 'Pluck (pizzicato)', 'With the note held, give the bow a short tap and let go fast.']],
 };
 function tutArt(kind, c) {
   const L = 'stroke="#2a2f52" stroke-width="1"', line = '<line x1="110" y1="10" x2="110" y2="140" stroke="#fff" stroke-width="2" opacity=".85"/>';
   const lanes = '<rect x="0" y="20" width="300" height="36" fill="#ffffff08"/><rect x="0" y="94" width="300" height="36" fill="#ffffff08"/>';
   const move = (dur, from) => `<animateTransform attributeName="transform" type="translate" from="${from} 0" to="0 0" dur="${dur}s" repeatCount="indefinite"/>`;
   const finger = (x, y, extra = '') => `<circle cx="${x}" cy="${y}" r="13" fill="#fff" opacity="0"><animate attributeName="opacity" values="0;0;.85;.85;0" keyTimes="0;.55;.62;.85;1" dur="1.8s" repeatCount="indefinite"/>${extra}</circle>`;
-  const zoneL = '<rect x="0" y="0" width="92" height="150" fill="#e0d4ff14"/><text x="46" y="142" fill="#e0d4ff" font-size="11" font-weight="700" text-anchor="middle">APAGAR</text>';
-  const zoneR = `<rect x="200" y="0" width="100" height="150" fill="${c}22"/><text x="250" y="142" fill="#e8eaf6" font-size="11" font-weight="700" text-anchor="middle">ARCO</text>`;
+  const zoneL = '<rect x="0" y="0" width="92" height="150" fill="#e0d4ff14"/><text x="46" y="142" fill="#e0d4ff" font-size="11" font-weight="700" text-anchor="middle">MUTE</text>';
+  const zoneR = `<rect x="200" y="0" width="100" height="150" fill="${c}22"/><text x="250" y="142" fill="#e8eaf6" font-size="11" font-weight="700" text-anchor="middle">BOW</text>`;
   const star = (col, up) => `<g><polygon points="0,-17 4,-6 16,-6 6,1 10,13 0,6 -10,13 -6,1 -16,-6 -4,-6" fill="${col}"/><polygon points="${up ? '0,-7 -6,3 6,3' : '0,7 -6,-3 6,-3'}" fill="#0b0d17"/></g>`;
   let body = '';
   if (kind === 'tap' || kind === 'drum') body = `<g>${move(1.8, 190)}<rect x="104" y="64" width="${kind === 'tap' ? 60 : 14}" height="22" rx="8" fill="${c}"/></g>${finger(110, 75)}`;
@@ -4339,10 +4339,10 @@ function showTut(id, after) {
 }
 function drawTut() {
   const { id, cards, i } = tutState, [kind, title, txt] = cards[i], L = LAYERS[LI(id)];
-  $('tutStep').textContent = L.name.toUpperCase() + (cards.length > 1 ? ' · ' + (i + 1) + ' DE ' + cards.length : '');
+  $('tutStep').textContent = L.name.toUpperCase() + (cards.length > 1 ? ' · ' + (i + 1) + ' OF ' + cards.length : '');
   $('tutArt').innerHTML = tutArt(kind, L.color);
   $('tutTitle').textContent = title; $('tutTxt').textContent = txt;
-  $('tutNext').textContent = i + 1 < cards.length ? 'Siguiente' : '¡Entendido!';
+  $('tutNext').textContent = i + 1 < cards.length ? 'Next' : 'Got it!';
   $('tutSkip').hidden = i + 1 >= cards.length;
 }
 function endTut() { const st = tutState; tutState = null; $('tut').hidden = true; st && st.after && st.after(); }
@@ -4361,7 +4361,7 @@ function calBlip(t, hi) {
 }
 function startCalib(after) {
   $('calib').hidden = false; $('calRes').textContent = '';
-  $('calTxt').textContent = 'Escucha los primeros golpes y luego toca el círculo cada vez que suene uno.';
+  $('calTxt').textContent = 'Listen to the first beats, then tap the circle every time you hear one.';
   const beat = 60 / 90, N = 12, t0 = ac.currentTime + 0.8, clicks = [];
   for (let i = 0; i < N; i++) { const t = t0 + i * beat; clicks.push(t); calBlip(t, i % 4 === 0); }
   const run = calRun = { clicks, taps: [], after, done: false, timers: [] };
@@ -4379,13 +4379,13 @@ function finishCalib(run) {
   if (run.done) return; run.done = true;
   const diffs = run.taps.map(t => { let best = 9; for (const c of run.clicks.slice(4)) if (Math.abs(t - c) < Math.abs(best)) best = t - c; return best; }).filter(d => Math.abs(d) < 0.33).sort((a, b) => a - b);
   if (diffs.length < 4) {
-    $('calRes').textContent = 'No alcancé a medir. Toca el círculo para intentar otra vez.';
+    $('calRes').textContent = 'I couldn\'t measure it. Tap the circle to try again.';
     $('calPad').onclick = () => { $('calPad').onclick = null; startCalib(run.after); };
     return;
   }
   const ms = Math.max(-100, Math.min(300, Math.round(diffs[Math.floor(diffs.length / 2)] * 1000 / 5) * 5));
   store('nt-calib', String(ms)); $('calVal').textContent = ms + ' ms';
-  $('calRes').textContent = '¡Listo! Tu celular tarda unos ' + ms + ' ms. Ya quedó ajustado.';
+  $('calRes').textContent = 'Done! Your phone lags about ' + ms + ' ms. It\'s adjusted now.';
   setTimeout(() => { $('calib').hidden = true; calRun = null; run.after && run.after(); }, 1400);
 }
 $('calSkip').onclick = () => {
@@ -4402,13 +4402,13 @@ $('rAgain').onclick = () => { const { lv, layer, diff } = game; enterGame(lv, la
 $('rMenu').onclick = () => { const lv = game.lv; exitGame(); openSongs(lv); };
 $('rShare').onclick = async () => {
   const r = game.result, lv = game.lv;
-  await shareText('Saqué ' + r.score.toLocaleString('es') + ' puntos en "' + lv.title + '" tocando ' + LAYERS[game.layer].name.toLowerCase() + ' en NoteTouch. ¿Me superas?', await levelLink(lv));
+  await shareText('I scored ' + r.score.toLocaleString('en') + ' points on "' + lv.title + '" playing ' + LAYERS[game.layer].name.toLowerCase() + ' in NoteTouch. Can you beat me?', await levelLink(lv));
 };
 $('vLevel').onclick = async () => {
   const lv = userLevel();
-  if (!lv) { toast('Primero haz algo de música'); return; }
-  lv.title = ($('vSong').value.trim() || 'Mi canción').slice(0, 40);
-  await shareText('Hice esta canción en NoteTouch. Tócala y a ver cuánto sacas:', await levelLink(lv));
+  if (!lv) { toast('Make some music first'); return; }
+  lv.title = ($('vSong').value.trim() || 'My song').slice(0, 40);
+  await shareText('I made this song in NoteTouch. Play it and see what you score:', await levelLink(lv));
 };
 
 // ---------- Siempre la última versión ----------
@@ -4430,8 +4430,8 @@ async function checkUpdate() {
     if (updateShown) return;
     updateShown = true;
     const b = document.createElement('button');
-    b.id = 'updBtn'; b.textContent = 'Hay una versión nueva · Actualizar';
-    b.onclick = async () => { b.textContent = 'Guardando…'; try { if (!game.save) await saveSong(); } catch (e) {} location.replace(fresh); };
+    b.id = 'updBtn'; b.textContent = 'New version available · Update';
+    b.onclick = async () => { b.textContent = 'Saving…'; try { if (!game.save) await saveSong(); } catch (e) {} location.replace(fresh); };
     document.body.appendChild(b);
   } catch (e) { /* sin conexión: sigue con la versión que tienes */ }
 }
@@ -4448,8 +4448,8 @@ document.addEventListener('click', boot, { capture: true });
 readHash().then(lv => {
   if (!lv) return;
   pendingLv = lv; window.history.replaceState(null, '', location.pathname);
-  $('hPlay').querySelector('b').textContent = '¡Te retaron!';
-  $('hPlay').querySelector('span').textContent = 'Toca para jugar «' + lv.title + '»';
+  $('hPlay').querySelector('b').textContent = 'You\'ve been challenged!';
+  $('hPlay').querySelector('span').textContent = 'Tap to play "' + lv.title + '"';
 });
 updateButtons();
 requestAnimationFrame(tick);

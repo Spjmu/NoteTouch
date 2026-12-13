@@ -1,4 +1,12 @@
-# Versiones de NoteTouch
+# NoteTouch versions
+
+## v0.10.0: NoteTouch in English (December 13, 2026)
+
+- Every screen, button, tutorial, tip and message is now in English, so the app works for players anywhere.
+- Note names use letters (C D E F G A B) instead of do re mi.
+- Song and instrument names in English: "Jefe final" is now "Final Boss"; Bajo, Batería and Voz are now Bass, Drums and Voice.
+- Shared text, video captions and challenge links speak English too.
+- Saved songs, best scores and challenge links shared before this version keep working.
 
 ## v0.9.1 — en el juego los instrumentos suenan y se tocan igual que en Crear (13 de diciembre de 2026)
 
