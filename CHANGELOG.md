@@ -7,6 +7,8 @@
 - Bajo: la nota sigue vibrando al soltar, se desliza de nota en nota, el slap deja la nota fija y la zona de apagar calla todo lo que suena.
 - Piano: la tecla suena mientras el dedo esté puesto y deslizar toca la tecla siguiente.
 - Batería: cada golpe suena.
+- Un solo código por instrumento: Crear y Jugar usan exactamente el mismo toque de cello, bajo, piano y batería (y el mismo arco). Crear graba lo que tocas; Jugar lo puntúa.
+- Fácil: solo trae menos notas; el instrumento se toca igual que en Crear (el cello necesita el arco y el pin se hace en el arco; el bajo se calla con la zona de apagar). La ayuda de cómo se toca también sale en fácil.
 - Los retos compartidos guardan el registro de cada instrumento y el arco del cello; los enlaces viejos siguen sonando como cuando se hicieron.
 
 ## v0.9.0 — tres canciones nuevas en el juego (13 de diciembre de 2026)
