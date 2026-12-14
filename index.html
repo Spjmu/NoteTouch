@@ -366,6 +366,72 @@
   @keyframes toyBob { 0%,100% { transform:rotate(-4deg) translateY(0); } 50% { transform:rotate(-2deg) translateY(-5px); } }
   @keyframes toyStar { 0% { transform:scale(0) rotate(-40deg); } 60% { transform:scale(1.25) rotate(8deg); } 100% { transform:scale(1) rotate(0); } }
   @media (prefers-reduced-motion:reduce) { #home::after, #home .logo, #rStars i { animation:none; } }
+
+  /* ---- Crear con el mismo look (barras, capas, hojas y ventanas) ---- */
+  #app { background:var(--sun); color:var(--ink); font-family:Rubik, -apple-system, system-ui, sans-serif; }
+  #app #top { background:var(--sun); border-bottom:3px solid var(--ink); }
+  #app .tbar .iconBtn { width:40px; height:40px; flex:0 0 40px; border-radius:12px; border:3px solid var(--ink); background:#fff; color:var(--ink); box-shadow:3px 3px 0 var(--ink); }
+  #app .tbar .iconBtn:active { transform:translate(2px,2px); box-shadow:1px 1px 0 var(--ink); background:#fff; }
+  #app .songName { color:var(--ink); font:400 17px "Dela Gothic One", "Arial Black", sans-serif; letter-spacing:.3px; }
+  #app .pillBtn { border:3px solid var(--ink); background:var(--tom); color:#fff; box-shadow:3px 3px 0 var(--ink); font:800 14px Rubik, sans-serif; }
+  #app .pillBtn:active { transform:translate(2px,2px); box-shadow:1px 1px 0 var(--ink); }
+  #app #layers { background:var(--sun); border-bottom:none; gap:6px; height:52px; }
+  #app #layers button { height:38px; border-radius:12px; border:3px solid var(--ink); background:#fff; color:var(--ink); font:800 12px Rubik, sans-serif; box-shadow:2px 2px 0 var(--ink); }
+  #app #layers button svg { stroke:var(--ink); opacity:1; }
+  #app #layers button[aria-pressed="true"] { background:var(--c); color:var(--ink); border-color:var(--ink); transform:translateY(-1px); box-shadow:3px 3px 0 var(--ink); }
+  #app #layers button[aria-pressed="true"] svg { stroke:var(--ink); }
+  #app #layers button.muted::after { background:var(--tom); height:3px; }
+  #app #stage { background:var(--sun); }
+  #app #timeline { background:var(--sun); border-top:3px solid var(--ink); }
+  #app #timeline #mini { background:#fff; border:2.5px solid var(--ink); border-radius:10px; }
+  #app #timeline button { color:var(--ink); }
+  #app #bar { background:#fff; border-top:3px solid var(--ink); }
+  #app #bar button { color:var(--ink); }
+  #app #bar button span { color:var(--ink); font:700 11px Rubik, sans-serif; }
+  #app #bar button:active { background:rgba(22,19,28,.08); }
+  #app #bar .sep::before { background:rgba(22,19,28,.2); width:2px; }
+  #app #bar #loopBtn[aria-pressed="true"], #app #bar #loopBtn[aria-pressed="true"] span { color:#0e9c74; }
+  #app #bar #play { background:var(--tom); color:#fff; border:3px solid var(--ink); box-shadow:3px 3px 0 var(--ink); }
+  #app #bar #play:active { background:var(--tom); transform:translate(2px,2px); box-shadow:1px 1px 0 var(--ink); }
+  #app #recBtn { border:3px solid var(--ink); background:var(--tom); color:#fff; box-shadow:3px 3px 0 var(--ink); font-family:Rubik, sans-serif; font-weight:800; }
+  #app #recBtn.on { background:#fff; color:var(--ink); box-shadow:3px 3px 0 var(--ink); }
+  #app #selBar button { border:3px solid var(--ink); background:#fff; color:var(--ink); font:800 14px Rubik, sans-serif; box-shadow:2px 2px 0 var(--ink); }
+  #app #micMsg { background:#fff; border:3px solid var(--ink); color:var(--ink); box-shadow:4px 4px 0 var(--ink); }
+  /* hojas de abajo y ventanas de Crear */
+  .gsheet, #mixer, #video { background:rgba(22,19,28,.55); }
+  .gsheet .sheet, #mixer .sheet, #video .sheet { background:#fff; color:var(--ink); border:3px solid var(--ink); border-bottom:none; border-radius:22px 22px 0 0; font-family:Rubik, sans-serif; }
+  .gsheet h2, #mixer h2, #video h2 { font:400 19px "Dela Gothic One", "Arial Black", sans-serif; color:var(--ink); }
+  .gsheet .xBtn, #mixer .xBtn, #video .xBtn { background:#fff; border:3px solid var(--ink); color:var(--ink); box-shadow:2px 2px 0 var(--ink); }
+  .optRow { color:var(--ink); border-bottom:2px solid rgba(22,19,28,.1); font-family:Rubik, sans-serif; font-weight:700; }
+  .optRow svg { color:var(--ink); }
+  .optRow .optSub { color:rgba(22,19,28,.6); font-weight:500; }
+  .optRow.danger, .optRow.danger svg { color:#d93a1c; }
+  .optRow .sw { background:#E4E1EA; border:2.5px solid var(--ink); }
+  .optRow .sw::after { top:1px; left:1px; border:2px solid var(--ink); width:18px; height:18px; }
+  .optRow[aria-pressed="true"] .sw { background:var(--mint); }
+  .shareCard { background:#fff; color:var(--ink); border:3px solid var(--ink); box-shadow:3px 3px 0 var(--ink); }
+  .shareCard span { color:rgba(22,19,28,.65); }
+  .shareCard:active { border-color:var(--ink); transform:translate(2px,2px); box-shadow:1px 1px 0 var(--ink); }
+  .mixRow .nm { color:var(--ink); font-weight:700; }
+  .mixRow .nm svg { stroke:var(--ink); }
+  .mixRow .mute { border:2.5px solid var(--ink); color:var(--ink); background:#fff; }
+  .mixRow.off .mute { color:#fff; background:var(--tom); border-color:var(--ink); }
+  #video label { color:rgba(22,19,28,.7); font-weight:700; }
+  #video input { background:#fff; color:var(--ink); border:2.5px solid var(--ink); }
+  #video .opts button { border:2.5px solid var(--ink); color:var(--ink); background:#fff; font-family:Rubik, sans-serif; }
+  #video .opts button[aria-pressed="true"] { background:var(--sun); color:var(--ink); border-color:var(--ink); }
+  #video .big, .gsheet .big { background:var(--tom); color:#fff; border:3px solid var(--ink); box-shadow:3px 3px 0 var(--ink); font:400 17px "Dela Gothic One", "Arial Black", sans-serif; }
+  #video .ghost { border:2.5px solid var(--ink); color:var(--ink); background:#fff; }
+  #video .hint { color:rgba(22,19,28,.6); }
+  #video .bar { background:#E4E1EA; border:2px solid var(--ink); }
+  #video .bar i { background:var(--tom); }
+  #confirm { background:rgba(22,19,28,.55); }
+  #confirm .box { background:#fff; color:var(--ink); border:3px solid var(--ink); box-shadow:5px 5px 0 var(--ink); font-family:Rubik, sans-serif; }
+  #confirm h2 { font:400 19px "Dela Gothic One", "Arial Black", sans-serif; }
+  #confirm p { color:rgba(22,19,28,.7); }
+  #confirm .row button { border:2.5px solid var(--ink); color:var(--ink); background:#fff; font-family:Rubik, sans-serif; font-weight:800; }
+  #confirm #cYes { background:var(--tom); border-color:var(--ink); color:#fff; }
+  #toast { background:#fff; color:var(--ink); border:3px solid var(--ink); box-shadow:3px 3px 0 var(--ink); font-family:Rubik, sans-serif; font-weight:700; }
 </style>
 </head>
 <body>
@@ -492,7 +558,7 @@
   <button id="hPlay" class="card play"><b>Play</b><span>Play famous songs on the instrument you choose</span></button>
   <button id="hCreate" class="card"><b>Create</b><span>Compose by playing and share your song</span></button>
   <p class="homeHint">On iPhone, make sure the silent switch is off.</p>
-  <small id="appVer" class="ver">v52 · Cello, pizzicato, bass, slap and pop: FluidR3 GM · Piano: Salamander Grand Piano (A. Holm) · CC BY 3.0</small>
+  <small id="appVer" class="ver">v53 · Cello, pizzicato, bass, slap and pop: FluidR3 GM · Piano: Salamander Grand Piano (A. Holm) · CC BY 3.0</small>
 </div>
 
 <div id="songs" hidden>
@@ -2005,32 +2071,14 @@ function drawCreateMarks() {
   const L = LAYERS[cur];
   // capa vacía y en pausa: decir qué hacer
   if (!running && !isVoice(cur) && !notes.some(n => n.layer === cur)) {
-    g.textAlign = 'center'; g.fillStyle = 'rgba(232,234,246,0.85)'; g.font = '700 17px -apple-system, system-ui, sans-serif';
-    const cx = isFree(cur) ? W * BOW_X / 2 : W / 2;
-    g.fillText('Touch and hold a lane', cx, H * 0.42);
-    g.font = '500 14px -apple-system, system-ui, sans-serif'; g.fillStyle = 'rgba(232,234,246,0.6)';
-    g.fillText(isFree(cur) ? 'and use the bow to make it sound' : 'to start recording the ' + L.name.toLowerCase(), cx, H * 0.42 + 24);
+    const cx = isFree(cur) ? W * BOW_X / 2 + 20 : W / 2 + 20, msg = 'Touch and hold a lane', sub = isFree(cur) ? 'and use the bow to make it sound' : 'to start recording the ' + L.name.toLowerCase();
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = '800 16px ' + BODY; const w = Math.max(g.measureText(msg).width, (g.font = '500 13px ' + BODY, g.measureText(sub).width)) + 32;
+    g.beginPath(); g.roundRect ? g.roundRect(cx - w / 2, H * 0.42 - 26, w, 62, 16) : g.rect(cx - w / 2, H * 0.42 - 26, w, 62);
+    g.fillStyle = '#fff'; g.fill(); g.lineWidth = 3; g.strokeStyle = INK; g.stroke();
+    g.fillStyle = INK; g.font = '800 16px ' + BODY; g.fillText(msg, cx, H * 0.42 - 6);
+    g.font = '500 13px ' + BODY; g.fillStyle = 'rgba(22,19,28,0.7)'; g.fillText(sub, cx, H * 0.42 + 16);
     g.textAlign = 'left';
-  }
-  if (L.id === 'bass') {
-    if (running) drawMuteZone(rings.size || [...live.values()].some(x => x.bass) ? 1 : 0);
-    for (const n of notes) {
-      if (n.layer !== cur) continue;
-      const xs = xOf(n.pts[0].t), end = n.rec ? songTime : n.end, xe = xOf(end);
-      if (xe < -20 || xs > W + 20) continue;
-      const y = yOf(n.pts[0].b, n.layer), r = Math.min(12, bandH(n.layer) * 0.32);
-      if (n.slap) { g.fillStyle = n.pop ? '#7ef0ff' : '#ffd65c'; starAt(xs, y, r * 1.25); g.fill(); slapArrow(xs, y, r, !!n.pop); }
-
-    }
-  }
-  if (isFree(cur)) {
-    for (const n of notes) {
-      if (n.layer !== cur || !n.pizz) continue;
-      const x = xOf(n.pts[0].t); if (x < -10 || x > W + 10) continue;
-      const y = yOf(n.pts[0].b, n.layer), r = Math.min(9, bandH(n.layer) * 0.28);
-      g.fillStyle = L.color; g.beginPath(); g.moveTo(x, y - r); g.lineTo(x + r, y); g.lineTo(x, y + r); g.lineTo(x - r, y); g.closePath(); g.fill();
-    }
-    drawBowZone(cArm.lvl, L.color, 'tap: pluck · hold: bow');
   }
 }
 
@@ -2213,7 +2261,7 @@ function tick() {
   previewTick();
   { const tn = performance.now(); createTick(Math.min(0.05, (tn - cbowT) / 1000)); cbowT = tn; }
   if (game.active) { gameUpdate(); drawGame(); }
-  else { checkLoop(); draw(); drawCreateMarks(); drawMini(); }
+  else { checkLoop(); draw(); drawMini(); }
   videoTick();
   animateLayers();
   const s = Math.max(0, Math.floor(songTime));
@@ -2221,7 +2269,213 @@ function tick() {
   requestAnimationFrame(tick);
 }
 
+// ---- Look de juguete: colores por instrumento y contornos de tinta ----
+const INK = '#16131C', TOY = { drums: ['#FF4F2E', '#FFA08C'], bass: ['#2D5BFF', '#9DB2FF'], piano: ['#FFC928', '#FFE48F'], cello: ['#1ED9A4', '#97F0D5'], voice: ['#B05CFF', '#DDB8FF'], synth: ['#2D5BFF', '#9DB2FF'] };
+let toyOn = false; // true mientras se dibuja el instrumento (las zonas de arco y apagar cambian de color)
+const toyLayer = L => TOY[L.id] ? Object.assign({}, L, { color: TOY[L.id][0], glow: TOY[L.id][1] }) : L;
+function toyFill() { g.fill(); const a = g.globalAlpha; g.globalAlpha = Math.max(a, 0.6); g.lineWidth = 3; g.strokeStyle = INK; g.stroke(); g.globalAlpha = a; }
+function toyStroke() { const lw = g.lineWidth, ss = g.strokeStyle, sb = g.shadowBlur; g.shadowBlur = 0; g.strokeStyle = INK; g.lineWidth = lw + 6; g.stroke(); g.lineWidth = lw; g.strokeStyle = ss; g.shadowBlur = sb; g.stroke(); }
+function toyText(t, x, y, fill, w) { g.lineJoin = 'round'; g.lineWidth = w || 5; g.strokeStyle = INK; g.strokeText(t, x, y); g.fillStyle = fill; g.fillText(t, x, y); }
+const DISP = '"Dela Gothic One", "Arial Black", sans-serif', BODY = 'Rubik, -apple-system, system-ui, sans-serif';
+
+// ---- Vista del instrumento: el MISMO dibujo en Crear y en Jugar ----
+// F son las franjas que se ven: rows (cuántas), top (dónde empiezan), rowH (alto de cada una) y band(i) (qué nota es la franja i).
+// Crear usa todas las franjas de la escala; Jugar, solo las que usa la canción. Todo lo demás es igual.
+const Inst = {
+  y: (F, i) => F.top + (i + 0.5) * F.rowH,
+  gemR: F => Math.min(16, F.rowH * 0.28),
+  ringR: F => Math.min(F.rowH * 0.3, 26),
+  bodyW: F => Math.max(8, F.rowH * 0.2),
+  pluckW: F => Math.max(5, F.rowH * 0.1),
+  bg() { g.fillStyle = '#FFC928'; g.fillRect(0, 0, W, H); },
+  // franjas blancas y grises; la que tocas se tiñe del color del instrumento
+  field(F, L, flash) {
+    for (let i = 0; i < F.rows; i++) {
+      g.fillStyle = i % 2 ? '#F3F1EC' : '#FFFFFF';
+      g.fillRect(0, F.top + i * F.rowH, W, F.rowH);
+      const f = flash ? flash[i] || 0 : 0;
+      if (f > 0.02) { g.globalAlpha = Math.min(0.45, f * 0.25); g.fillStyle = L.color; g.fillRect(0, F.top + i * F.rowH, W, F.rowH); g.globalAlpha = 1; }
+    }
+  },
+  beats(F, xs) { g.fillStyle = 'rgba(22,19,28,0.09)'; for (const x of xs) if (x > -2 && x < W + 2) g.fillRect(Math.round(x), F.top, 1, F.rowH * F.rows); },
+  edges(F) { g.fillStyle = INK; g.fillRect(0, F.top - 4, W, 4); g.fillRect(0, F.top + F.rowH * F.rows, W, 4); },
+  // nombres de las franjas: la forma del tambor o la nota en una etiqueta
+  labels(F, layer, L) {
+    g.font = '800 13px ' + BODY; g.textBaseline = 'middle'; g.textAlign = 'left';
+    const drums = isDrum(layer);
+    for (let i = 0; i < F.rows; i++) {
+      const b = F.band(i), y = Inst.y(F, i);
+      if (drums) { g.fillStyle = L.color; drumShape(b, 18, y, 7); g.fillStyle = INK; g.fillText(DRUMS[b].name, 32, y); continue; }
+      const nm = NAMES[midiOf(b, layer) % 12] || '', tw = Math.max(26, g.measureText(nm).width + 14), th = Math.min(24, F.rowH - 4);
+      g.fillStyle = '#fff'; g.beginPath(); g.roundRect ? g.roundRect(6, y - th / 2, tw, th, 7) : g.rect(6, y - th / 2, tw, th);
+      g.lineWidth = 2.5; g.strokeStyle = INK; g.fill(); g.stroke();
+      g.textAlign = 'center'; g.fillStyle = INK; g.fillText(nm, 6 + tw / 2, y + 1); g.textAlign = 'left';
+    }
+  },
+  line(F, px, col) { g.fillStyle = col || INK; g.fillRect(px - 4, F.top, 8, F.rowH * F.rows); },
+  // receptores en la línea: se encienden en la franja que tocas
+  rings(F, px, on, L, miss) {
+    const r = Inst.ringR(F);
+    for (let i = 0; i < F.rows; i++) {
+      const y = Inst.y(F, i), lit = on(i), m = miss ? miss[i] || 0 : 0;
+      g.beginPath(); g.arc(px, y, r, 0, Math.PI * 2);
+      g.fillStyle = lit ? L.color : '#fff'; g.fill(); g.lineWidth = 4; g.strokeStyle = INK; g.stroke();
+      if (lit) { g.beginPath(); g.arc(px, y, r + 6, 0, Math.PI * 2); g.lineWidth = 3; g.stroke(); }
+      if (m > 0.05) { // nota fallada: el receptor se pone rojo un momento
+        g.globalAlpha = Math.min(1, m); g.fillStyle = '#FF4F2E'; g.beginPath(); g.arc(px, y, r, 0, Math.PI * 2); g.fill(); g.lineWidth = 4; g.strokeStyle = INK; g.stroke();
+        Inst.cross(px, y, r * 0.45, '#fff'); g.globalAlpha = 1;
+      }
+    }
+  },
+  // una X de tinta (marca de nota fallada)
+  cross(x, y, r, col) {
+    g.lineCap = 'round'; g.beginPath(); g.moveTo(x - r, y - r); g.lineTo(x + r, y + r); g.moveTo(x + r, y - r); g.lineTo(x - r, y + r);
+    g.strokeStyle = INK; g.lineWidth = 7; g.stroke(); g.strokeStyle = col || INK; g.lineWidth = 3.5; g.stroke(); g.lineCap = 'butt';
+  },
+  // Una nota del instrumento. kind: 'drum', 'pizz', 'tap', o una nota larga ('hold', 'slide', 'pluck').
+  // o: xs/xe (inicio y fin en pantalla), y, yAt(t) (altura en cada instante), s (tiempo de inicio), col, alpha,
+  //    gemR, w (grosor), x0 (desde dónde se ve el cuerpo), bodyCol, bodyA, glow, bowLv(t) (rastro del arco hasta bowTo),
+  //    body (false: sin cuerpo), head (false: sin cabeza), slap ('up' | 'down'), muteX, lane (tambor), scale, missed
+  note(kind, o) {
+    const A = o.alpha == null ? 1 : o.alpha, xs = o.xs, y = o.y, r = o.gemR;
+    g.globalAlpha = A;
+    if (kind === 'drum') {
+      if (o.head !== false) { g.fillStyle = o.col; drumShape(o.lane, xs, y, r * 0.95 * (o.scale || 1)); if (o.missed) { g.globalAlpha = 1; Inst.cross(xs, y, r * 0.5); } }
+      g.globalAlpha = 1; return;
+    }
+    if (kind === 'pizz') {
+      if (o.head !== false) { const k = r * 0.95; g.fillStyle = o.col; g.beginPath(); g.moveTo(xs, y - k); g.lineTo(xs + k, y); g.lineTo(xs, y + k); g.lineTo(xs - k, y); g.closePath(); toyFill(); if (o.missed) { g.globalAlpha = 1; Inst.cross(xs, y, r * 0.5); } }
+      g.globalAlpha = 1; return;
+    }
+    if (kind === 'tap') {
+      if (o.head !== false) { g.fillStyle = o.col; g.beginPath(); const w = 14 + Math.max(0, o.xe - xs - 14) * 0.25; g.roundRect ? g.roundRect(xs - 7, y - r, w, r * 2, 7) : g.rect(xs - 7, y - r, w, r * 2); toyFill(); if (o.missed) { g.globalAlpha = 1; Inst.cross(xs + w / 2 - 7, y, r * 0.5); } }
+      g.globalAlpha = 1; return;
+    }
+    const x0 = Math.max(o.x0 == null ? xs : o.x0, -20), x1 = Math.min(o.xe, W + 20), at = x => o.s + (x - xs) / PPS;
+    // cello: cuánto sonó con el arco (tenue y delgado donde no pasabas el arco)
+    if (o.bowLv) {
+      const b1 = Math.min(x1, o.bowTo == null ? x1 : o.bowTo);
+      g.strokeStyle = o.bowCol || o.col; g.lineCap = 'round';
+      for (let x = Math.max(xs, -20); x < b1; x += 3) {
+        const t0 = at(x), t1 = at(Math.min(x + 3, b1)), k = Math.min(1, o.bowLv(t0) * 1.4);
+        g.globalAlpha = A * (0.18 + 0.82 * k); g.lineWidth = o.w * (0.35 + 0.65 * k);
+        g.beginPath(); g.moveTo(x, o.yAt(t0)); g.lineTo(Math.min(x + 3, b1), o.yAt(t1)); g.stroke();
+      }
+      g.globalAlpha = A; g.lineCap = 'butt';
+    }
+    if (o.body !== false && x1 > x0) {
+      g.strokeStyle = o.bodyCol || o.col; g.lineWidth = o.bodyW || o.w; g.lineCap = 'round';
+      g.globalAlpha = A * (o.bodyA == null ? 1 : o.bodyA);
+      if (o.glow) { g.shadowColor = o.glowCol || o.col; g.shadowBlur = o.glow; }
+      g.beginPath();
+      for (let x = x0; x <= x1; x += 3) { const yy = o.yAt(at(x)); x === x0 ? g.moveTo(x, yy) : g.lineTo(x, yy); }
+      if ((x1 - x0) % 3) g.lineTo(x1, o.yAt(at(x1)));
+      toyStroke(); g.shadowBlur = 0; g.globalAlpha = A; g.lineCap = 'butt';
+    }
+    if (o.muteX != null) { g.fillStyle = INK; g.fillRect(o.muteX - 3, y - r, 6, r * 2); }
+    if (o.head !== false) {
+      if (o.slap) { g.fillStyle = o.slap === 'up' ? '#1ED9A4' : '#FFC928'; starPath(xs, y, r * 1.45, 7); toyFill(); }
+      g.fillStyle = o.col; g.beginPath(); g.arc(xs, y, r * (o.slap ? 0.75 : 1), 0, Math.PI * 2); toyFill();
+      if (o.slap) slapArrow(xs, y, r * 0.9, o.slap === 'up');
+      if (o.missed) { g.globalAlpha = 1; Inst.cross(xs, y, r * 0.5); }
+    }
+    g.globalAlpha = 1;
+  },
+  // dónde está tu dedo en el cello
+  finger(x, y, col) { g.beginPath(); g.arc(x, y, 11, 0, Math.PI * 2); g.fillStyle = col || '#ffffff'; toyFill(); },
+  // cuenta de 4 antes de arrancar
+  count(k) {
+    const t = String(Math.max(1, COUNT_IN - k));
+    g.font = '72px ' + DISP; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = INK; g.fillText(t, W / 2 + 46, H / 2 + 6); toyText(t, W / 2 + 40, H / 2, '#fff', 8); g.textAlign = 'left';
+  },
+};
+const fieldOfCreate = () => ({ rows: nb(), top: 0, rowH: bandH(), band: i => i });
+const fieldOfGame = () => ({ rows: game.lanes.length, top: game.top, rowH: game.lh, band: i => game.lanes[i] });
+
+// Crear: el mismo instrumento que en Jugar (Inst), más lo que solo tiene Crear:
+// las otras capas como líneas delgadas, la nota seleccionada, el bucle y la voz.
 function draw() {
+  if (exporting) return drawVideoCanvas();
+  toyOn = true;
+  const px = W * PLAYHEAD, L = toyLayer(LAYERS[cur]), voice = isVoice(cur), drums = isDrum(cur);
+  const F = voice ? { rows: 1, top: 0, rowH: H - RULER, band: () => 0 } : fieldOfCreate();
+  const touched = new Set([...live.values()].map(s => Math.round(s.b)).concat([...keys.values()].map(k => k.b)));
+  const flash = [];
+  for (let i = 0; i < F.rows; i++) {
+    if (drums) laneFlash[i] *= 0.86;
+    flash[i] = Math.max(drums ? (laneFlash[i] || 0) * 1.6 : 0, touched.has(i) ? 1 : 0);
+  }
+  Inst.bg();
+  Inst.field(F, L, voice ? null : flash);
+  if (isFree(cur)) drawBowZone(cArm.lvl, L.color, 'tap: pluck · hold: bow');
+  if (L.id === 'bass') drawMuteZone(running && (rings.size || [...live.values()].some(x => x.bass)) ? 1 : 0);
+  const k0 = Math.max(0, Math.ceil((songTime - px / PPS) / BEAT)), k1 = (songTime + (W - px) / PPS) / BEAT, bx = [];
+  for (let k = k0; k <= k1; k++) bx.push(xOf(k * BEAT));
+  Inst.beats(F, bx);
+  Inst.edges(F);
+  if (!voice) Inst.labels(F, cur, L);
+  // bordes del bucle
+  if (loop.on) {
+    g.fillStyle = 'rgba(30,217,164,0.12)'; g.fillRect(xOf(loop.a), 0, (loop.b - loop.a) * PPS, H);
+    g.fillStyle = INK; g.fillRect(xOf(loop.a) - 2, 0, 4, H); g.fillRect(xOf(loop.b) - 2, 0, 4, H);
+  }
+  Inst.line(F, px, rec && !counting() ? '#FF4F2E' : INK);
+  if (!voice) Inst.rings(F, px, i => touched.has(i) || flash[i] > 0.3, L);
+  const gemR = Inst.gemR(F), thin = Math.max(2.5, bandH(0) * 0.09);
+  // las otras capas: líneas delgadas en su propio carril de la franja; encima, la capa activa
+  const order = [...notes.filter(n => n.layer !== cur), ...notes.filter(n => n.layer === cur)];
+  for (const n of order) {
+    const s = n.pts[0].t, end = n.rec ? songTime : n.end, xs = xOf(s), xe = xOf(end);
+    if (xe < -30 || xs > W + 30) continue;
+    const NL = toyLayer(LAYERS[n.layer]), mine = n.layer === cur, muted = mix[n.layer].mute;
+    const active = songTime >= s && songTime <= end && (running || n.rec), past = xe < px && !active;
+    if (!mine) {
+      g.globalAlpha = (past ? 0.3 : 0.6) * (muted ? 0.4 : 1);
+      if (n.hit) { const lane = n.pts[0].b; g.fillStyle = NL.color; drumShape(lane, xs, Math.round(yOf(lane, n.layer) / bandH()) * bandH(), 5.5); }
+      else {
+        const off = slotOf(n.layer) * bandH(0), a = Math.max(xs, -20), z = Math.min(xe, W + 20);
+        g.strokeStyle = NL.color; g.lineWidth = thin; g.lineCap = 'round'; g.beginPath();
+        for (let x = a; x <= z; x += 3) { const yy = off + noteY(n, s + (x - xs) / PPS, end); x === a ? g.moveTo(x, yy) : g.lineTo(x, yy); }
+        g.stroke(); g.lineCap = 'butt';
+      }
+      g.globalAlpha = 1; continue;
+    }
+    const y = yOf(n.pts[0].b, n.layer), alpha = (past ? 0.6 : 1) * (muted ? 0.4 : 1), col = active ? NL.glow : NL.color;
+    const kind = n.rec && !n.hit && !n.pizz && LAYERS[n.layer].id !== 'bass' ? 'hold' : kindOf(n);
+    if (n.hit) {
+      const since = songTime - s, pulse = running && since >= 0 && since < 0.25 ? 1 - since / 0.25 : 0;
+      Inst.note('drum', { xs, y, lane: n.pts[0].b, col: pulse ? NL.glow : NL.color, alpha: pulse ? 1 : alpha, gemR, scale: 1 + pulse * 0.35 });
+    } else {
+      const yAt = t => noteY(n, t, end), bowed = n.bow && n.bow.length && isFree(n.layer);
+      Inst.note(kind, {
+        xs, xe, y, yAt, s, col, alpha, gemR,
+        w: kind === 'pluck' ? Inst.pluckW(F) : Inst.bodyW(F),
+        bodyA: active ? 1 : 0.85, glow: active ? 16 : 0, glowCol: NL.color,
+        body: !bowed, bowLv: bowed ? t => (n.rec && t >= songTime - 0.02 ? cArm.lvl : bowAt(n, t)) : null, bowCol: NL.color,
+        slap: n.slap ? (n.pop ? 'up' : 'down') : false,
+      });
+    }
+    // nota seleccionada: agarraderas en los extremos para estirarla
+    if (n === sel) {
+      const hh = Inst.bodyW(F) + 18, ye = noteY(n, end, end);
+      for (const [x, yy] of [[xs, y], [xe, ye]]) {
+        g.beginPath(); g.roundRect ? g.roundRect(x - 4, yy - hh / 2, 8, hh, 4) : g.rect(x - 4, yy - hh / 2, 8, hh);
+        g.fillStyle = '#fff'; g.fill(); g.lineWidth = 3; g.strokeStyle = INK; g.stroke();
+      }
+    }
+  }
+  g.globalAlpha = 1; g.shadowBlur = 0;
+  drawVoice(px);
+  // dónde está tu dedo en el cello
+  if (isFree(cur)) for (const s of live.values()) Inst.finger(px, yOf(s.b), '#ffffff');
+  if (counting()) Inst.count(Math.floor((ac.currentTime - (runCtx0 - COUNT_IN * BEAT)) / BEAT));
+  drawCreateMarks();
+  toyOn = false;
+}
+
+// El lienzo del video para compartir (fondo oscuro, todas las capas a color)
+function drawVideoCanvas() {
   const bh = bandH(), px = W * PLAYHEAD, drums = !exporting && isDrum(cur);
   g.fillStyle = '#0b0d17'; g.fillRect(0, 0, W, H);
 
@@ -2644,18 +2898,18 @@ document.getElementById('recBtn').onclick = () => { if (!ac) return; if (rec) st
 document.getElementById('punchBtn').onclick = () => { if (ac && voiceSel) startRecording(true); };
 
 function drawVoice(px) {
-  const on = isVoice(cur) && !exporting, L = LAYERS.find(x => x.voice);
+  const on = isVoice(cur) && !exporting, L = toyOn ? toyLayer(LAYERS.find(x => x.voice)) : LAYERS.find(x => x.voice), T = toyOn;
   // en el video, la voz va como una onda en la parte de abajo
   const cy = on ? (H - RULER) / 2 : exporting ? H * 0.9 : H / 2, scale = on ? (H - RULER) * 0.9 : H * (exporting ? 0.16 : 0.12);
   if (on) {
     // franja para moverse en el tiempo
-    g.fillStyle = 'rgba(255,255,255,0.04)'; g.fillRect(0, H - RULER, W, RULER);
-    g.fillStyle = 'rgba(232,234,246,0.4)'; g.font = '11px -apple-system, system-ui, sans-serif'; g.textBaseline = 'middle';
+    g.fillStyle = T ? '#F3F1EC' : 'rgba(255,255,255,0.04)'; g.fillRect(0, H - RULER, W, RULER); if (T) { g.fillStyle = INK; g.fillRect(0, H - RULER, W, 3); }
+    g.fillStyle = T ? 'rgba(22,19,28,0.6)' : 'rgba(232,234,246,0.4)'; g.font = T ? '600 12px ' + BODY : '11px -apple-system, system-ui, sans-serif'; g.textBaseline = 'middle';
     g.fillText('swipe here to move around', 10, H - RULER / 2);
     if (!clips.length && !rec) {
-      g.fillStyle = 'rgba(232,234,246,0.45)'; g.font = '600 15px -apple-system, system-ui, sans-serif'; g.textAlign = 'center';
+      g.fillStyle = T ? INK : 'rgba(232,234,246,0.45)'; g.font = T ? '800 16px ' + BODY : '600 15px -apple-system, system-ui, sans-serif'; g.textAlign = 'center';
       g.fillText('Tap Record and sing over your song', W / 2, cy - 10);
-      g.font = '12px -apple-system, system-ui, sans-serif';
+      g.font = T ? '500 13px ' + BODY : '12px -apple-system, system-ui, sans-serif'; if (T) g.fillStyle = 'rgba(22,19,28,0.65)';
       g.fillText('Sounds better with headphones: the mic won\'t pick up the music', W / 2, cy + 14);
       g.textAlign = 'left';
     }
@@ -2675,7 +2929,7 @@ function drawVoice(px) {
     const playingNow = clipSrc.has(c) && songTime >= c.t && songTime <= c.t + c.dur;
     wave(peaksOf(c.buf), c.t, c.off, c.dur, playingNow ? L.glow : L.color, on || exporting ? 0.95 : 0.4);
   }
-  if (rec && rec.start !== null) wave(rec.peaks, rec.start, 0, rec.len / ac.sampleRate, '#ff4d5e', on ? 0.95 : 0.5);
+  if (rec && rec.start !== null) wave(rec.peaks, rec.start, 0, rec.len / ac.sampleRate, T ? '#FF4F2E' : '#ff4d5e', on ? 0.95 : 0.5);
   // tramo a regrabar mientras se graba
   if (rec && rec.punch) {
     g.fillStyle = 'rgba(255,77,94,0.10)'; g.fillRect(xOf(rec.from), 0, (rec.to - rec.from) * PPS, H - (on ? RULER : 0));
@@ -2684,8 +2938,8 @@ function drawVoice(px) {
     const a = xOf(selClip.t), b = xOf(selClip.t + selClip.dur), top = cy - scale / 2 - 8, hgt = scale + 16;
     g.strokeStyle = L.color; g.lineWidth = 2; g.globalAlpha = 0.9;
     g.strokeRect(a, top, b - a, hgt);
-    g.fillStyle = '#ffffff'; g.shadowColor = L.color; g.shadowBlur = 12;
-    for (const x of [a, b]) { g.beginPath(); g.roundRect ? g.roundRect(x - 4, cy - 34, 8, 68, 4) : g.rect(x - 4, cy - 34, 8, 68); g.fill(); }
+    g.fillStyle = '#ffffff'; g.shadowColor = L.color; g.shadowBlur = T ? 0 : 12;
+    for (const x of [a, b]) { g.beginPath(); g.roundRect ? g.roundRect(x - 4, cy - 34, 8, 68, 4) : g.rect(x - 4, cy - 34, 8, 68); g.fill(); if (T) { g.lineWidth = 3; g.strokeStyle = INK; g.stroke(); } }
     g.shadowBlur = 0; g.globalAlpha = 1;
   }
   if (on && voiceSel) {
@@ -2713,7 +2967,7 @@ function buildMixer() {
     const row = document.createElement('div');
     if (L.hidden) return;
     row.className = 'mixRow' + (mix[i].mute ? ' off' : '');
-    row.style.setProperty('--c', L.color);
+    row.style.setProperty('--c', toyLayer(L).color);
     row.innerHTML = '<div class="nm"><svg viewBox="0 0 22 18">' + L.icon + '</svg>' + L.name + '</div>' +
       '<input type="range" min="0" max="100" value="' + Math.round(mix[i].vol * 100) + '" aria-label="' + L.name + ' volume">' +
       '<button class="mute" aria-label="Mute ' + L.name + '">' + (mix[i].mute ? SPEAKER_OFF : SPEAKER) + '</button>';
@@ -2793,14 +3047,14 @@ function checkLoop() {
 function drawMini() {
   if (!MW) resizeMini();
   mg.clearRect(0, 0, MW, MH);
-  mg.fillStyle = '#0b0d17'; mg.fillRect(0, 0, MW, MH);
+  mg.fillStyle = '#FFFFFF'; mg.fillRect(0, 0, MW, MH);
   const total = miniTotal();
   // compases
-  mg.fillStyle = 'rgba(255,255,255,0.06)';
+  mg.fillStyle = 'rgba(22,19,28,0.08)';
   for (let t = 0; t < total; t += BAR) mg.fillRect(Math.round(miniX(t)), 0, 1, MH);
   // notas de cada capa (las silenciadas, casi transparentes)
   for (const n of notes) {
-    const L = LAYERS[n.layer];
+    const L = toyLayer(LAYERS[n.layer]);
     mg.globalAlpha = mix[n.layer].mute ? 0.15 : 0.85;
     mg.fillStyle = L.color;
     if (n.hit) { mg.fillRect(miniX(n.pts[0].t), MH - 5 - n.pts[0].b, 1.5, 2); continue; }
@@ -2809,21 +3063,21 @@ function drawMini() {
   }
   // voz
   const VL = LAYERS.find(L => L.voice), vi = LAYERS.indexOf(VL);
-  mg.globalAlpha = mix[vi].mute ? 0.15 : 0.7; mg.fillStyle = VL.color;
+  mg.globalAlpha = mix[vi].mute ? 0.15 : 0.7; mg.fillStyle = toyLayer(VL).color;
   for (const c of clips) mg.fillRect(miniX(c.t), MH - 4, Math.max(1.5, miniX(c.t + c.dur) - miniX(c.t)), 3);
   mg.globalAlpha = 1;
   // parte visible en el lienzo
   const v0 = songTime - (W * PLAYHEAD) / PPS, v1 = songTime + (W * (1 - PLAYHEAD)) / PPS;
-  mg.fillStyle = 'rgba(255,255,255,0.07)';
+  mg.fillStyle = 'rgba(22,19,28,0.08)';
   mg.fillRect(miniX(Math.max(0, v0)), 0, miniX(v1) - miniX(Math.max(0, v0)), MH);
   // bucle
   if (loop.on) {
     const a = miniX(loop.a), b = miniX(loop.b);
-    mg.fillStyle = 'rgba(126,240,192,0.16)'; mg.fillRect(a, 0, b - a, MH);
-    mg.fillStyle = '#7ef0c0'; mg.fillRect(a - 1.5, 0, 3, MH); mg.fillRect(b - 1.5, 0, 3, MH);
+    mg.fillStyle = 'rgba(30,217,164,0.2)'; mg.fillRect(a, 0, b - a, MH);
+    mg.fillStyle = '#16131C'; mg.fillRect(a - 1.5, 0, 3, MH); mg.fillRect(b - 1.5, 0, 3, MH);
   }
   // línea del tiempo
-  mg.fillStyle = rec ? '#ff4d5e' : '#ffffff';
+  mg.fillStyle = rec ? '#FF4F2E' : '#16131C';
   mg.fillRect(Math.round(miniX(Math.max(0, songTime))) - 1, 0, 2, MH);
 }
 
@@ -2976,7 +3230,7 @@ function drawVideoFrame() {
   g = vg; W = VW; H = VH - V_TOP - V_BOT; PPS = V_PPS;
   cur = LAYERS.findIndex(L => !L.drums && !L.voice); exporting = true;
   vg.save(); vg.translate(0, V_TOP); vg.beginPath(); vg.rect(0, 0, VW, H); vg.clip();
-  try { draw(); } finally {
+  try { drawVideoCanvas(); } finally {
     vg.restore();
     exporting = false; ({ g, W, H, PPS, cur } = keep);
   }
@@ -3221,7 +3475,7 @@ vEl('vShare').onclick = async () => {
 const layersEl = document.getElementById('layers');
 LAYERS.forEach((l, i) => {
   const bt = document.createElement('button');
-  bt.style.setProperty('--c', l.color);
+  bt.style.setProperty('--c', toyLayer(l).color);
   bt.style.setProperty('--tilt', l.tilt);
   bt.innerHTML = '<svg viewBox="0 0 22 18" aria-hidden="true">' + l.icon + '</svg><span>' + l.name + '</span>';
   if (l.hidden) bt.style.display = 'none';
@@ -3714,7 +3968,7 @@ function enterGame(lv, layer, diff) {
   const lanes = [...new Set(pn.flatMap(n => n.pts.map(p => Math.round(p.b))))].sort((a, b) => a - b);
   Object.assign(game, {
     active: true, lv, layer, diff, pn, lanes, holds: new Map(), mutes: new Map(), ringing: [],
-    popups: [], bursts: [], parts: [], banner: null, shake: 0, lineFlash: 0, flash: lanes.map(() => 0),
+    popups: [], bursts: [], parts: [], banner: null, shake: 0, lineFlash: 0, flash: lanes.map(() => 0), missFlash: lanes.map(() => 0),
     arm: Bow.arm(), bowNeed: id === 'cello', noBow: 0,
     // las franjas del juego (solo las notas que usa la canción) para el código de los instrumentos
     kb: { rows: () => game.lanes.length, top: () => game.top, rowH: () => game.lh, pitch: p => midiOf(posToBand(p), game.layer), band: r => game.lanes[r] },
@@ -3747,6 +4001,7 @@ function exitGame() {
   if (!game.active) return;
   if (running) stopRun();
   silenceAll();
+  if (layerBus) layerBus.forEach((b, i) => glideTo(b.gain, mixGain(i), 0.02)); // por si quedó bajo por una nota fallada
   game.active = false;
   document.getElementById('app').classList.remove('playing');
   document.getElementById('hud').hidden = true;
@@ -3765,10 +4020,32 @@ const mult = () => Math.min(4, 1 + Math.floor(game.combo / 10));
 const localX = e => e.clientX - stage.getBoundingClientRect().left;
 const popup = (text, c, li) => game.popups.push({ text, c, li, t0: performance.now() });
 
+// Nota fallada: tu nota no suena y, por un momento, el resto de la banda baja bastante de volumen
+// (sin callarse del todo) con un golpe sordo, para que se note que la canción "se cae" sin ti.
+function missDuck() {
+  if (!ac || !layerBus) return;
+  const t = ac.currentTime;
+  layerBus.forEach((b, i) => {
+    if (i === game.layer) return;
+    const v = mixGain(i);
+    b.gain.cancelScheduledValues(t); b.gain.setValueAtTime(b.gain.value, t);
+    b.gain.linearRampToValueAtTime(v * 0.25, t + 0.04);
+    b.gain.setTargetAtTime(v, t + 0.22, 0.22);
+  });
+  // golpe sordo y corto
+  const o = ac.createOscillator(), gn = ac.createGain();
+  o.type = 'triangle'; o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(55, t + 0.14);
+  gn.gain.setValueAtTime(0.0001, t); gn.gain.exponentialRampToValueAtTime(0.22, t + 0.01); gn.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+  o.connect(gn); gn.connect(mainOut || master); o.start(t); o.stop(t + 0.2);
+}
 function judge(n, j, li) {
   n.g.j = j;
   game.counts[j]++;
-  if (j === 'm') { if (game.combo >= 10) popup('Streak lost', '#7c82a8', li); game.combo = 0; }
+  if (j === 'm') {
+    if (game.combo >= 10) popup('Streak lost', '#7c82a8', li); game.combo = 0;
+    if (game.missFlash && game.missFlash[li] != null) game.missFlash[li] = 1;
+    missDuck();
+  }
   else {
     const m0 = mult();
     game.combo++; game.maxCombo = Math.max(game.maxCombo, game.combo); game.score += JUDGE[j].pts * mult();
@@ -3978,52 +4255,25 @@ function starPath(x, y, r, k) {
   for (let i = 0; i < k * 2; i++) { const a = -Math.PI / 2 + i * Math.PI / k, rr = i % 2 ? r * 0.55 : r; i ? g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr) : g.moveTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
   g.closePath();
 }
-// ---- Look de juguete en el juego: colores por instrumento y contornos de tinta ----
-const INK = '#16131C', TOY = { drums: ['#FF4F2E', '#FFA08C'], bass: ['#2D5BFF', '#9DB2FF'], piano: ['#FFC928', '#FFE48F'], cello: ['#1ED9A4', '#97F0D5'] };
-let toyOn = false; // true solo mientras se dibuja el juego (las zonas de arco y apagar cambian de color)
-const toyLayer = L => TOY[L.id] ? Object.assign({}, L, { color: TOY[L.id][0], glow: TOY[L.id][1] }) : L;
-function toyFill() { g.fill(); const a = g.globalAlpha; g.globalAlpha = Math.max(a, 0.6); g.lineWidth = 3; g.strokeStyle = INK; g.stroke(); g.globalAlpha = a; }
-function toyStroke() { const lw = g.lineWidth, ss = g.strokeStyle, sb = g.shadowBlur; g.shadowBlur = 0; g.strokeStyle = INK; g.lineWidth = lw + 6; g.stroke(); g.lineWidth = lw; g.strokeStyle = ss; g.shadowBlur = sb; g.stroke(); }
-function toyText(t, x, y, fill, w) { g.lineJoin = 'round'; g.lineWidth = w || 5; g.strokeStyle = INK; g.strokeText(t, x, y); g.fillStyle = fill; g.fillText(t, x, y); }
-const DISP = '"Dela Gothic One", "Arial Black", sans-serif', BODY = 'Rubik, -apple-system, system-ui, sans-serif';
 function drawGame() {
-  const px = W * PLAYHEAD, L = toyLayer(LAYERS[game.layer]), lh = game.lh, n = game.lanes.length, drums = isDrum(game.layer);
+  const px = W * PLAYHEAD, L = toyLayer(LAYERS[game.layer]), lh = game.lh, n = game.lanes.length, drums = isDrum(game.layer), F = fieldOfGame();
   toyOn = true;
-  g.fillStyle = '#FFC928'; g.fillRect(0, 0, W, H);
+  Inst.bg();
   // sacudón de pantalla (decae solo)
   g.save();
   if (game.shake > 0.2) { g.translate((Math.random() - 0.5) * game.shake * 2, (Math.random() - 0.5) * game.shake * 2); game.shake *= 0.82; } else game.shake = 0;
-  // franjas
-  for (let i = 0; i < n; i++) {
-    g.fillStyle = i % 2 ? '#F3F1EC' : '#FFFFFF';
-    g.fillRect(0, game.top + i * lh, W, lh);
-    if (game.flash[i] > 0.02) { g.globalAlpha = Math.min(0.45, game.flash[i] * 0.25); g.fillStyle = L.color; g.fillRect(0, game.top + i * lh, W, lh); g.globalAlpha = 1; }
-  }
-  // zona del arco (cello)
+  Inst.field(F, L, game.flash);
+  // zona del arco (cello) y de apagar (bajo): las mismas de Crear
   if (game.bowNeed) drawBowZone(game.arm.lvl, L.color, 'tap: pluck · hold: bow');
   if (L.id === 'bass') { const tn = songTime; drawMuteZone(game.pn.some(n => n.mute && !n.mute.done && n.g.voice && Math.abs(n.mute.t - tn) < 0.5) ? 1 : 0); }
-  // líneas de pulso
-  g.fillStyle = 'rgba(22,19,28,0.09)';
-  for (const bt of game.lv.beats) { const x = xOf(bt); if (x > -2 && x < W + 2) g.fillRect(Math.round(x), game.top, 1, lh * n); }
-  // nombres de las franjas
-  g.fillStyle = INK; g.fillRect(0, game.top - 4, W, 4); g.fillRect(0, game.top + lh * n, W, 4);
-  g.font = '800 13px ' + BODY; g.textBaseline = 'middle'; g.textAlign = 'left';
-  for (let i = 0; i < n; i++) {
-    const b = game.lanes[i];
-    if (drums) { g.fillStyle = L.color; drumShape(b, 18, laneY(i), 7); g.fillStyle = INK; g.fillText(DRUMS[b].name, 32, laneY(i)); }
-    else { const nm = NAMES[midiOf(b, game.layer) % 12] || '', tw = Math.max(26, g.measureText(nm).width + 14); g.fillStyle = '#fff'; g.beginPath(); g.roundRect ? g.roundRect(6, laneY(i) - 12, tw, 24, 7) : g.rect(6, laneY(i) - 12, tw, 24); g.lineWidth = 2.5; g.strokeStyle = INK; g.fill(); g.stroke(); g.textAlign = 'center'; g.fillStyle = INK; g.fillText(nm, 6 + tw / 2, laneY(i) + 1); g.textAlign = 'left'; }
-  }
-  // línea y receptores
-  g.fillStyle = INK; g.fillRect(px - 4, game.top, 8, lh * n);
+  Inst.beats(F, game.lv.beats.map(xOf));
+  Inst.edges(F);
+  Inst.labels(F, game.layer, L);
+  Inst.line(F, px);
   const pressed = new Set([...game.holds.values()].filter(h => !h.up).map(h => Math.max(0, Math.min(n - 1, Math.round(h.fb)))));
-  for (let i = 0; i < n; i++) {
-    g.beginPath(); g.arc(px, laneY(i), Math.min(lh * 0.3, 26), 0, Math.PI * 2);
-    const on = pressed.has(i) || game.flash[i] > 0.3;
-    g.fillStyle = on ? L.color : '#fff'; g.fill(); g.lineWidth = 4; g.strokeStyle = INK; g.stroke();
-    if (on) { g.beginPath(); g.arc(px, laneY(i), Math.min(lh * 0.3, 26) + 6, 0, Math.PI * 2); g.lineWidth = 3; g.stroke(); }
-    g.globalAlpha = 1;
-  }
-  const gemR = Math.min(16, lh * 0.28);
+  game.missFlash = (game.missFlash || []).map(f => f * 0.9);
+  Inst.rings(F, px, i => pressed.has(i) || game.flash[i] > 0.3, L, game.missFlash);
+  const gemR = Inst.gemR(F);
   // acordes: las notas que caen juntas van unidas por una línea, para tocarlas con varios dedos
   if (!drums) {
     g.strokeStyle = 'rgba(22,19,28,0.45)'; g.lineWidth = 4; g.lineCap = 'round';
@@ -4045,88 +4295,45 @@ function drawGame() {
   for (const nt of game.pn) {
     const s = nt.pts[0].t, xs = xOf(s), xe = xOf(nt.end);
     if (xe < -30 || xs > W + 30) continue;
-    const li = laneOfNote(nt), y = laneY(li), j = nt.g.j, hit = j && j !== 'm';
+    const li = laneOfNote(nt), y = laneY(li), j = nt.g.j, hit = j && j !== 'm', missed = j === 'm';
     const hh = [...game.holds.values()].find(h => h.n === nt), held = !!hh && hh.track !== false;
-    const col = j === 'm' || nt.g.cut ? '#CFCAD6' : held ? L.glow : hh ? '#7a6a8c' : L.color;
-    if (nt.hit) { if (!hit) { g.fillStyle = col; g.globalAlpha = j === 'm' ? 0.5 : 1; drumShape(nt.pts[0].b, xs, y, gemR * 0.95); g.globalAlpha = 1; } continue; }
-    if (nt.kind === 'pizz') { // pizzicato: rombo que se toca con el arco
-      if (!hit) { const r = gemR * 0.95; g.fillStyle = col; g.globalAlpha = j === 'm' ? 0.5 : 1; g.beginPath(); g.moveTo(xs, y - r); g.lineTo(xs + r, y); g.lineTo(xs, y + r); g.lineTo(xs - r, y); g.closePath(); toyFill(); g.globalAlpha = 1; }
-      continue;
-    }
+    const col = missed || nt.g.cut ? '#CFCAD6' : held ? L.glow : hh ? '#7a6a8c' : L.color;
+    if (nt.hit) { Inst.note('drum', { xs, y, lane: nt.pts[0].b, col, alpha: missed ? 0.5 : 1, gemR, head: !hit, missed }); continue; }
+    if (nt.kind === 'pizz') { Inst.note('pizz', { xs, y, col, alpha: missed ? 0.5 : 1, gemR, head: !hit, missed }); continue; }
+    if (nt.kind === 'tap') { Inst.note('tap', { xs, xe, y, col, alpha: missed ? 0.6 : 1, gemR, head: !hit, missed }); continue; }
     if (nt.kind === 'pluck') {
       // bajo: la barra es lo que vibra la nota; al final, la marca de cómo silenciarla
       const ringing = !!nt.g.voice;
-      g.strokeStyle = j === 'm' ? '#CFCAD6' : ringing ? L.glow : L.color;
-      g.globalAlpha = ringing ? 1 : 0.6; g.lineWidth = Math.max(5, lh * 0.1); g.lineCap = 'round';
-      if (ringing) { g.shadowColor = L.color; g.shadowBlur = 12; }
-      const bx0 = hit ? Math.max(xs, px) : xs;
-      if (xe > bx0) {
-        g.beginPath();
-        if (nt.slideBass) for (let x = bx0; x <= xe; x += 3) { const yy = laneY(0) + lanePos(freeAt(nt, s + (x - xs) / PPS)) * lh; x === bx0 ? g.moveTo(x, yy) : g.lineTo(x, yy); }
-        else { g.moveTo(bx0, y); g.lineTo(xe, y); }
-        toyStroke();
-      }
-      g.shadowBlur = 0; g.globalAlpha = 1; g.lineCap = 'butt';
-      if (nt.mute && !nt.mute.done && j !== 'm') {
-        g.strokeStyle = INK; g.fillStyle = INK; g.lineWidth = 3;
-        if (true) { g.fillRect(xe - 3, y - gemR, 6, gemR * 2); }
-        else {
-          const xm = xOf(nt.mute.t), r = gemR * 0.65;
-          g.beginPath(); g.arc(xm, y, r, 0, Math.PI * 2); g.stroke();
-          g.globalAlpha = 0.55; g.beginPath(); g.moveTo(xm, y - r); g.lineTo(xe, y - 2); g.lineTo(xe, y + 2); g.lineTo(xm, y + r); g.closePath(); g.fill(); g.globalAlpha = 1;
-        }
-      }
-      if (!hit && !nt.g.pending) {
-        if (nt.needSlap) { g.fillStyle = nt.needSlap === 'up' ? '#1ED9A4' : '#FFC928'; starPath(xs, y, gemR * 1.45, 7); toyFill(); }
-        g.fillStyle = col; g.beginPath(); g.arc(xs, y, gemR * (nt.needSlap ? 0.75 : 1), 0, Math.PI * 2); toyFill();
-        if (nt.needSlap) slapArrow(xs, y, gemR * 0.9, nt.needSlap === 'up');
-      }
-      continue;
-    }
-    if (nt.kind === 'tap') {
-      if (hit) continue;
-      g.fillStyle = col; g.beginPath(); g.roundRect ? g.roundRect(xs - 7, y - gemR, 14 + Math.max(0, xe - xs - 14) * 0.25, gemR * 2, 7) : g.rect(xs - 7, y - gemR, 14, gemR * 2); toyFill();
+      Inst.note('pluck', {
+        xs, xe, y, s, gemR, col, missed, w: Inst.pluckW(F),
+        x0: hit ? Math.max(xs, px) : xs,
+        yAt: tt => nt.slideBass ? laneY(0) + lanePos(freeAt(nt, tt)) * lh : y,
+        bodyCol: missed ? '#CFCAD6' : ringing ? L.glow : L.color, bodyA: ringing ? 1 : 0.6, glow: ringing ? 12 : 0, glowCol: L.color,
+        muteX: nt.mute && !nt.mute.done && !missed ? xe : null,
+        head: !hit && !nt.g.pending, slap: nt.needSlap || false,
+      });
       continue;
     }
     // mantener o deslizar: cuerpo desde la línea (si ya se tocó) hasta el final
-    const a = hit && !nt.g.cut ? Math.max(xs, px) : xs, bodyW = Math.max(8, lh * 0.2);
-    const yAt = tt => nt.kind === 'slide' ? laneY(0) + lanePos(freeAt(nt, tt)) * lh : y;
-    // cello: lo que ya tocaste queda atrás de la línea mostrando cuánto sonó con el arco, como en Crear
-    // (tenue y delgado donde no pasabas el arco)
-    if (game.bowNeed && nt.g.bow && nt.g.bow.length) {
-      const x0 = Math.max(xs, -20), x1 = Math.min(px, xe);
-      g.strokeStyle = L.color; g.lineCap = 'round';
-      for (let x = x0; x < x1; x += 3) {
-        const t0 = s + (x - xs) / PPS, t1 = s + (Math.min(x + 3, x1) - xs) / PPS, k = Math.min(1, bowAt(nt, t0, nt.g.bow) * 1.4);
-        g.globalAlpha = 0.18 + 0.82 * k; g.lineWidth = bodyW * (0.35 + 0.65 * k);
-        g.beginPath(); g.moveTo(x, yAt(t0)); g.lineTo(Math.min(x + 3, x1), yAt(t1)); g.stroke();
-      }
-      g.globalAlpha = 1;
-    }
-    const kb = held && game.bowNeed ? Math.min(1, game.arm.lvl * 1.4) : 1; // sin arco, la nota que sostienes se ve apagada
-    g.strokeStyle = col; g.lineWidth = bodyW * (0.5 + 0.5 * kb); g.lineCap = 'round';
-    g.globalAlpha = held ? 0.35 + 0.65 * kb : 0.85;
-    if (held) { g.shadowColor = L.color; g.shadowBlur = 16 * kb; }
-    g.beginPath();
-    for (let x = a; x <= xe; x += 3) {
-      const yy = yAt(s + (x - xs) / PPS);
-      x === a ? g.moveTo(x, yy) : g.lineTo(x, yy);
-    }
-    toyStroke(); g.shadowBlur = 0; g.globalAlpha = 1; g.lineCap = 'butt';
-    if (!hit) { g.fillStyle = col; g.beginPath(); g.arc(xs, y, gemR, 0, Math.PI * 2); toyFill(); }
+    const kb = held && game.bowNeed ? Math.min(1, game.arm.lvl * 1.4) : 1, bodyW = Inst.bodyW(F); // sin arco, la nota que sostienes se ve apagada
+    Inst.note(nt.kind, {
+      xs, xe, y, s, gemR, col, missed, w: bodyW, bodyW: bodyW * (0.5 + 0.5 * kb),
+      x0: hit && !nt.g.cut ? Math.max(xs, px) : xs,
+      yAt: tt => nt.kind === 'slide' ? laneY(0) + lanePos(freeAt(nt, tt)) * lh : y,
+      bodyA: held ? 0.35 + 0.65 * kb : 0.85, glow: held ? 16 * kb : 0, glowCol: L.color,
+      // cello: lo que ya tocaste queda atrás de la línea mostrando cuánto sonó con el arco, como en Crear
+      bowLv: game.bowNeed && nt.g.bow && nt.g.bow.length ? t => bowAt(nt, t, nt.g.bow) : null, bowTo: px, bowCol: L.color,
+      head: !hit,
+    });
   }
   // dónde está tu dedo en el cello (y por lo tanto la nota que suena)
-  for (const h of game.holds.values()) {
-    if (!h.cf) continue;
-    g.beginPath(); g.arc(px, laneY(0) + h.fb * lh, 11, 0, Math.PI * 2);
-    g.fillStyle = h.n && h.track === false ? '#FF4F2E' : '#ffffff'; toyFill();
-  }
+  for (const h of game.holds.values()) if (h.cf) Inst.finger(px, laneY(0) + h.fb * lh, h.n && h.track === false ? '#FF4F2E' : '#ffffff');
   // destellos al acertar
   const tn = performance.now();
   game.bursts = game.bursts.filter(b => tn - b.t0 < 350);
   for (const b of game.bursts) {
     const k = (tn - b.t0) / 350;
-    g.beginPath(); g.arc(px, laneY(b.li), Math.min(lh * 0.3, 26) * (1 + k * 1.2), 0, Math.PI * 2);
+    g.beginPath(); g.arc(px, laneY(b.li), Inst.ringR(F) * (1 + k * 1.2), 0, Math.PI * 2);
     g.strokeStyle = INK; g.globalAlpha = 1 - k; g.lineWidth = 9; g.stroke(); g.strokeStyle = b.c; g.lineWidth = 5; g.stroke(); g.globalAlpha = 1;
   }
   // textos de calificación
@@ -4162,12 +4369,7 @@ function drawGame() {
       g.restore(); g.globalAlpha = 1; g.textAlign = 'left';
     }
   }
-  // cuenta de 4
-  if (counting()) {
-    const k = Math.floor((ac.currentTime - (runCtx0 - COUNT_IN * BEAT)) / BEAT);
-    g.font = '72px ' + DISP; g.textAlign = 'center';
-    g.fillStyle = INK; g.fillText(String(Math.max(1, COUNT_IN - k)), W / 2 + 46, H / 2 + 6); toyText(String(Math.max(1, COUNT_IN - k)), W / 2 + 40, H / 2, '#fff', 8); g.textAlign = 'left';
-  }
+  if (counting()) Inst.count(Math.floor((ac.currentTime - (runCtx0 - COUNT_IN * BEAT)) / BEAT));
   toyOn = false;
 }
 
@@ -4283,7 +4485,7 @@ function openPick(lv) {
   box.innerHTML = '';
   for (const l of layers) {
     const L = LAYERS[l], b = document.createElement('button');
-    b.style.setProperty('--c', L.color);
+    b.style.setProperty('--c', toyLayer(L).color);
     b.setAttribute('aria-pressed', l === pickLayer);
     b.innerHTML = '<svg viewBox="0 0 22 18" aria-hidden="true">' + L.icon + '</svg><b></b><span></span><em></em>';
     b.querySelector('b').textContent = L.name;

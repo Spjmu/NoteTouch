@@ -1,5 +1,12 @@
 # NoteTouch versions
 
+## v0.12.0: Create looks like Play, and misses are clear (December 14, 2026)
+
+- Create now uses the same instrument view as Play: one shared drawing for the lanes, note names, the line, the rings, the notes, the bow and the mute zone. Create keeps recording and Play keeps scoring.
+- The Create screen (top bar, instrument tabs, timeline, buttons, menus) has the new toy look.
+- In Play, a missed note is easy to notice: the rest of the band dips for a moment with a dull thud, the ring turns red with an X, and the note gets an X.
+- The shared video for TikTok and Instagram keeps its dark look.
+
 ## v0.11.0: a new look for the game (December 14, 2026)
 
 - Play has a new look, like a toy instrument: bright yellow, cobalt and tomato, thick dark outlines, chunky buttons that press down, and a bold display font.
