@@ -252,6 +252,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Rubik:wght@500;700;800;900&display=swap" rel="stylesheet">
 <style id="toy">
+  #pickDiff { margin-bottom:6px; }
+  .diffNote { margin:0 2px 14px; min-height:17px; color:var(--ink); font:600 13px Rubik, system-ui, sans-serif; opacity:.75; }
+
   /* ---- Look de juguete (pantallas de juego): tinta, 4 colores, letra gruesa ---- */
   :root { --ink:#16131C; --sun:#FFC928; --cob:#2D5BFF; --tom:#FF4F2E; --mint:#1ED9A4; --paper:#FFFFFF; --disp:"Dela Gothic One", "Arial Black", sans-serif; --body:Rubik, -apple-system, system-ui, sans-serif; }
   #home, #songs, #pickSheet, #hud, .gmodal, #tut { font-family:var(--body); }
@@ -559,7 +562,7 @@
   <button id="hPlay" class="card play"><b>Play</b><span>Play famous songs on the instrument you choose</span></button>
   <button id="hCreate" class="card"><b>Create</b><span>Compose by playing and share your song</span></button>
   <p class="homeHint">On iPhone, make sure the silent switch is off.</p>
-  <small id="appVer" class="ver">v53 · Cello, pizzicato, bass, slap and pop: FluidR3 GM · Piano: Salamander Grand Piano (A. Holm) · CC BY 3.0</small>
+  <small id="appVer" class="ver">v54 · Cello, pizzicato, bass, slap and pop: FluidR3 GM · Piano: Salamander Grand Piano (A. Holm) · CC BY 3.0</small>
 </div>
 
 <div id="songs" hidden>
@@ -572,7 +575,8 @@
       <p class="lbl">Instrument <button id="pickHelp" class="linkBtn">How to play?</button></p>
       <div id="pickInst"></div>
       <p class="lbl">Difficulty</p>
-      <div id="pickDiff" class="seg"><button data-d="easy">Easy</button><button data-d="normal">Normal</button></div>
+      <div id="pickDiff" class="seg"><button data-d="beat">1</button><button data-d="steady">2</button><button data-d="easy">3</button><button data-d="normal">4</button></div>
+      <p id="pickDiffNote" class="diffNote"></p>
       <div class="cal"><span>Timing tuned to your phone</span><button id="calMinus">−</button><b id="calVal">0 ms</b><button id="calPlus">+</button><button id="calAgain" class="calAgain">Measure</button></div>
       <button id="pickGo" class="big">Play</button>
     </div>
@@ -3946,25 +3950,38 @@ function previewTick() {
   if (!pv || game.active) return;
   if (!running || songTime >= pv.lv.demo[1]) { if (running) stopRun(); songTime = pv.lv.demo[0]; startRun('play', false); }
 }
+// niveles: de los tiempos fuertes a la canción completa. 'easy' y 'normal' son los de antes (mismos récords)
+const DIFFS = {
+  beat:   { every: 2, slap: false, mute: null, win: { p: 0.09, g: 0.16, o: 0.24 } },
+  steady: { every: 1, slap: false, mute: null, win: { p: 0.08, g: 0.15, o: 0.22 } },
+  easy:   { every: 0, slap: false, mute: null, win: { p: 0.08, g: 0.14, o: 0.2 } },
+  normal: { every: 0, slap: true,  mute: 0.12, win: { p: 0.055, g: 0.1, o: 0.15 } },
+};
 function enterGame(lv, layer, diff) {
   levelFrom(lv);
   game.preview = null;
   swapIn(lv);
   cur = layer;
-  const id = LAYERS[layer].id, easy = diff === 'easy';
-  // notas que toca el jugador; en fácil se quitan las muy seguidas (y los hi-hat), que siguen sonando solas
-  const mine = notes.filter(n => n.layer === layer).sort((a, b) => a.pts[0].t - b.pts[0].t);
+  if (!DIFFS[diff]) diff = 'normal';
+  const id = LAYERS[layer].id, D = DIFFS[diff], easy = diff !== 'normal';
+  // notas que toca el jugador; las que se quitan siguen sonando solas y el instrumento se toca igual.
+  // beat: una nota cada dos tiempos (los fuertes); steady: una por tiempo; easy: sin las muy seguidas ni hi-hat; normal: todas
+  const mine = notes.filter(n => n.layer === layer).sort((a, b) => a.pts[0].t - b.pts[0].t || (a.hit ? (a.pts[0].b === HAT) - (b.pts[0].b === HAT) : b.pts[0].b - a.pts[0].b));
   const pn = [];
-  let last = -9;
+  let last = -9, lastSlot = -9;
   for (const n of mine) {
     const t = n.pts[0].t;
-    if (easy && (t - last < 0.28 || (n.hit && n.pts[0].b === HAT))) continue; // en fácil hay menos notas; el instrumento se toca igual
-    n.play = true; n.g = { j: null }; n.kind = kindOf(n); n.needSlap = n.slap && !easy ? (n.pop ? 'up' : 'down') : false; n.slideBass = n.kind === 'pluck' && n.pts.some(q => Math.round(q.b) !== Math.round(n.pts[0].b)); pn.push(n); last = t;
+    if (D.every) { // solo la primera nota que cae en el tiempo (o justo antes)
+      const k = Math.floor((t + 0.15 * BEAT) / BEAT);
+      if (k % D.every || t > k * BEAT + 0.5 * BEAT || k === lastSlot || (n.hit && n.pts[0].b === HAT)) continue;
+      lastSlot = k;
+    } else if (easy && (t - last < 0.28 || (n.hit && n.pts[0].b === HAT))) continue;
+    n.play = true; n.g = { j: null }; n.kind = kindOf(n); n.needSlap = n.slap && D.slap ? (n.pop ? 'up' : 'down') : false; n.slideBass = n.kind === 'pluck' && n.pts.some(q => Math.round(q.b) !== Math.round(n.pts[0].b)); pn.push(n); last = t;
   }
   // bajo: si después de una nota viene un silencio, hay que callarla (en seco, igual que en Crear)
   if (id === 'bass') mine.forEach((n, i) => {
     const nx = mine[i + 1], len = n.end - n.pts[0].t, gap = nx ? nx.pts[0].t - n.end : 9;
-    if (n.play && gap > 0.12 && len < RING_S - 0.25) n.mute = { t: n.end, fade: 0, done: null };
+    if (n.play && D.mute != null && gap > D.mute && len < RING_S - 0.25) n.mute = { t: n.end, fade: 0, done: null };
   });
   const lanes = [...new Set(pn.flatMap(n => n.pts.map(p => Math.round(p.b))))].sort((a, b) => a - b);
   Object.assign(game, {
@@ -3974,7 +3991,7 @@ function enterGame(lv, layer, diff) {
     // las franjas del juego (solo las notas que usa la canción) para el código de los instrumentos
     kb: { rows: () => game.lanes.length, top: () => game.top, rowH: () => game.lh, pitch: p => midiOf(posToBand(p), game.layer), band: r => game.lanes[r] },
     score: 0, combo: 0, maxCombo: 0, counts: { p: 0, g: 0, o: 0, m: 0 }, done: false, paused: false,
-    win: easy ? { p: 0.08, g: 0.14, o: 0.2 } : { p: 0.055, g: 0.1, o: 0.15 }, lastT: performance.now(),
+    win: D.win, lastT: performance.now(),
   });
   PPS = 210;
   document.getElementById('app').classList.add('playing');
@@ -4397,7 +4414,7 @@ function finishGame() {
 }
 
 // ---- Pantallas: inicio, carrusel de canciones, pausa y resultados ----
-let pickLv = null, pickLayer = null, pickDiff = 'normal', sharedLv = null;
+let pickLv = null, pickLayer = null, pickDiff = store('nt-diff') || 'beat', sharedLv = null;
 let songLvls = [], centerIdx = -1, previewTimer = 0;
 function showHome() {
   if (game.active) exitGame();
@@ -4439,7 +4456,7 @@ function openSongs(select) {
     b.innerHTML = '<div class="cover"><svg viewBox="0 0 100 100" aria-hidden="true">' + ART[lv.art] + '</svg><div class="eq"><i></i><i></i><i></i><i></i></div></div><b></b><span></span><small></small>';
     b.querySelector('b').textContent = lv.title;
     b.querySelector('span').textContent = lv.tag;
-    const best = Math.max(0, ...LAYERS.flatMap(L => ['easy', 'normal'].map(d => +store('nt-best-' + lv.id + '-' + L.id + '-' + d) || 0)));
+    const best = Math.max(0, ...LAYERS.flatMap(L => Object.keys(DIFFS).map(d => +store('nt-best-' + lv.id + '-' + L.id + '-' + d) || 0)));
     b.querySelector('small').textContent = lv.credit + (best ? ' · Your best: ' + best.toLocaleString('en') : '');
     b.onclick = () => { if (i === centerIdx) openPick(lv); else scrollToSong(i); };
     car.appendChild(b);
@@ -4493,10 +4510,12 @@ function openPick(lv) {
     b.querySelector('span').textContent = MECH[L.id];
     const best = +store('nt-best-' + lv.id + '-' + L.id + '-' + pickDiff) || 0;
     b.querySelector('em').textContent = best ? 'Best ' + best.toLocaleString('en') : '';
-    b.onclick = () => { pickLayer = l; [...box.children].forEach(c => c.setAttribute('aria-pressed', c === b)); };
+    b.onclick = () => { pickLayer = l; [...box.children].forEach(c => c.setAttribute('aria-pressed', c === b)); document.getElementById('pickDiffNote').textContent = DIFF_NOTE[pickDiff](L.id); };
     box.appendChild(b);
   }
+  if (!DIFFS[pickDiff]) pickDiff = 'beat';
   [...document.getElementById('pickDiff').children].forEach(c => c.setAttribute('aria-pressed', c.dataset.d === pickDiff));
+  document.getElementById('pickDiffNote').textContent = DIFF_NOTE[pickDiff](LAYERS[pickLayer] && LAYERS[pickLayer].id);
   document.getElementById('calVal').textContent = (+store('nt-calib') || 0) + ' ms';
   document.getElementById('pickSheet').hidden = false;
 }
@@ -4557,7 +4576,13 @@ $('homeBtn').onclick = showHome;
 $('songsClose').onclick = () => { clearTimeout(previewTimer); stopPreview(); $('songs').hidden = true; $('home').hidden = false; };
 $('pickBack').onclick = () => { $('pickSheet').hidden = true; };
 $('pickSheet').onclick = e => { if (e.target.id === 'pickSheet') $('pickSheet').hidden = true; };
-$('pickDiff').onclick = e => { const b = e.target.closest('button'); if (!b) return; pickDiff = b.dataset.d; pickSong(pickLv); };
+const DIFF_NOTE = {
+  beat: id => 'Level 1 · Only the strong beats' + (id === 'bass' ? ', no muting.' : '.') + ' The rest of the song plays by itself.',
+  steady: () => 'Level 2 · One note on every beat.',
+  easy: id => 'Level 3 · Most of the notes' + (id === 'bass' ? ', no muting or slaps yet.' : '.'),
+  normal: id => 'Level 4 · The full song' + (id === 'bass' ? ', with slaps and every mute.' : '.'),
+};
+$('pickDiff').onclick = e => { const b = e.target.closest('button'); if (!b) return; pickDiff = b.dataset.d; store('nt-diff', pickDiff); pickSong(pickLv); };
 $('calMinus').onclick = () => { store('nt-calib', String(Math.max(-200, (+store('nt-calib') || 0) - 10))); $('calVal').textContent = store('nt-calib') + ' ms'; };
 $('calPlus').onclick = () => { store('nt-calib', String(Math.min(200, (+store('nt-calib') || 0) + 10))); $('calVal').textContent = store('nt-calib') + ' ms'; };
 $('pickGo').onclick = () => {

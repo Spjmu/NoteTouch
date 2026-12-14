@@ -1,5 +1,12 @@
 # NoteTouch versions
 
+
+## v0.13.0 (v54)
+- Play has four levels instead of Easy/Normal. Level 1 plays only the strong beats (one note every two beats), level 2 one note per beat, level 3 most notes (the old Easy), level 4 the full song (the old Normal). Notes you don't play still sound by themselves.
+- Bass: muting and slaps are only asked for at level 4.
+- Drums: hi-hats are left to the band at levels 1 to 3.
+- Best scores and challenge links keep working; old Easy and Normal bests show under levels 3 and 4.
+
 ## v0.12.0: Create looks like Play, and misses are clear (December 14, 2026)
 
 - Create now uses the same instrument view as Play: one shared drawing for the lanes, note names, the line, the rings, the notes, the bow and the mute zone. Create keeps recording and Play keeps scoring.
