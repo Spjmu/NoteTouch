@@ -5,6 +5,7 @@
 - Play has a new look, like a toy instrument: bright yellow, cobalt and tomato, thick dark outlines, chunky buttons that press down, and a bold display font.
 - Home, the song menu, the instrument picker, the game screen, pause, calibration and results all share the new look.
 - During a song, each instrument has its own color (drums tomato, bass cobalt, piano yellow, cello mint) and notes have dark outlines so they read clearly on the light field.
+- Drum shapes have the same dark outline, and the how-to-play drawings use the new colors and outlines.
 - Create keeps its look for now; how every instrument sounds and plays is unchanged.
 
 ## v0.10.0: NoteTouch in English (December 13, 2026)

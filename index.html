@@ -341,7 +341,7 @@
   .gmodal .calPad { border:4px solid var(--ink); background:#fff; box-shadow:0 6px 0 var(--ink); }
   .gmodal .calPad.beat { background:var(--sun); }
   .gmodal .calPad.tap { background:var(--mint); transform:translateY(4px) scale(.96); box-shadow:0 2px 0 var(--ink); }
-  #tut .tutArt { background:var(--ink); border-radius:16px; }
+  #tut .tutArt { background:var(--sun); border:3px solid var(--ink); border-radius:16px; }
   #results.gmodal { background:var(--tom); }
   #results .box { padding-top:26px; }
   #rStars { font-size:62px; letter-spacing:2px; line-height:1; color:var(--sun); text-shadow:3px 0 0 var(--ink), -3px 0 0 var(--ink), 0 3px 0 var(--ink), 0 -3px 0 var(--ink), 2px 2px 0 var(--ink), -2px -2px 0 var(--ink), 2px -2px 0 var(--ink), -2px 2px 0 var(--ink); }
@@ -2380,6 +2380,7 @@ function drumShape(lane, x, y, r) {
     g.closePath();
   }
   g.fill();
+  if (toyOn) { const a = g.globalAlpha; g.globalAlpha = Math.max(a, 0.7); g.lineWidth = r > 9 ? 3 : 2; g.strokeStyle = '#16131C'; g.stroke(); g.globalAlpha = a; }
 }
 // Carril de cada capa inactiva dentro de la franja (fracción de la altura de la franja)
 const SLOTS = [-0.36, 0.36, -0.45, 0.45];
@@ -4009,7 +4010,7 @@ function drawGame() {
   g.font = '800 13px ' + BODY; g.textBaseline = 'middle'; g.textAlign = 'left';
   for (let i = 0; i < n; i++) {
     const b = game.lanes[i];
-    if (drums) { g.fillStyle = L.color; g.globalAlpha = 0.6; drumShape(b, 18, laneY(i), 7); g.globalAlpha = 1; g.fillStyle = INK; g.fillText(DRUMS[b].name, 32, laneY(i)); }
+    if (drums) { g.fillStyle = L.color; drumShape(b, 18, laneY(i), 7); g.fillStyle = INK; g.fillText(DRUMS[b].name, 32, laneY(i)); }
     else { const nm = NAMES[midiOf(b, game.layer) % 12] || '', tw = Math.max(26, g.measureText(nm).width + 14); g.fillStyle = '#fff'; g.beginPath(); g.roundRect ? g.roundRect(6, laneY(i) - 12, tw, 24, 7) : g.rect(6, laneY(i) - 12, tw, 24); g.lineWidth = 2.5; g.strokeStyle = INK; g.fill(); g.stroke(); g.textAlign = 'center'; g.fillStyle = INK; g.fillText(nm, 6 + tw / 2, laneY(i) + 1); g.textAlign = 'left'; }
   }
   // línea y receptores
@@ -4427,36 +4428,37 @@ const TUT = {
           ['chord', 'Chords', 'Notes joined by a line are played together, with several fingers at once.']],
   bass: [['tap', 'Pluck and let it ring', 'Tap the note and let go: the bass keeps ringing on its own.'],
          ['slap', 'Slap down', 'As you tap, flick your finger down fast. In the game, the yellow star with a ↓ arrow asks for it.'],
-         ['pop', 'Pop up', 'As you tap, flick your finger up fast. In the game, the light blue star with a ↑ arrow asks for it.'],
-         ['mute', 'Cut it short', 'Tap left of the line to stop the note dead. In the game, the white mark at the end of the bar asks for it.'],
+         ['pop', 'Pop up', 'As you tap, flick your finger up fast. In the game, the green star with a ↑ arrow asks for it.'],
+         ['mute', 'Cut it short', 'Tap left of the line to stop the note dead. In the game, the dark mark at the end of the bar asks for it.'],
          ['slide', 'Slide', 'After you tap, keep your finger down and move it to another note.']],
   cello: [['bow', 'Two hands', 'One hand picks the note in its lane (on its own it makes no sound). The other, on the bow at the right, makes it sound while you hold it: higher is louder, lower is softer.'],
           ['slide', 'Follow the curve', 'Keep your finger on the note and move it: the cello changes notes with you.'],
           ['pizz', 'Pluck (pizzicato)', 'With the note held, give the bow a short tap and let go fast.']],
 };
 function tutArt(kind, c) {
-  const L = 'stroke="#2a2f52" stroke-width="1"', line = '<line x1="110" y1="10" x2="110" y2="140" stroke="#fff" stroke-width="2" opacity=".85"/>';
-  const lanes = '<rect x="0" y="20" width="300" height="36" fill="#ffffff08"/><rect x="0" y="94" width="300" height="36" fill="#ffffff08"/>';
+  const K = '#16131C', O = `stroke="${K}" stroke-width="3" stroke-linejoin="round"`;
+  const L = `stroke="${K}" stroke-width="2.5"`, line = `<line x1="110" y1="6" x2="110" y2="144" stroke="${K}" stroke-width="6"/>`;
+  const lanes = '<rect x="-4" y="20" width="308" height="36" fill="#fff"/><rect x="-4" y="94" width="308" height="36" fill="#F3F1EC"/>';
   const move = (dur, from) => `<animateTransform attributeName="transform" type="translate" from="${from} 0" to="0 0" dur="${dur}s" repeatCount="indefinite"/>`;
-  const finger = (x, y, extra = '') => `<circle cx="${x}" cy="${y}" r="13" fill="#fff" opacity="0"><animate attributeName="opacity" values="0;0;.85;.85;0" keyTimes="0;.55;.62;.85;1" dur="1.8s" repeatCount="indefinite"/>${extra}</circle>`;
-  const zoneL = '<rect x="0" y="0" width="92" height="150" fill="#e0d4ff14"/><text x="46" y="142" fill="#e0d4ff" font-size="11" font-weight="700" text-anchor="middle">MUTE</text>';
-  const zoneR = `<rect x="200" y="0" width="100" height="150" fill="${c}22"/><text x="250" y="142" fill="#e8eaf6" font-size="11" font-weight="700" text-anchor="middle">BOW</text>`;
-  const star = (col, up) => `<g><polygon points="0,-17 4,-6 16,-6 6,1 10,13 0,6 -10,13 -6,1 -16,-6 -4,-6" fill="${col}"/><polygon points="${up ? '0,-7 -6,3 6,3' : '0,7 -6,-3 6,-3'}" fill="#0b0d17"/></g>`;
+  const finger = (x, y, extra = '') => `<circle cx="${x}" cy="${y}" r="13" fill="#fff" stroke="${K}" stroke-width="3" opacity="0"><animate attributeName="opacity" values="0;0;.95;.95;0" keyTimes="0;.55;.62;.85;1" dur="1.8s" repeatCount="indefinite"/>${extra}</circle>`;
+  const zoneL = `<rect x="0" y="0" width="92" height="150" fill="${K}" opacity=".1"/><text x="46" y="146" fill="${K}" font-size="11" font-weight="800" text-anchor="middle">MUTE</text>`;
+  const zoneR = `<rect x="200" y="0" width="100" height="150" fill="${c}" opacity=".3"/><line x1="200" y1="0" x2="200" y2="150" stroke="${K}" stroke-width="2" stroke-dasharray="5 5"/><text x="250" y="146" fill="${K}" font-size="11" font-weight="800" text-anchor="middle">BOW</text>`;
+  const star = (col, up) => `<g><polygon points="0,-17 4,-6 16,-6 6,1 10,13 0,6 -10,13 -6,1 -16,-6 -4,-6" fill="${col}" ${O}/><polygon points="${up ? '0,-7 -6,3 6,3' : '0,7 -6,-3 6,-3'}" fill="${K}"/></g>`;
   let body = '';
-  if (kind === 'tap' || kind === 'drum') body = `<g>${move(1.8, 190)}<rect x="104" y="64" width="${kind === 'tap' ? 60 : 14}" height="22" rx="8" fill="${c}"/></g>${finger(110, 75)}`;
-  if (kind === 'chord') body = `<g>${move(1.8, 190)}<line x1="110" y1="38" x2="110" y2="112" stroke="#fff6" stroke-width="4"/><circle cx="110" cy="38" r="11" fill="${c}"/><circle cx="110" cy="75" r="11" fill="${c}"/><circle cx="110" cy="112" r="11" fill="${c}"/></g>${finger(110, 38)}${finger(110, 112)}`;
+  if (kind === 'tap' || kind === 'drum') body = `<g>${move(1.8, 190)}<rect x="104" y="64" width="${kind === 'tap' ? 60 : 14}" height="22" rx="8" fill="${c}" ${O}/></g>${finger(110, 75)}`;
+  if (kind === 'chord') body = `<g>${move(1.8, 190)}<line x1="110" y1="38" x2="110" y2="112" stroke="${K}" stroke-width="4"/><circle cx="110" cy="38" r="11" fill="${c}" ${O}/><circle cx="110" cy="75" r="11" fill="${c}" ${O}/><circle cx="110" cy="112" r="11" fill="${c}" ${O}/></g>${finger(110, 38)}${finger(110, 112)}`;
   if (kind === 'slap' || kind === 'pop') { const up = kind === 'pop', y0 = 75, dy = up ? -34 : 34;
-    body = `<g>${move(1.8, 190)}<g transform="translate(110 75)">${star(up ? '#7ef0ff' : '#ffd65c', up)}</g></g>
-      <circle cx="110" cy="${y0}" r="13" fill="#fff" opacity="0"><animate attributeName="opacity" values="0;0;.9;.9;0" keyTimes="0;.55;.6;.75;1" dur="1.8s" repeatCount="indefinite"/><animate attributeName="cy" values="${y0};${y0};${y0};${y0 + dy};${y0 + dy}" keyTimes="0;.55;.6;.7;1" dur="1.8s" repeatCount="indefinite"/></circle>`; }
-  if (kind === 'mute') body = `${zoneL}<g>${move(2.4, 120)}<line x1="40" y1="75" x2="150" y2="75" stroke="${c}" stroke-width="8" stroke-linecap="round"/><rect x="147" y="61" width="6" height="28" fill="#e0d4ff"/></g>
-      <circle cx="46" cy="75" r="13" fill="#fff" opacity="0"><animate attributeName="opacity" values="0;0;.9;0" keyTimes="0;.68;.72;1" dur="2.4s" repeatCount="indefinite"/></circle>`;
-  if (kind === 'slide') body = `<g>${move(2.4, 150)}<path d="M110 112 C 160 112, 170 38, 230 38 L 300 38" stroke="${c}" stroke-width="10" fill="none" stroke-linecap="round"/></g>
-      <circle cx="110" cy="112" r="13" fill="#fff" opacity=".85"><animate attributeName="cy" values="112;112;75;38;38" keyTimes="0;.3;.55;.75;1" dur="2.4s" repeatCount="indefinite"/></circle>`;
-  if (kind === 'bow') body = `${zoneR}<line x1="40" y1="75" x2="190" y2="75" stroke="${c}" stroke-width="10" stroke-linecap="round" opacity=".9"/><circle cx="110" cy="75" r="13" fill="#fff" opacity=".85"/>
-      <circle cx="250" cy="60" r="13" fill="#fff" opacity=".85"><animate attributeName="cy" values="40;105;40" dur="2.2s" repeatCount="indefinite"/></circle>
-      <g fill="none" stroke="${c}" stroke-width="2"><path d="M160 60 q8 15 0 30"><animate attributeName="opacity" values="1;.2;1" dur="2.2s" repeatCount="indefinite"/></path><path d="M172 54 q12 21 0 42"><animate attributeName="opacity" values=".6;.1;.6" dur="2.2s" repeatCount="indefinite"/></path></g>`;
-  if (kind === 'pizz') body = `${zoneR}<g>${move(1.8, 190)}<polygon points="110,64 121,75 110,86 99,75" fill="${c}"/></g><circle cx="110" cy="75" r="13" fill="#fff" opacity=".6"/>
-      <circle cx="250" cy="75" r="13" fill="#fff" opacity="0"><animate attributeName="opacity" values="0;0;.9;0;0" keyTimes="0;.58;.62;.68;1" dur="1.8s" repeatCount="indefinite"/></circle>`;
+    body = `<g>${move(1.8, 190)}<g transform="translate(110 75)">${star(up ? '#1ED9A4' : '#FFC928', up)}</g></g>
+      <circle cx="110" cy="${y0}" r="13" fill="#fff" stroke="${K}" stroke-width="3" opacity="0"><animate attributeName="opacity" values="0;0;.95;.95;0" keyTimes="0;.55;.6;.75;1" dur="1.8s" repeatCount="indefinite"/><animate attributeName="cy" values="${y0};${y0};${y0};${y0 + dy};${y0 + dy}" keyTimes="0;.55;.6;.7;1" dur="1.8s" repeatCount="indefinite"/></circle>`; }
+  if (kind === 'mute') body = `${zoneL}<g>${move(2.4, 120)}<line x1="40" y1="75" x2="150" y2="75" stroke="${K}" stroke-width="14" stroke-linecap="round"/><line x1="40" y1="75" x2="150" y2="75" stroke="${c}" stroke-width="8" stroke-linecap="round"/><rect x="147" y="59" width="7" height="32" rx="2" fill="${K}"/></g>
+      <circle cx="46" cy="75" r="13" fill="#fff" stroke="${K}" stroke-width="3" opacity="0"><animate attributeName="opacity" values="0;0;.9;0" keyTimes="0;.68;.72;1" dur="2.4s" repeatCount="indefinite"/></circle>`;
+  if (kind === 'slide') body = `<g>${move(2.4, 150)}<path d="M110 112 C 160 112, 170 38, 230 38 L 300 38" stroke="${K}" stroke-width="16" fill="none" stroke-linecap="round"/><path d="M110 112 C 160 112, 170 38, 230 38 L 300 38" stroke="${c}" stroke-width="10" fill="none" stroke-linecap="round"/></g>
+      <circle cx="110" cy="112" r="13" fill="#fff" stroke="${K}" stroke-width="3" opacity=".95"><animate attributeName="cy" values="112;112;75;38;38" keyTimes="0;.3;.55;.75;1" dur="2.4s" repeatCount="indefinite"/></circle>`;
+  if (kind === 'bow') body = `${zoneR}<line x1="40" y1="75" x2="190" y2="75" stroke="${K}" stroke-width="16" stroke-linecap="round"/><line x1="40" y1="75" x2="190" y2="75" stroke="${c}" stroke-width="10" stroke-linecap="round"/><circle cx="110" cy="75" r="13" fill="#fff" stroke="${K}" stroke-width="3"/>
+      <circle cx="250" cy="60" r="13" fill="#fff" stroke="${K}" stroke-width="3"><animate attributeName="cy" values="40;105;40" dur="2.2s" repeatCount="indefinite"/></circle>
+      <g fill="none" stroke="${K}" stroke-width="2.5"><path d="M160 60 q8 15 0 30"><animate attributeName="opacity" values="1;.2;1" dur="2.2s" repeatCount="indefinite"/></path><path d="M172 54 q12 21 0 42"><animate attributeName="opacity" values=".6;.1;.6" dur="2.2s" repeatCount="indefinite"/></path></g>`;
+  if (kind === 'pizz') body = `${zoneR}<g>${move(1.8, 190)}<polygon points="110,62 123,75 110,88 97,75" fill="${c}" ${O}/></g><circle cx="110" cy="75" r="13" fill="#fff" stroke="${K}" stroke-width="3" opacity=".7"/>
+      <circle cx="250" cy="75" r="13" fill="#fff" stroke="${K}" stroke-width="3" opacity="0"><animate attributeName="opacity" values="0;0;.9;0;0" keyTimes="0;.58;.62;.68;1" dur="1.8s" repeatCount="indefinite"/></circle>`;
   return `<svg viewBox="0 0 300 150" aria-hidden="true"><g ${L}>${lanes}</g>${line}${body}</svg>`;
 }
 let tutState = null;
@@ -4470,7 +4472,7 @@ function showTut(id, after) {
 function drawTut() {
   const { id, cards, i } = tutState, [kind, title, txt] = cards[i], L = LAYERS[LI(id)];
   $('tutStep').textContent = L.name.toUpperCase() + (cards.length > 1 ? ' · ' + (i + 1) + ' OF ' + cards.length : '');
-  $('tutArt').innerHTML = tutArt(kind, L.color);
+  $('tutArt').innerHTML = tutArt(kind, toyLayer(L).color);
   $('tutTitle').textContent = title; $('tutTxt').textContent = txt;
   $('tutNext').textContent = i + 1 < cards.length ? 'Next' : 'Got it!';
   $('tutSkip').hidden = i + 1 >= cards.length;
