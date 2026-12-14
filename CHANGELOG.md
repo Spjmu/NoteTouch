@@ -1,6 +1,12 @@
 # NoteTouch versions
 
 
+## v0.13.1 (v55): balanced volumes (December 14, 2026)
+- Cello: the pizzicato is louder, a little under a full bow, like a real cello. The bowed cello is a bit louder too, closer to the piano and the bass.
+- Bass: the pop (pull up) was much louder than the slap (pull down); now both sit a few dB above a normal note, and a harder pull still sounds louder.
+- Cello pizzicato now follows the cello's volume and mute in the mixer, and dips with the band when you miss a note.
+- Drums: hi-hat a bit louder, crash a bit softer.
+
 ## v0.13.0 (v54)
 - Play has four levels instead of Easy/Normal. Level 1 plays only the strong beats (one note every two beats), level 2 one note per beat, level 3 most notes (the old Easy), level 4 the full song (the old Normal). Notes you don't play still sound by themselves.
 - Bass: muting and slaps are only asked for at level 4.
