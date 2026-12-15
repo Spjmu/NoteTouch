@@ -1,6 +1,9 @@
 # NoteTouch versions
 
 
+## v0.20.0 (v65): notes stay under your finger after copying bars (December 15, 2026)
+- Fix: after using Copy or move bars and tapping Done, the instrument lanes were measured while the timeline was still shrinking back. Notes were then drawn and touched in slightly different places, so dragging a note in pause could play a new note instead of moving it. The lanes are now measured again every time their size changes, and the timeline no longer animates its height.
+
 ## v0.19.0 (v64): copy, cut and move bars from the timeline (December 15, 2026)
 - Create: the A/B block strip at the top is gone. Hold the timeline at the bottom (or tap More > Copy or move bars) and it grows taller. Drag across it to pick bars; the two handles snap to the bar lines, never in between. A small menu shows "Bars X to Y" with Copy, Cut, Delete and Done.
 - Copy or Cut puts the bars in your hand as a blue dashed piece. Drag it along the timeline and let go to paste it. It only lands on multiples of its own length from the start of the song: 4 bars can go at bar 1, 5, 9…; 3 bars at 1, 4, 7… What was there moves right to make room.

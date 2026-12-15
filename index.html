@@ -249,7 +249,7 @@
   @keyframes pulse { 50% { transform:scale(.88); opacity:.7; } }
 
   /* Selección de compases: mantener presionada la línea de tiempo la agranda */
-  #timeline { position:relative; transition:height .15s; }
+  #timeline { position:relative; }
   #timeline.big { height:96px; }
   #timeline.big #mini { height:84px; }
   #rangeMenu { position:absolute; left:8px; right:8px; bottom:calc(100% + 8px); z-index:6; display:flex; align-items:center; gap:6px; padding:8px; background:#fff; border:3px solid var(--ink); border-radius:16px; box-shadow:0 5px 0 var(--ink); font-family:Rubik, -apple-system, system-ui, sans-serif; }
@@ -618,7 +618,7 @@
   <button id="hCreate" class="card"><b>Create</b><span>Compose by playing and share your song</span></button>
   <button id="hCom" class="card com"><b>Community</b><span>Play songs other players made</span></button>
   <p class="homeHint">On iPhone, make sure the silent switch is off.</p>
-  <small id="appVer" class="ver">v64 · Cello, pizzicato, bass, slap and pop: FluidR3 GM · Piano: Salamander Grand Piano (A. Holm) · CC BY 3.0</small>
+  <small id="appVer" class="ver">v65 · Cello, pizzicato, bass, slap and pop: FluidR3 GM · Piano: Salamander Grand Piano (A. Holm) · CC BY 3.0</small>
 </div>
 
 <div id="songs" hidden>
@@ -1388,6 +1388,9 @@ function resize() {
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 window.addEventListener('resize', resize); resize();
+// el lienzo se mide de nuevo cada vez que cambia de tamaño (p. ej. cuando la línea de tiempo se agranda o vuelve), no solo al girar el celular:
+// si no, las notas se dibujan y se tocan en un lugar distinto al del dedo
+if (window.ResizeObserver) new ResizeObserver(() => { if (stage.clientWidth !== W || stage.clientHeight !== H) resize(); }).observe(stage);
 
 const bandH = (l = cur) => H / nb(l);
 const yOf = (b, l = cur) => (b + 0.5) * bandH(l);
@@ -3174,6 +3177,7 @@ function resizeMini() {
   mini.width = MW * dpr; mini.height = MH * dpr; mg.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 window.addEventListener('resize', resizeMini); resizeMini();
+if (window.ResizeObserver) new ResizeObserver(() => { if (mini.clientWidth !== MW || mini.clientHeight !== MH) resizeMini(); }).observe(mini);
 const miniTotal = () => Math.max(8, songEnd(), loop.on ? loop.b : 0, songTime + 1, rng.on ? Math.max(rng.b * BAR + BAR, rng.piece ? songEnd() + rng.piece.len + 4 * BAR : 0) : 0) + 1;
 const miniX = t => 4 + t / miniTotal() * (MW - 8);
 const miniT = x => Math.max(0, (x - 4) / (MW - 8) * miniTotal());
