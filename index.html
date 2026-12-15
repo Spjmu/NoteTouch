@@ -633,11 +633,11 @@
   <button id="hCreate" class="card"><b>Create</b><span>Compose by playing and share your song</span></button>
   <button id="hFree" class="card com free"><b>Freestyle</b><span>Your phone is the instrument: slide and play</span></button>
   <p class="homeHint">On iPhone, make sure the silent switch is off.</p>
-  <small id="appVer" class="ver">v70 · Cello, pizzicato, bass, slap and pop: FluidR3 GM · Piano: Salamander Grand Piano (A. Holm) · CC BY 3.0</small>
+  <small id="appVer" class="ver">v71 · Cello, pizzicato, bass, slap and pop: FluidR3 GM · Piano: Salamander Grand Piano (A. Holm) · CC BY 3.0</small>
 </div>
 
 <div id="free" hidden>
-  <div class="fhead"><button id="freeBack" class="iconBtn" aria-label="Back to home"><svg viewBox="0 0 24 24"><path d="M15.4 4.6 8 12l7.4 7.4-1.4 1.4L5.2 12 14 3.2z"/></svg></button><h2>Freestyle</h2><div class="fsnd" id="freeSnd"><button data-s="cello" aria-pressed="true">Cello</button><button data-s="synth" aria-pressed="false">Synth</button></div></div>
+  <div class="fhead"><button id="freeBack" class="iconBtn" aria-label="Back to home"><svg viewBox="0 0 24 24"><path d="M15.4 4.6 8 12l7.4 7.4-1.4 1.4L5.2 12 14 3.2z"/></svg></button><h2>Freestyle</h2><div class="fsnd" id="freeSnd"><button data-s="cello" aria-pressed="true">Cello</button><button data-s="piano" aria-pressed="false">Piano</button></div></div>
   <canvas id="freeCv"></canvas>
 </div>
 
@@ -1137,7 +1137,7 @@ function synthBassVoice(m, opt = {}) {
 const CELLO_GAIN = 2.2;
 const PIZZ_GAIN = 1.6; // el "pin" queda un poco por debajo del arco a tope, como en un cello real
 // Pizzicato: la cuerda pellizcada (el "pin"). Suena una vez y se apaga sola.
-function pizzVoice(m) {
+function pizzVoice(m, to) {
   let near = null;
   for (const k in pizzBuf) if (near === null || Math.abs(k - m) < Math.abs(near - m)) near = +k;
   const t = ac.currentTime;
@@ -1145,7 +1145,7 @@ function pizzVoice(m) {
   const src = ac.createBufferSource(); src.buffer = pizzBuf[near]; src.playbackRate.value = Math.pow(2, (m - near) / 12);
   const g = ac.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(PIZZ_GAIN, t + 0.003);
   // sale por el canal del cello (respeta su volumen, su silencio y la bajada de la banda al fallar)
-  const bus = layerBus && master === mainOut ? layerBus[LAYERS.findIndex(L => L.id === 'cello')] : master;
+  const bus = to || (layerBus && master === mainOut ? layerBus[LAYERS.findIndex(L => L.id === 'cello')] : master);
   src.connect(g); g.connect(bus); src.start(t, 0.01); src.stop(t + 1.6);
   return { set() {}, level() {}, stop() { glideTo(g.gain, 0, 0.12); src.stop(ac.currentTime + 0.5); } };
 }
@@ -1211,10 +1211,11 @@ function celloVoice(m, opt = {}) {
     },
     // arco: qué tan fuerte suena según la velocidad con que frotas
     level(x) { if (stopped) return; const v = Math.max(0, Math.min(1.2, x)); glideTo(out.gain, CELLO_GAIN * v, v > lastLvl ? 0.006 : 0.025); lastLvl = v; },
-    stop() {
+    // fast: se apaga casi de inmediato (cuando el toque fue un pizzicato y el arco no debe oírse)
+    stop(fast) {
       const n = ac.currentTime;
       stopped = true;
-      glideTo(out.gain, 0, 0.09);
+      glideTo(out.gain, 0, fast ? 0.012 : 0.09);
       cur.src.stop(n + 0.6);
     }
   };
@@ -5195,7 +5196,12 @@ function freePitch(x, y, lock) {
   else if (lock === true) { const s = Math.round(raw); if (s >= 0 && s <= 11 && dot(s, 1)) snap = s; } // al tocar
   return { m: base + (snap != null ? snap : raw), col, snap };
 }
-function freeVoice(m) { return free.snd === 'synth' ? warmSynthVoice(m) : celloVoice(m, { level: 1 }); }
+// El piano no se desliza: cada tecla es una nota entera. Al deslizar, golpea la siguiente tecla solo cuando cambias de nota.
+function freePianoVoice(m) {
+  let k = Math.round(m); const v = pianoVoice(k);
+  return { set(m2) { const k2 = Math.round(m2); if (k2 !== k) { k = k2; v.set(k2); } }, stop() { v.stop(); } };
+}
+function freeVoice(m) { return free.snd === 'piano' ? freePianoVoice(m) : celloVoice(m, { level: 1 }); }
 function openFree() {
   document.getElementById('home').hidden = true;
   document.getElementById('free').hidden = false;
@@ -5213,7 +5219,7 @@ freeCv.addEventListener('pointerdown', e => {
   e.preventDefault(); freeCv.setPointerCapture(e.pointerId);
   if (ac.state !== 'running') ac.resume();
   const r = freeCv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, p = freePitch(x, y, true);
-  const t = { x, y, p, v: freeVoice(p.m), trail: [{ x, y, t: performance.now() }], col: p.col };
+  const t = { x, y, x0: x, y0: y, t0: performance.now(), p, v: freeVoice(p.m), trail: [{ x, y, t: performance.now() }], col: p.col };
   free.touches.set(e.pointerId, t);
   free.ripples.push({ x, y, t0: performance.now(), c: FREE_COL[p.col] });
 });
@@ -5225,7 +5231,17 @@ freeCv.addEventListener('pointermove', e => {
   t.p = p; t.col = p.col;
   t.trail.push({ x, y, t: performance.now() }); if (t.trail.length > 40) t.trail.shift();
 });
-const freeUp = e => { const t = free.touches.get(e.pointerId); if (!t) return; t.v.stop(); free.touches.delete(e.pointerId); };
+// Con el cello, tocar y soltar rápido (sin deslizar) es un pizzicato: el arco se calla y suena la cuerda pellizcada.
+const FREE_PIZZ_MS = 220, FREE_PIZZ_PX = 14;
+const freeIsPizz = (t, e) => free.snd === 'cello' && e.type === 'pointerup' && performance.now() - t.t0 < FREE_PIZZ_MS && Math.hypot(t.x - t.x0, t.y - t.y0) < FREE_PIZZ_PX;
+const freeUp = e => {
+  const t = free.touches.get(e.pointerId); if (!t) return;
+  free.touches.delete(e.pointerId);
+  if (!freeIsPizz(t, e)) { t.v.stop(); return; }
+  t.v.stop(true);
+  pizzVoice(t.p.m, master);
+  free.ripples.push({ x: t.x, y: t.y, t0: performance.now(), c: FREE_COL[t.col], pizz: true });
+};
 freeCv.addEventListener('pointerup', freeUp);
 freeCv.addEventListener('pointercancel', freeUp);
 const FREE_COL = ['#FFC928', '#1ED9A4', '#FF4F2E', '#4DA3FF'];
@@ -5262,6 +5278,8 @@ function drawFree() {
     const k = (tn - q.t0) / (q.small ? 350 : 600);
     fg.beginPath(); fg.arc(q.x, q.y, (q.small ? 10 : 24) + k * (q.small ? 22 : 70), 0, Math.PI * 2);
     fg.strokeStyle = q.c; fg.globalAlpha = 1 - k; fg.lineWidth = q.small ? 2.5 : 4; fg.stroke(); fg.globalAlpha = 1;
+    // pizzicato: un destello lleno y rápido, para que se vea distinto del arco
+    if (q.pizz) { fg.beginPath(); fg.arc(q.x, q.y, 16 + k * 18, 0, Math.PI * 2); fg.fillStyle = q.c; fg.globalAlpha = 0.55 * (1 - k); fg.fill(); fg.globalAlpha = 1; }
   }
   // estela y círculo bajo cada dedo
   for (const t of free.touches.values()) {

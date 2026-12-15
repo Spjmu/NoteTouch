@@ -1,6 +1,11 @@
 # NoteTouch versions
 
 
+## v0.26.0 (v71): Freestyle cello plucks on a quick tap, and Piano replaces Synth (December 15, 2026)
+- With the Cello sound, touching a spot and letting go quickly (under about 0.2 s, without sliding) plays a pizzicato: the bow goes quiet at once and the plucked string sounds, with a quick filled flash where you tapped. Holding or sliding still plays with the bow.
+- The second Freestyle sound is now Piano instead of Synth. The piano plays whole keys: between dots it plays the nearest key, and sliding strikes each new key once as you pass it.
+- Checked with tests/freestyle_test.js (quick taps on every dot, between dots, with a small wobble, long holds, fast slides, cancelled touches, two fingers, and piano taps and slides).
+
 ## v0.25.0 (v70): copying bars starts where you are, and shows where it pasted (December 15, 2026)
 - When you open Copy or move bars (holding the timeline or More > Copy or move bars), the bar where you are is already selected, instead of a block of four bars. Drag the handles to take more bars; selection stays in whole bars.
 - Letting go of a copy right on top of its original pastes nothing ("It is already there"), so its notes are never doubled. A cut piece dropped back where it was leaves the song exactly as it was ("Back where it was").

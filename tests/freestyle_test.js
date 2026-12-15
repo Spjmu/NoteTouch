@@ -11,11 +11,12 @@ for (const [W, H] of [[390, 780], [360, 600], [430, 860]]) {
   const cv = { clientWidth: W, clientHeight: H, width: 0, height: 0, getContext: () => ctx2d, addEventListener: (n, f) => handlers[n] = f, setPointerCapture() {}, getBoundingClientRect: () => ({ left: 0, top: 0 }) };
   const el = () => ({ hidden: false, onclick: null, setAttribute() {}, closest() {} });
   const log = [];
-  const fake = m => { const v = { m0: m, sets: [], stopped: false }; log.push(v); return { set(x) { v.sets.push(x); }, stop() { v.stopped = true; } }; };
-  const sb = { document: { getElementById: id => id === 'freeCv' ? cv : el(), querySelectorAll: () => [] }, window: { devicePixelRatio: 3 }, performance, Math, ac: { state: 'running', resume() {} }, celloVoice: fake, warmSynthVoice: fake };
+  const fake = m => { const v = { m0: m, sets: [], stopped: false }; log.push(v); return { set(x) { v.sets.push(x); }, stop(fast) { v.stopped = true; v.fast = !!fast; } }; };
+  const plk = []; let clk = 0; const perf = { now: () => clk };
+  const sb = { document: { getElementById: id => id === 'freeCv' ? cv : el(), querySelectorAll: () => [] }, window: { devicePixelRatio: 3 }, performance: perf, Math, master: 'MASTER', pizzVoice: (m, to) => plk.push({ m, to }), ac: { state: 'running', resume() {} }, celloVoice: fake, pianoVoice: m => { const v = { m0: m, keys: [m], stopped: false, piano: true }; log.push(v); return { set(x) { v.keys.push(x); }, stop() { v.stopped = true; } }; } };
   vm.createContext(sb); vm.runInContext(code + '\n;openFree();this.free=free;this.g={step:freeStep(),cw:freeColW(),ry:freeRY(),rx:freeRX(),pad:FREE_PAD};this.openFree=openFree;', sb);
   const g = sb.g;
-  const ev = (x, y, id = 1) => ({ clientX: x, clientY: y, pointerId: id, preventDefault() {} });
+  const ev = (x, y, id = 1, type) => ({ type, clientX: x, clientY: y, pointerId: id, preventDefault() {} });
   const down = (x, y, id) => handlers.pointerdown(ev(x, y, id)), move = (x, y, id) => handlers.pointermove(ev(x, y, id)), up = id => handlers.pointerup(ev(0, 0, id));
   const tap = (x, y) => { log.length = 0; down(x, y); up(); return log.slice(); };
   const Y = s => H - g.pad - (s + 0.5) * g.step, X = c => (c + 0.5) * g.cw;
@@ -44,5 +45,33 @@ for (const [W, H] of [[390, 780], [360, 600], [430, 860]]) {
   // dos dedos
   log.length = 0; down(X(0), Y(0), 1); down(X(3), Y(4), 2); up(2); up(1);
   if (log.length !== 2 || log[0].m0 !== 36 || log[1].m0 !== 76 || !log.every(v => v.stopped)) fail('multi', log);
+  // pizzicato: tocar y soltar rápido con el cello
+  const rel = (id = 1, type = 'pointerup') => handlers[type](ev(0, 0, id, type));
+  const quick = (x, y, ms, dx = 0, dy = 0, id = 1) => { clk += 1000; down(x, y, id); clk += ms / 2; if (dx || dy) move(x + dx, y + dy, id); clk += ms / 2; rel(id); };
+  let pz = 0;
+  sb.free.snd = 'cello';
+  for (let c = 0; c < 4; c++) for (let s = 0; s < 12; s++) { pz++; log.length = 0; plk.length = 0; quick(X(c), Y(s), 120);
+    if (plk.length !== 1 || plk[0].m !== 36 + 12 * c + s || plk[0].to !== 'MASTER' || !log[0].stopped || !log[0].fast) fail('pizz center', c, s, plk, log[0]); }
+  plk.length = 0; log.length = 0; quick(X(1), (Y(4) + Y(5)) / 2, 100);
+  if (plk.length !== 1 || Math.abs(plk[0].m - 52.5) > .01) fail('pizz between', plk);
+  plk.length = 0; quick(X(2), Y(3), 180, 6, -5);
+  if (plk.length !== 1) fail('pizz with small wobble', plk);
+  plk.length = 0; log.length = 0; quick(X(2), Y(3), 400);
+  if (plk.length || log[0].fast) fail('long hold made pizz', plk);
+  plk.length = 0; quick(X(2), Y(3), 120, 0, -2.5 * g.step);
+  if (plk.length) fail('fast swipe made pizz', plk);
+  plk.length = 0; clk += 1000; down(X(0), Y(0)); clk += 80; rel(1, 'pointercancel');
+  if (plk.length) fail('cancel made pizz');
+  plk.length = 0; clk += 1000; down(X(0), Y(0), 1); down(X(3), Y(7), 2); clk += 100; rel(1); rel(2);
+  if (plk.length !== 2 || plk[0].m !== 36 || plk[1].m !== 79) fail('two quick fingers', plk);
+  sb.free.snd = 'piano'; plk.length = 0; log.length = 0; quick(X(1), Y(1), 100);
+  if (plk.length || !log[0].piano || log[0].m0 !== 49 || !log[0].stopped) fail('piano tap', plk, log[0]);
+  // piano: entre punticos suena la tecla más cercana; al deslizar golpea una tecla por nota, sin repetir
+  log.length = 0; down(X(2), (Y(4) + Y(5)) / 2 + 3); up();
+  if (!Number.isInteger(log[0].m0)) fail('piano fractional key', log[0].m0);
+  log.length = 0; clk += 1000; down(X(1), Y(2)); for (let k = 1; k <= 80; k++) move(X(1), Y(2) - (k * 4 / 80 + 0.013) * g.step); up();
+  const ks = log[0].keys; if (ks.join() !== '50,51,52,53,54') fail('piano slide keys', ks.join());
+  sb.free.snd = 'cello';
+  console.log(`  pizzicato: ${pz} toques rápidos en cada puntico, entre punticos, con temblor, nota larga, deslizada rápida, cancelado, dos dedos; piano (toque, tecla entera, deslizada 5 teclas): ${bad ? 'ver fallas' : 'ok'}`);
   console.log(`  48 centros, ${n} toques desviados, ${4 * 11 * 3} toques fuera de punticos, 2 deslizadas, temblor y dos dedos: ${bad ? bad + ' FALLAS' : 'todo ok'}`);
 }
