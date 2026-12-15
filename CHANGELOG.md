@@ -1,6 +1,10 @@
 # NoteTouch versions
 
 
+## v0.23.0 (v68): Freestyle with four octaves and a gentler snap (December 15, 2026)
+- Freestyle now has four bands instead of three, so it covers four octaves: C2 at the bottom band up to C6 at the top, about the full range of a cello. The new band is blue.
+- The note only locks when your finger lands right on a dot, and it stays locked while you keep it on that dot. Anywhere else, including between dots and while sliding across them, the pitch is free and continuous. Sliding over a dot no longer pulls you onto it.
+
 ## v0.22.0 (v67): Freestyle, and Community moves into Play (December 15, 2026)
 - Home now shows Play, Create and Freestyle. The Community card is gone from home: Play has two tabs, Demos (the songs carousel) and Community (songs players published). Publishing from Create > Share stays as it was.
 - Freestyle: the whole screen is an instrument. Left to right the note goes up through one octave; there are three bands, and each band from top to bottom is one octave lower. The sound is continuous, so sliding glides the pitch. Dots mark the natural notes (C D E F G A B, without names); near a dot the pitch locks to that exact note, and further away it slides freely. Several fingers play at once. Touching makes a ripple, each finger leaves a colored trail, and the dots light up as you pass. Sound: Cello or Synth.

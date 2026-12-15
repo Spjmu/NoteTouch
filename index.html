@@ -633,7 +633,7 @@
   <button id="hCreate" class="card"><b>Create</b><span>Compose by playing and share your song</span></button>
   <button id="hFree" class="card com free"><b>Freestyle</b><span>Your phone is the instrument: slide and play</span></button>
   <p class="homeHint">On iPhone, make sure the silent switch is off.</p>
-  <small id="appVer" class="ver">v67 · Cello, pizzicato, bass, slap and pop: FluidR3 GM · Piano: Salamander Grand Piano (A. Holm) · CC BY 3.0</small>
+  <small id="appVer" class="ver">v68 · Cello, pizzicato, bass, slap and pop: FluidR3 GM · Piano: Salamander Grand Piano (A. Holm) · CC BY 3.0</small>
 </div>
 
 <div id="free" hidden>
@@ -5125,7 +5125,7 @@ async function openCommunity() {
 // de arriba a abajo, es una octava más grave. El sonido es continuo: deslizas y la nota se desliza
 // contigo. Los punticos marcan las notas; cerca de uno, el sonido se queda en esa nota exacta.
 const free = { on: false, snd: 'cello', touches: new Map(), ripples: [], W: 0, H: 0, glow: {} };
-const FREE_ROWS = 3, FREE_TOP = 72, FREE_PAD = 26, FREE_NAT = [0, 2, 4, 5, 7, 9, 11];
+const FREE_ROWS = 4, FREE_TOP = 72, FREE_PAD = 26, FREE_NAT = [0, 2, 4, 5, 7, 9, 11];
 const freeCv = document.getElementById('freeCv'), fg = freeCv.getContext('2d');
 function freeResize() {
   const dpr = window.devicePixelRatio || 1;
@@ -5134,21 +5134,18 @@ function freeResize() {
 }
 const freeRowH = () => free.H / FREE_ROWS;
 const freeX = s => FREE_PAD + (s + 0.5) / 12 * (free.W - 2 * FREE_PAD); // dónde cae el semitono s
-// del dedo a la nota: continua, con un imán suave cerca de cada puntico
-function freePitch(x, y) {
+// del dedo a la nota: continua y libre. Solo si el dedo cae justo sobre un puntico, se queda en esa
+// nota exacta mientras no se aleje de él; al deslizar por encima de otros punticos no se pega.
+const freeR = () => Math.min(11, (free.W - 2 * FREE_PAD) / 12 * 0.3);
+function freePitch(x, y, lock) {
   const row = Math.max(0, Math.min(FREE_ROWS - 1, Math.floor(y / freeRowH())));
-  const base = FREE_TOP - 12 * row, cw = (free.W - 2 * FREE_PAD) / 12;
-  const raw = (x - FREE_PAD) / cw - 0.5;
-  const R = Math.min(18, cw * 0.45);
-  let best = null, bd = 1e9;
-  for (const s of FREE_NAT) for (const k of [s, s + 12, s - 12]) { const d = Math.abs(freeX(k) - x); if (k >= -1 && k <= 12 && d < bd) { bd = d; best = k; } }
-  let semi = raw, snap = null;
-  if (best != null && bd < 2 * R) {
-    const k = bd < R ? 1 : 1 - (bd - R) / R; // dentro del radio, la nota exacta; un poco más allá, se mezcla
-    semi = raw + (best - raw) * k;
-    if (bd < R) snap = best;
-  }
-  return { m: base + Math.max(-0.5, Math.min(11.999, semi)), row, snap };
+  const base = FREE_TOP - 12 * row, cw = (free.W - 2 * FREE_PAD) / 12, ry = (row + 0.5) * freeRowH();
+  const raw = Math.max(-0.5, Math.min(11.999, (x - FREE_PAD) / cw - 0.5));
+  const onDot = s => Math.hypot(freeX(s) - x, ry - y) < freeR() * 2.2 && Math.abs(freeX(s) - x) < freeR();
+  let snap = null;
+  if (lock && lock.row === row && onDot(lock.snap)) snap = lock.snap;      // sigue sobre el puntico donde cayó
+  else if (lock === true) snap = FREE_NAT.find(onDot) ?? null;             // al tocar: ¿cayó sobre un puntico?
+  return { m: base + (snap != null ? snap : raw), row, snap };
 }
 function freeVoice(m) { return free.snd === 'synth' ? warmSynthVoice(m) : celloVoice(m, { level: 1 }); }
 function openFree() {
@@ -5167,24 +5164,24 @@ freeCv.addEventListener('pointerdown', e => {
   if (!ac) return;
   e.preventDefault(); freeCv.setPointerCapture(e.pointerId);
   if (ac.state !== 'running') ac.resume();
-  const r = freeCv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, p = freePitch(x, y);
+  const r = freeCv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, p = freePitch(x, y, true);
   const t = { x, y, p, v: freeVoice(p.m), trail: [{ x, y, t: performance.now() }], row: p.row };
   free.touches.set(e.pointerId, t);
   free.ripples.push({ x, y, t0: performance.now(), c: FREE_COL[p.row] });
 });
 freeCv.addEventListener('pointermove', e => {
   const t = free.touches.get(e.pointerId); if (!t) return;
-  const r = freeCv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, p = freePitch(x, y);
+  const r = freeCv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, p = freePitch(x, y, t.p.snap != null ? t.p : null);
   t.x = x; t.y = y;
   if (Math.abs(p.m - t.p.m) > 0.004) t.v.set(p.m);
-  if (p.snap != null && (t.p.snap !== p.snap || t.p.row !== p.row)) free.ripples.push({ x: freeX(p.snap), y: (p.row + 0.5) * freeRowH(), t0: performance.now(), c: FREE_COL[p.row], small: true });
+  if (false) free.ripples.push({ x: freeX(p.snap), y: (p.row + 0.5) * freeRowH(), t0: performance.now(), c: FREE_COL[p.row], small: true });
   t.p = p; t.row = p.row;
   t.trail.push({ x, y, t: performance.now() }); if (t.trail.length > 40) t.trail.shift();
 });
 const freeUp = e => { const t = free.touches.get(e.pointerId); if (!t) return; t.v.stop(); free.touches.delete(e.pointerId); };
 freeCv.addEventListener('pointerup', freeUp);
 freeCv.addEventListener('pointercancel', freeUp);
-const FREE_COL = ['#FFC928', '#1ED9A4', '#FF4F2E'];
+const FREE_COL = ['#FFC928', '#1ED9A4', '#FF4F2E', '#4DA3FF'];
 function drawFree() {
   if (!free.on) return;
   if (freeCv.clientWidth !== free.W || freeCv.clientHeight !== free.H) freeResize();
