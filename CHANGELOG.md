@@ -1,8 +1,8 @@
 # NoteTouch versions
 
 
-## v0.14.1 (v57): community songs (December 15, 2026)
-- v57 fixes v56, where a missing closing tag hid the home screen.
+## v0.14.2 (v58): community songs (December 15, 2026)
+- v57 fixed v56, where a missing closing tag hid the home screen. v58 makes the Community card green and fits its title on narrow phones.
 - Create: Share has a new option, "Publish to the community". You give the song a name and your artist name, and anyone who opens NoteTouch can find it and play it.
 - Home has a new Community card with the published songs, newest first. Tapping one opens it in Play with the usual instrument and level picker.
 - Each published song has its own link, so a challenge from a community song opens that same song.
