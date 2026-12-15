@@ -633,7 +633,7 @@
   <button id="hCreate" class="card"><b>Create</b><span>Compose by playing and share your song</span></button>
   <button id="hFree" class="card com free"><b>Freestyle</b><span>Your phone is the instrument: slide and play</span></button>
   <p class="homeHint">On iPhone, make sure the silent switch is off.</p>
-  <small id="appVer" class="ver">v68 · Cello, pizzicato, bass, slap and pop: FluidR3 GM · Piano: Salamander Grand Piano (A. Holm) · CC BY 3.0</small>
+  <small id="appVer" class="ver">v69 · Cello, pizzicato, bass, slap and pop: FluidR3 GM · Piano: Salamander Grand Piano (A. Holm) · CC BY 3.0</small>
 </div>
 
 <div id="free" hidden>
@@ -5121,31 +5121,34 @@ async function openCommunity() {
 
 
 // ---------- Freestyle: el celular es el instrumento ----------
-// Toda la pantalla suena. De izquierda a derecha sube la nota (una octava por franja) y cada franja,
-// de arriba a abajo, es una octava más grave. El sonido es continuo: deslizas y la nota se desliza
-// contigo. Los punticos marcan las notas; cerca de uno, el sonido se queda en esa nota exacta.
+// Toda la pantalla suena. De abajo hacia arriba sube la nota (los 12 semitonos a lo largo de la
+// pantalla) y cada columna, de izquierda a derecha, es una octava más aguda. El sonido es continuo:
+// deslizas y la nota se desliza contigo. Los punticos marcan las 12 notas; si el dedo cae justo
+// sobre uno, suena esa nota exacta mientras no salga de él. En cualquier otro sitio, libre.
 const free = { on: false, snd: 'cello', touches: new Map(), ripples: [], W: 0, H: 0, glow: {} };
-const FREE_ROWS = 4, FREE_TOP = 72, FREE_PAD = 26, FREE_NAT = [0, 2, 4, 5, 7, 9, 11];
+const FREE_COLS = 4, FREE_LOW = 36, FREE_PAD = 18, FREE_NAT = [0, 2, 4, 5, 7, 9, 11];
 const freeCv = document.getElementById('freeCv'), fg = freeCv.getContext('2d');
 function freeResize() {
   const dpr = window.devicePixelRatio || 1;
   free.W = freeCv.clientWidth; free.H = freeCv.clientHeight;
   freeCv.width = free.W * dpr; freeCv.height = free.H * dpr; fg.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
-const freeRowH = () => free.H / FREE_ROWS;
-const freeX = s => FREE_PAD + (s + 0.5) / 12 * (free.W - 2 * FREE_PAD); // dónde cae el semitono s
-// del dedo a la nota: continua y libre. Solo si el dedo cae justo sobre un puntico, se queda en esa
-// nota exacta mientras no se aleje de él; al deslizar por encima de otros punticos no se pega.
-const freeR = () => Math.min(11, (free.W - 2 * FREE_PAD) / 12 * 0.3);
+const freeColW = () => free.W / FREE_COLS;
+const freeStep = () => (free.H - 2 * FREE_PAD) / 12;                       // alto de un semitono
+const freeY = s => free.H - FREE_PAD - (s + 0.5) * freeStep();             // dónde cae el semitono s
+const freeCX = c => (c + 0.5) * freeColW();
+// zona de un puntico: un óvalo que cubre algo menos de un tercio del espacio entre notas, así
+// entre dos punticos siempre queda un tramo libre y un toque nunca cae en dos notas a la vez
+const freeRY = () => freeStep() * 0.3, freeRX = () => freeColW() * 0.38;
 function freePitch(x, y, lock) {
-  const row = Math.max(0, Math.min(FREE_ROWS - 1, Math.floor(y / freeRowH())));
-  const base = FREE_TOP - 12 * row, cw = (free.W - 2 * FREE_PAD) / 12, ry = (row + 0.5) * freeRowH();
-  const raw = Math.max(-0.5, Math.min(11.999, (x - FREE_PAD) / cw - 0.5));
-  const onDot = s => Math.hypot(freeX(s) - x, ry - y) < freeR() * 2.2 && Math.abs(freeX(s) - x) < freeR();
+  const col = Math.max(0, Math.min(FREE_COLS - 1, Math.floor(x / freeColW())));
+  const base = FREE_LOW + 12 * col;
+  const raw = Math.max(-0.5, Math.min(11.5, (free.H - FREE_PAD - y) / freeStep() - 0.5));
+  const dot = (s, k) => { const dx = (x - freeCX(col)) / (freeRX() * k), dy = (y - freeY(s)) / (freeRY() * k); return dx * dx + dy * dy <= 1; };
   let snap = null;
-  if (lock && lock.row === row && onDot(lock.snap)) snap = lock.snap;      // sigue sobre el puntico donde cayó
-  else if (lock === true) snap = FREE_NAT.find(onDot) ?? null;             // al tocar: ¿cayó sobre un puntico?
-  return { m: base + (snap != null ? snap : raw), row, snap };
+  if (lock && lock !== true && lock.col === col && dot(lock.snap, 1.25)) snap = lock.snap;   // sigue sobre su puntico
+  else if (lock === true) { const s = Math.round(raw); if (s >= 0 && s <= 11 && dot(s, 1)) snap = s; } // al tocar
+  return { m: base + (snap != null ? snap : raw), col, snap };
 }
 function freeVoice(m) { return free.snd === 'synth' ? warmSynthVoice(m) : celloVoice(m, { level: 1 }); }
 function openFree() {
@@ -5165,17 +5168,16 @@ freeCv.addEventListener('pointerdown', e => {
   e.preventDefault(); freeCv.setPointerCapture(e.pointerId);
   if (ac.state !== 'running') ac.resume();
   const r = freeCv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, p = freePitch(x, y, true);
-  const t = { x, y, p, v: freeVoice(p.m), trail: [{ x, y, t: performance.now() }], row: p.row };
+  const t = { x, y, p, v: freeVoice(p.m), trail: [{ x, y, t: performance.now() }], col: p.col };
   free.touches.set(e.pointerId, t);
-  free.ripples.push({ x, y, t0: performance.now(), c: FREE_COL[p.row] });
+  free.ripples.push({ x, y, t0: performance.now(), c: FREE_COL[p.col] });
 });
 freeCv.addEventListener('pointermove', e => {
   const t = free.touches.get(e.pointerId); if (!t) return;
   const r = freeCv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, p = freePitch(x, y, t.p.snap != null ? t.p : null);
   t.x = x; t.y = y;
   if (Math.abs(p.m - t.p.m) > 0.004) t.v.set(p.m);
-  if (false) free.ripples.push({ x: freeX(p.snap), y: (p.row + 0.5) * freeRowH(), t0: performance.now(), c: FREE_COL[p.row], small: true });
-  t.p = p; t.row = p.row;
+  t.p = p; t.col = p.col;
   t.trail.push({ x, y, t: performance.now() }); if (t.trail.length > 40) t.trail.shift();
 });
 const freeUp = e => { const t = free.touches.get(e.pointerId); if (!t) return; t.v.stop(); free.touches.delete(e.pointerId); };
@@ -5185,26 +5187,28 @@ const FREE_COL = ['#FFC928', '#1ED9A4', '#FF4F2E', '#4DA3FF'];
 function drawFree() {
   if (!free.on) return;
   if (freeCv.clientWidth !== free.W || freeCv.clientHeight !== free.H) freeResize();
-  const W = free.W, H = free.H, rh = freeRowH(), tn = performance.now();
+  const W = free.W, H = free.H, cw = freeColW(), tn = performance.now();
   fg.clearRect(0, 0, W, H);
-  // franjas (una por octava)
-  for (let r = 0; r < FREE_ROWS; r++) {
-    fg.fillStyle = r % 2 ? '#1E1A27' : '#16131C'; fg.fillRect(0, r * rh, W, rh);
-    fg.fillStyle = 'rgba(255,255,255,0.06)'; fg.fillRect(0, r * rh, W, 1);
+  // columnas (una por octava, la más grave a la izquierda)
+  for (let c = 0; c < FREE_COLS; c++) {
+    fg.fillStyle = c % 2 ? '#1E1A27' : '#16131C'; fg.fillRect(c * cw, 0, cw, H);
+    fg.fillStyle = 'rgba(255,255,255,0.06)'; fg.fillRect(c * cw, 0, 1, H);
+    fg.fillStyle = FREE_COL[c]; fg.globalAlpha = 0.5; fg.font = '700 11px Rubik, sans-serif'; fg.textAlign = 'center';
+    fg.fillText('C' + (2 + c), freeCX(c), freeY(0) + freeStep() * 0.5 + 4); fg.globalAlpha = 1; fg.textAlign = 'left';
   }
-  // punticos de las notas; se encienden cuando un dedo está cerca
-  for (let r = 0; r < FREE_ROWS; r++) {
-    const y = (r + 0.5) * rh;
+  // punticos de las 12 notas (las naturales más grandes); se encienden cuando un dedo está cerca
+  for (let c = 0; c < FREE_COLS; c++) {
+    const x = freeCX(c);
     for (let s = 0; s < 12; s++) {
-      const nat = FREE_NAT.includes(s), x = freeX(s);
+      const nat = FREE_NAT.includes(s), y = freeY(s);
       let near = 0;
-      for (const t of free.touches.values()) if (t.row === r) near = Math.max(near, 1 - Math.min(1, Math.abs(t.x - x) / 60));
-      const key = r * 12 + s; free.glow[key] = (free.glow[key] || 0) * 0.85 + near * 0.15;
+      for (const t of free.touches.values()) if (t.col === c) near = Math.max(near, t.p.snap === s ? 1 : 0.6 * (1 - Math.min(1, Math.abs(t.y - y) / freeStep())));
+      const key = c * 12 + s; free.glow[key] = (free.glow[key] || 0) * 0.8 + near * 0.2;
       const gl = free.glow[key];
-      fg.beginPath(); fg.arc(x, y, nat ? 6 + 5 * gl : 2.5, 0, Math.PI * 2);
-      fg.fillStyle = nat ? 'rgba(255,255,255,' + (0.35 + 0.65 * gl).toFixed(3) + ')' : 'rgba(255,255,255,0.18)';
+      fg.beginPath(); fg.arc(x, y, (nat ? 7 : 4.5) + 5 * gl, 0, Math.PI * 2);
+      fg.fillStyle = 'rgba(255,255,255,' + ((nat ? 0.4 : 0.22) + 0.6 * gl).toFixed(3) + ')';
       fg.fill();
-      if (nat && gl > 0.05) { fg.beginPath(); fg.arc(x, y, 10 + 14 * gl, 0, Math.PI * 2); fg.strokeStyle = FREE_COL[r]; fg.globalAlpha = gl * 0.6; fg.lineWidth = 2; fg.stroke(); fg.globalAlpha = 1; }
+      if (gl > 0.05) { fg.beginPath(); fg.arc(x, y, 12 + 14 * gl, 0, Math.PI * 2); fg.strokeStyle = FREE_COL[c]; fg.globalAlpha = gl * 0.6; fg.lineWidth = 2; fg.stroke(); fg.globalAlpha = 1; }
     }
   }
   // ondas al tocar y al caer en una nota
@@ -5216,7 +5220,7 @@ function drawFree() {
   }
   // estela y círculo bajo cada dedo
   for (const t of free.touches.values()) {
-    const c = FREE_COL[t.row];
+    const c = FREE_COL[t.col];
     t.trail = t.trail.filter(p => tn - p.t < 450);
     fg.lineCap = 'round'; fg.lineJoin = 'round';
     for (let i = 1; i < t.trail.length; i++) {
@@ -5232,7 +5236,7 @@ function drawFree() {
   }
   if (!free.touches.size && !free.ripples.length) {
     fg.fillStyle = 'rgba(255,255,255,0.45)'; fg.font = '700 14px Rubik, sans-serif'; fg.textAlign = 'center';
-    fg.fillText('Touch and slide. Right goes up, each band is an octave.', W / 2, H - 18); fg.textAlign = 'left';
+    fg.fillText('Touch and slide. Up goes higher, each column is an octave.', W / 2, 18); fg.textAlign = 'left';
   }
 }
 document.getElementById('freeBack').onclick = () => { closeFree(); document.getElementById('home').hidden = false; };

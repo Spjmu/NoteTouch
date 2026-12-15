@@ -1,6 +1,12 @@
 # NoteTouch versions
 
 
+## v0.24.0 (v69): Freestyle turned on its side, and every note is easy to hit (December 15, 2026)
+- The 12 notes now run along the long side of the phone, from the bottom (C) up to the top (B), so each note gets about three times more room. The four octaves are columns, from the lowest on the left (C2) to the highest on the right (C5 to C6). Each column shows its C at the bottom.
+- Every dot can be hit now, including the small ones (the sharps). A tap on a dot plays exactly that note; the area around each dot covers less than a third of the space to the next one, so a tap never lands on two notes and there is always a free strip between dots.
+- Between dots, and while sliding, the pitch stays free and continuous. The note only stays locked while your finger stays on the dot where it landed.
+- Checked with simulated touches on three phone sizes (360x600, 390x780 and 430x860 of play area): all 48 dots, 288 off-center taps, 132 taps between dots or at a column's edge, slides up and down, a trembling finger and two fingers at once.
+
 ## v0.23.0 (v68): Freestyle with four octaves and a gentler snap (December 15, 2026)
 - Freestyle now has four bands instead of three, so it covers four octaves: C2 at the bottom band up to C6 at the top, about the full range of a cello. The new band is blue.
 - The note only locks when your finger lands right on a dot, and it stays locked while you keep it on that dot. Anywhere else, including between dots and while sliding across them, the pitch is free and continuous. Sliding over a dot no longer pulls you onto it.
