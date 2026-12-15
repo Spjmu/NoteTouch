@@ -1,6 +1,11 @@
 # NoteTouch versions
 
 
+## v0.15.0 (v59): songs up to 2 minutes (December 15, 2026)
+- Create: the clock shows how long your song is out of the 2:00 limit (for example 0:45 / 2:00) and turns red in the last 15 seconds.
+- Recording notes or voice stops by itself at 2:00, and new notes can't start past it.
+- Publish to the community only takes songs up to 2:00. Songs made earlier that run longer still play in Create.
+
 ## v0.14.2 (v58): community songs (December 15, 2026)
 - v57 fixed v56, where a missing closing tag hid the home screen. v58 makes the Community card green and fits its title on narrow phones.
 - Create: Share has a new option, "Publish to the community". You give the song a name and your artist name, and anyone who opens NoteTouch can find it and play it.

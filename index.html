@@ -446,7 +446,8 @@
   #confirm p { color:rgba(22,19,28,.7); }
   #confirm .row button { border:2.5px solid var(--ink); color:var(--ink); background:#fff; font-family:Rubik, sans-serif; font-weight:800; }
   #confirm #cYes { background:var(--tom); border-color:var(--ink); color:#fff; }
-  #app #time { color:var(--ink); font:800 13px Rubik, sans-serif; }
+  #app #time { color:var(--ink); font:800 13px Rubik, sans-serif; width:auto; min-width:78px; white-space:nowrap; }
+  #app #time.near { color:#d93a1c; }
   #toast { background:#fff; color:var(--ink); border:3px solid var(--ink); box-shadow:3px 3px 0 var(--ink); font-family:Rubik, sans-serif; font-weight:700; }
 </style>
 </head>
@@ -594,7 +595,7 @@
   <button id="hCreate" class="card"><b>Create</b><span>Compose by playing and share your song</span></button>
   <button id="hCom" class="card com"><b>Community</b><span>Play songs other players made</span></button>
   <p class="homeHint">On iPhone, make sure the silent switch is off.</p>
-  <small id="appVer" class="ver">v58 · Cello, pizzicato, bass, slap and pop: FluidR3 GM · Piano: Salamander Grand Piano (A. Holm) · CC BY 3.0</small>
+  <small id="appVer" class="ver">v59 · Cello, pizzicato, bass, slap and pop: FluidR3 GM · Piano: Salamander Grand Piano (A. Holm) · CC BY 3.0</small>
 </div>
 
 <div id="songs" hidden>
@@ -1315,6 +1316,10 @@ function snapT(t) {
 const songEnd = () => Math.max(notes.reduce((m, n) => Math.max(m, n.end ?? now()), 0),
   clips.reduce((m, c) => Math.max(m, c.t + c.dur), 0), rec ? now() : 0);
 const hasContent = () => notes.length > 0 || clips.length > 0;
+// Una canción dura máximo 2 minutos: el reloj lo muestra, la grabación se detiene sola y no se puede publicar una más larga
+const MAX_SONG = 120;
+const mmss = t => { const s = Math.max(0, Math.floor(t)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const limitToast = () => toast('A song can be up to ' + mmss(MAX_SONG) + ' long');
 
 function startRun(m, countIn = false) {
   running = true; mode = m; sel = null;
@@ -1705,6 +1710,7 @@ stage.addEventListener('pointerdown', e => {
 
 const HIT_LEN = 0.15; // duración "visual" de un golpe
 function startNote(id, y) {
+  if ((running ? now() : songTime) >= MAX_SONG - 0.05) { limitToast(); return; }
   pushHistory();
   if (!running) startRun('live');
   else mode = 'live'; // si tocas mientras suena, sigue corriendo como modo en vivo
@@ -2294,6 +2300,8 @@ function tick() {
       if (hasContent()) songTime = Math.min(songTime, Math.ceil((songEnd() + 0.05) / BEAT) * BEAT);
       atEnd = mode === null && hasContent();
     }
+    // al llegar a los 2 minutos mientras creas, se detiene todo
+    if (running && (mode === 'live' || rec) && songTime >= MAX_SONG) { stopRun(); songTime = MAX_SONG; limitToast(); }
     // al regrabar un pedazo de voz, se detiene sola al terminarlo
     if (rec && rec.punch && songTime > rec.to + 0.35) stopRun();
   }
@@ -2304,8 +2312,8 @@ function tick() {
   else { checkLoop(); draw(); drawMini(); }
   videoTick();
   animateLayers();
-  const s = Math.max(0, Math.floor(songTime));
-  document.getElementById('time').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  { const te = document.getElementById('time'), txt = mmss(songTime) + ' / ' + mmss(MAX_SONG);
+    if (te.textContent !== txt) { te.textContent = txt; te.classList.toggle('near', songTime >= MAX_SONG - 15); } }
   requestAnimationFrame(tick);
 }
 
@@ -2792,6 +2800,7 @@ function peaksOf(buf) {
 
 async function startRecording(punch) {
   if (rec) return;
+  if (!punch && songTime >= MAX_SONG - 1) { limitToast(); return; }
   if (running) stopRun();
   if (!(await ensureMic())) return;
   pushHistory();
@@ -4726,6 +4735,8 @@ $('cpGo').onclick = async () => {
   const title = $('cpSong').value.trim().slice(0, 40), artist = $('cpArtist').value.trim().slice(0, 30);
   if (!title) { toast('Give your song a name'); $('cpSong').focus(); return; }
   if (!artist) { toast('Write your artist name'); $('cpArtist').focus(); return; }
+  const dur = Math.max(0, ...lv.notes.map(n => n.end));
+  if (dur > MAX_SONG + 0.5) { toast('Songs up to ' + mmss(MAX_SONG) + ' can be published. This one lasts ' + mmss(dur) + '.'); return; }
   const last = +store('nt-com-last') || 0;
   if (Date.now() - last < 60000) { toast('Wait a minute before publishing again'); return; }
   lv.title = title; store('nt-song', title); store('nt-artist', artist); refreshSongName();
