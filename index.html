@@ -3160,7 +3160,7 @@ function resizeMini() {
   mini.width = MW * dpr; mini.height = MH * dpr; mg.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 window.addEventListener('resize', resizeMini); resizeMini();
-const miniTotal = () => Math.max(8, songEnd(), loop.on ? loop.b : 0, songTime + 1) + 1;
+const miniTotal = () => Math.max(8, songEnd(), loop.on ? loop.b : 0, songTime + 1, blocks ? blocksLen() : 0) + 1;
 const miniX = t => 4 + t / miniTotal() * (MW - 8);
 const miniT = x => Math.max(0, (x - 4) / (MW - 8) * miniTotal());
 
@@ -3354,7 +3354,7 @@ function showPart() {
     sizeEl.hidden = !!r.fromLoop;
     for (const b of sizeEl.children) b.setAttribute('aria-pressed', +b.dataset.bars === part.size);
   }
-  document.getElementById('partInfo').textContent = label + 'bars ' + (a + 1) + ' to ' + (a + bars);
+  document.getElementById('partInfo').textContent = label + (label ? 'bars ' : 'Bars ') + (a + 1) + ' to ' + (a + bars);
   document.getElementById('partDel').hidden = !(part.i >= 0 && blocks.length > 1);
   document.getElementById('partHint').textContent = blocks
     ? 'The copy goes right after it. Drag the blocks at the top to change their order.'
