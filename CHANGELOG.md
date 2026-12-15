@@ -1,6 +1,13 @@
 # NoteTouch versions
 
 
+## v0.25.0 (v70): copying bars starts where you are, and shows where it pasted (December 15, 2026)
+- When you open Copy or move bars (holding the timeline or More > Copy or move bars), the bar where you are is already selected, instead of a block of four bars. Drag the handles to take more bars; selection stays in whole bars.
+- Letting go of a copy right on top of its original pastes nothing ("It is already there"), so its notes are never doubled. A cut piece dropped back where it was leaves the song exactly as it was ("Back where it was").
+- After a paste, the spot where it landed keeps a green box labeled "pasted" (one per copy), and the boxes move along when a later paste pushes them right. They clear when you pick other bars or close.
+- A piece now lands in steps of its own length counted from where it came from (a 4-bar piece from bar 3 can go to bar 7, 11…). Pieces that start on bar 1, 5, 9… behave as before.
+- Checked with tests/range_test.js, which drives the real code with simulated drags (24 checks).
+
 ## v0.24.0 (v69): Freestyle turned on its side, and every note is easy to hit (December 15, 2026)
 - The 12 notes now run along the long side of the phone, from the bottom (C) up to the top (B), so each note gets about three times more room. The four octaves are columns, from the lowest on the left (C2) to the highest on the right (C5), so the whole screen goes from C2 up to B5. Each column shows its C at the bottom.
 - Every dot can be hit now, including the small ones (the sharps). A tap on a dot plays exactly that note; the area around each dot covers less than a third of the space to the next one, so a tap never lands on two notes and there is always a free strip between dots.

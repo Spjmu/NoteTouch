@@ -633,7 +633,7 @@
   <button id="hCreate" class="card"><b>Create</b><span>Compose by playing and share your song</span></button>
   <button id="hFree" class="card com free"><b>Freestyle</b><span>Your phone is the instrument: slide and play</span></button>
   <p class="homeHint">On iPhone, make sure the silent switch is off.</p>
-  <small id="appVer" class="ver">v69 · Cello, pizzicato, bass, slap and pop: FluidR3 GM · Piano: Salamander Grand Piano (A. Holm) · CC BY 3.0</small>
+  <small id="appVer" class="ver">v70 · Cello, pizzicato, bass, slap and pop: FluidR3 GM · Piano: Salamander Grand Piano (A. Holm) · CC BY 3.0</small>
 </div>
 
 <div id="free" hidden>
@@ -2332,7 +2332,7 @@ document.getElementById('undo').onclick = () => {
   notes = JSON.parse(h.n).map(n => ({ ...n, rec: false }));
   clips = h.c.slice();
   // si tenías un pedazo cortado en la mano, Deshacer lo devuelve a su sitio y lo suelta
-  if (rng.piece && rng.piece.cut) { rng.drop = { t0: performance.now(), T: rng.from * BAR, len: rng.piece.len }; rng.piece = null; rangeUI(); }
+  if (rng.piece && rng.piece.cut) { rng.drop = { t0: performance.now(), T: rng.from * BEAT, len: rng.piece.len }; rng.piece = null; rng.marks = []; rangeUI(); }
   if (h.b && h.b !== songBpm) { useTempo(h.b); updateTempoUI(); }
   sel = null; voiceSel = null; selClip = null; updateButtons();
 };
@@ -3193,7 +3193,9 @@ const loop = { on: false, a: 0, b: 2 * BAR };
 const HOLD_MS = 480;
 const rng = { on: false, a: 0, b: 4, drag: null, piece: null, at: 0, x0: 0, moved: false,
   // animación: pT = dónde se dibuja el pedazo, lift = qué tan levantado, gT/gW = hueco que se abre, drop = el "pum"
-  pT: 0, lift: 0, gT: 0, gW: 0, grab: 0, fx: 0, drop: null, from: 0, animT: 0 };
+  pT: 0, lift: 0, gT: 0, gW: 0, grab: 0, fx: 0, drop: null, from: 0, animT: 0,
+  // a, b, at y from van en tiempos (4 por compás, siempre compases enteros). marks = dónde quedó pegado algo
+  marks: [] };
 const mini = document.getElementById('mini'), mg = mini.getContext('2d');
 let MW = 0, MH = 0;
 function resizeMini() {
@@ -3203,7 +3205,7 @@ function resizeMini() {
 }
 window.addEventListener('resize', resizeMini); resizeMini();
 if (window.ResizeObserver) new ResizeObserver(() => { if (mini.clientWidth !== MW || mini.clientHeight !== MH) resizeMini(); }).observe(mini);
-const miniTotal = () => Math.max(8, songEnd(), loop.on ? loop.b : 0, songTime + 1, rng.on ? Math.max(rng.b * BAR + BAR, rng.piece ? songEnd() + rng.piece.len + 4 * BAR : 0) : 0) + 1;
+const miniTotal = () => Math.max(8, songEnd(), loop.on ? loop.b : 0, songTime + 1, rng.on ? Math.max(rng.b * BEAT + BAR, rng.piece ? songEnd() + rng.piece.len + 4 * BAR : 0) : 0) + 1;
 const miniX = t => 4 + t / miniTotal() * (MW - 8);
 const miniT = x => Math.max(0, (x - 4) / (MW - 8) * miniTotal());
 
@@ -3307,8 +3309,10 @@ function drawMini() {
 // ---------- Copiar, cortar y mover compases ----------
 // Mantener presionada la línea de tiempo de abajo la agranda: ahí eliges de qué compás a qué compás
 // (las manijas se pegan a las rayas de compás). Copiar o Cortar te deja un pedazo en la mano: lo
-// arrastras por la línea de tiempo y al soltarlo se pega. Solo cae en múltiplos de su largo (4 compases
-// → compás 1, 5, 9…), y lo que había desde ahí se corre a la derecha para hacerle espacio.
+// arrastras por la línea de tiempo y al soltarlo se pega. Cae en saltos de su largo contados desde donde
+// estaba (4 compases → cada 4 compases), y lo que había desde ahí se corre a la derecha para hacerle
+// espacio. Al abrir, queda elegido el compás donde estás. Soltar una copia sobre su original no pega
+// nada, y donde algo quedó pegado se ve un recuadro verde.
 const tl = document.getElementById('timeline'), rmEl = document.getElementById('rangeMenu');
 const fmtLen = s => Math.floor(s / 60) + ':' + String(Math.round(s % 60)).padStart(2, '0');
 const itemT = it => it.pts ? it.pts[0].t : it.t;
@@ -3323,7 +3327,7 @@ const shiftItem = (it, d) => it.pts ? shiftNote(it, d) : { ...it, t: it.t + d };
 const inSpan = (it, A, B) => itemT(it) >= A - 1e-6 && itemT(it) < B - 1e-6;
 // lo que empieza entre A y B, llevado al instante 0
 function extractBars(A, B) {
-  return { len: B - A, bars: Math.round((B - A) / BAR), notes: notes.filter(n => !n.rec && inSpan(n, A, B)).map(n => shiftNote(n, -A)), clips: clips.filter(c => inSpan(c, A, B)).map(c => ({ ...c, t: c.t - A })) };
+  return { len: B - A, beats: Math.round((B - A) / BEAT), notes: notes.filter(n => !n.rec && inSpan(n, A, B)).map(n => shiftNote(n, -A)), clips: clips.filter(c => inSpan(c, A, B)).map(c => ({ ...c, t: c.t - A })) };
 }
 // quita los compases de A a B y cierra el hueco
 function removeBars(A, B) {
@@ -3340,26 +3344,34 @@ const pieceEnd = (T, pc) => Math.max(songEnd() > T ? songEnd() + pc.len : 0, T +
 function enterRange(t) {
   if (!ac || rec || game.save) return;
   if (running) stopRun();
+  // empieza con el compás donde estás parado
   const bar = Math.floor(Math.max(0, t) / BAR + 1e-6);
-  rng.on = true; rng.a = Math.floor(bar / 4) * 4; rng.b = rng.a + 4; rng.piece = null; rng.drag = null;
+  rng.on = true; rng.a = bar * 4; rng.b = rng.a + 4; rng.piece = null; rng.drag = null; rng.marks = [];
   tl.classList.add('big'); rmEl.hidden = false; window.dispatchEvent(new Event('resize'));
   rangeUI();
 }
 function exitRange() {
   if (!rng.on) return;
-  rng.on = false; rng.piece = null; rng.drag = null; rng.drop = null;
+  rng.on = false; rng.piece = null; rng.drag = null; rng.drop = null; rng.marks = [];
   tl.classList.remove('big'); rmEl.hidden = true; window.dispatchEvent(new Event('resize'));
 }
+// posición en tiempos → "3" (compás 3) o "3.2" (compás 3, tiempo 2)
+const posTxt = k => (Math.floor(k / 4) + 1) + (k % 4 ? '.' + (k % 4 + 1) : '');
+function spanTxt(a, b) {
+  if (a % 4 === 0 && b % 4 === 0) return b - a === 4 ? 'Bar ' + (a / 4 + 1) : 'Bars ' + (a / 4 + 1) + ' to ' + b / 4;
+  return 'From ' + posTxt(a) + ' to ' + posTxt(b) + ' (' + (b - a) + (b - a === 1 ? ' beat)' : ' beats)');
+}
+const lenTxt = n => n % 4 === 0 ? (n / 4) + (n === 4 ? ' bar' : ' bars') : n + (n === 1 ? ' beat' : ' beats');
 function rangeUI() {
   const txt = document.getElementById('rmTxt'), p = rng.piece;
   for (const id of ['rmCopy', 'rmCut', 'rmDel']) document.getElementById(id).hidden = !!p;
   document.getElementById('rmDone').textContent = p ? 'Cancel' : 'Done';
-  if (p && rng.drag === 'piece') txt.textContent = 'Let go to paste at bar ' + (rng.at + 1) + '.';
-  else if (p) txt.textContent = p.pasted ? 'Pasted at bar ' + (p.doneAt + 1) + '. Drag again for another copy.' : 'Drag the ' + p.bars + ' bars to where you want them and let go.';
-  else txt.textContent = 'Bars ' + (rng.a + 1) + ' to ' + rng.b;
+  if (p && rng.drag === 'piece') txt.textContent = rng.at === rng.from && !p.cut ? 'That is where it already is. Move it to paste a copy.' : 'Let go to paste at ' + posTxt(rng.at) + '.';
+  else if (p) txt.textContent = p.pasted ? 'Pasted at ' + posTxt(p.doneAt) + '. Drag again for another copy.' : 'Drag the ' + lenTxt(p.beats) + ' to where you want them and let go.';
+  else txt.textContent = spanTxt(rng.a, rng.b);
   if (p && p.pasted) document.getElementById('rmDone').textContent = 'Done';
 }
-const barAt = x => miniT(x) / BAR;
+const beatAt = x => miniT(x) / BEAT;
 function rangeDown(x) {
   rng.x0 = x; rng.moved = false;
   if (rng.piece) {
@@ -3368,57 +3380,68 @@ function rangeDown(x) {
     rng.grab = ft >= rng.pT && ft <= rng.pT + L ? ft - rng.pT : L / 2;
     rng.drag = 'piece'; rng.fx = x; rangeMove(x); return;
   }
-  const xa = miniX(rng.a * BAR), xb = miniX(rng.b * BAR);
-  if (Math.abs(x - xb) < 16) rng.drag = 'b';
+  const xa = miniX(rng.a * BEAT), xb = miniX(rng.b * BEAT);
+  if (Math.abs(x - xb) < 16 && Math.abs(x - xb) <= Math.abs(x - xa)) rng.drag = 'b';
   else if (Math.abs(x - xa) < 16) rng.drag = 'a';
-  else { rng.drag = 'new'; const k = Math.floor(barAt(x)); rng.a = k; rng.b = k + 1; rangeUI(); }
+  else { rng.drag = 'new'; const k = Math.floor(beatAt(x) / 4) * 4; rng.a = k; rng.b = k + 4; rng.marks = []; rangeUI(); }
 }
+// las manijas solo caen en rayas de compás (en el lienzo se ajustan las notas sueltas)
+const handleAt = x => Math.max(0, Math.round(beatAt(x) / 4) * 4);
 function rangeMove(x) {
   if (Math.abs(x - rng.x0) > 6) rng.moved = true;
-  const k = Math.max(0, Math.round(barAt(x)));
-  if (rng.drag === 'a') rng.a = Math.min(k, rng.b - 1);
-  else if (rng.drag === 'b') rng.b = Math.max(k, rng.a + 1);
+  const pa = rng.a, pb = rng.b;
+  if (rng.drag === 'a') rng.a = Math.min(handleAt(x), rng.b - 4);
+  else if (rng.drag === 'b') rng.b = Math.max(handleAt(x), rng.a + 4);
   else if (rng.drag === 'new') {
-    const s = Math.floor(barAt(rng.x0)), e = Math.floor(barAt(x));
-    rng.a = Math.max(0, Math.min(s, e)); rng.b = Math.max(s, e) + 1;
+    const s = Math.floor(beatAt(rng.x0) / 4), e = Math.floor(beatAt(x) / 4);
+    rng.a = Math.max(0, Math.min(s, e)) * 4; rng.b = (Math.max(s, e) + 1) * 4;
   } else if (rng.drag === 'piece') {
-    // el pedazo cae en múltiplos de su largo: 4 compases → 0, 4, 8…
-    const n = rng.piece.bars, c = barAt(x) - rng.grab / BAR, prev = rng.at;
+    // el pedazo cae en saltos de su largo, contados desde donde estaba: 4 compases → cada 4 compases
+    const n = rng.piece.beats, c = beatAt(x) - rng.grab / BEAT, prev = rng.at, o = ((rng.from % n) + n) % n;
     rng.fx = x;
-    rng.at = Math.max(0, Math.round(c / n) * n);
+    rng.at = Math.max(o, Math.round((c - o) / n) * n + o);
     if (rng.at !== prev) { buzz(4); rangeUI(); }
   }
-  if (rng.drag !== 'piece') rangeUI();
+  if (rng.drag !== 'piece') {
+    if (rng.a !== pa || rng.b !== pb) { buzz(6); rng.marks = []; }
+    rangeUI();
+  }
 }
 function rangeUp() {
   const d = rng.drag; rng.drag = null;
   if (d === 'piece' && rng.moved) pastePiece();
-  else if (d === 'piece') rangeUI();
+  else rangeUI();
 }
 function takePiece(cut) {
   if (rec || live.size || rings.size) return;
   stopPlaying();
-  const A = rng.a * BAR, B = rng.b * BAR, pc = extractBars(A, B);
-  if (!pc.notes.length && !pc.clips.length) { toast('Those bars are empty. Pick bars with music.'); return; }
-  rng.piece = pc; rng.piece.cut = cut; rng.from = rng.a; rng.drop = null;
+  const A = rng.a * BEAT, B = rng.b * BEAT, pc = extractBars(A, B);
+  if (!pc.notes.length && !pc.clips.length) { toast('That part is empty. Pick a part with music.'); return; }
+  rng.piece = pc; rng.piece.cut = cut; rng.from = rng.a; rng.drop = null; rng.marks = [];
   if (cut) { pushHistory(); removeBars(A, B); afterEdit(); rng.at = rng.a; }
-  else rng.at = Math.ceil(rng.b / rng.piece.bars) * rng.piece.bars;
+  else rng.at = rng.b;
   // sale de su lugar y se levanta; al cortar, el hueco queda abierto donde estaba
-  rng.pT = A; rng.lift = 0; rng.gT = cut ? A : rng.at * BAR; rng.gW = cut ? pc.len : 0;
+  rng.pT = A; rng.lift = 0; rng.gT = cut ? A : rng.at * BEAT; rng.gW = cut ? pc.len : 0;
   buzz(10); rangeUI();
 }
 function pastePiece() {
-  const p = rng.piece, T = rng.at * BAR;
+  const p = rng.piece, T = rng.at * BEAT;
+  // soltar una copia encima de su original no pega nada: esas notas ya están ahí
+  if (!p.cut && rng.at === rng.from) { toast('It is already there. Nothing was pasted.'); rangeUI(); return; }
   if (pieceEnd(T, p) > MAX_SONG + 0.01) { toast('Songs can be up to ' + fmtLen(MAX_SONG) + '. It does not fit there.'); return; }
   stopPlaying(); pushHistory(); insertPiece(T, p); afterEdit();
-  rng.a = rng.at; rng.b = rng.at + p.bars;
+  // lo que estaba desde ahí se corrió: también las marcas y el original
+  rng.marks = rng.marks.map(m => m.T >= T - 1e-6 ? { ...m, T: m.T + p.len } : m);
+  if (!p.cut && rng.from >= rng.at) rng.from += p.beats;
+  rng.marks.push({ T, len: p.len, t0: performance.now() });
+  rng.a = rng.at; rng.b = rng.at + p.beats;
   // "pum": ya quedó en la canción, así que el hueco del dibujo se cierra de una
   rng.drop = { t0: performance.now(), T, len: p.len }; rng.gW = 0; rng.lift = 0; rng.pT = T;
   buzz(25); mini.classList.remove('thump'); void mini.offsetWidth; mini.classList.add('thump');
-  if (p.cut) { rng.piece = null; toast('Moved to bar ' + (rng.a + 1)); }
+  if (p.cut) { rng.piece = null; toast(rng.at === rng.from ? 'Back where it was.' : 'Moved to ' + posTxt(rng.a)); }
   else {
     // la copia vuelve a levantarse y espera en el siguiente lugar, lista para otra
-    p.pasted = true; p.doneAt = rng.at; rng.at += p.bars; rng.gT = rng.at * BAR;
+    p.pasted = true; p.doneAt = rng.at; rng.at += p.beats; rng.gT = rng.at * BEAT;
   }
   rangeUI();
 }
@@ -3427,8 +3450,8 @@ document.getElementById('rmCopy').onclick = () => takePiece(false);
 document.getElementById('rmCut').onclick = () => takePiece(true);
 document.getElementById('rmDel').onclick = () => {
   if (rec || live.size || rings.size) return;
-  stopPlaying(); pushHistory(); removeBars(rng.a * BAR, rng.b * BAR); afterEdit();
-  toast('Deleted bars ' + (rng.a + 1) + ' to ' + rng.b + '. Undo brings them back.');
+  stopPlaying(); pushHistory(); removeBars(rng.a * BEAT, rng.b * BEAT); afterEdit(); rng.marks = [];
+  toast('Deleted ' + spanTxt(rng.a, rng.b).replace(/^B/, 'b').replace(/^F/, 'f') + '. Undo brings it back.');
 };
 document.getElementById('rmDone').onclick = () => {
   // con un pedazo cortado en la mano, Cancelar lo devuelve a su lugar (Deshacer)
@@ -3447,11 +3470,11 @@ function rangeAnim() {
   const p = rng.piece;
   if (!p) { rng.gW = 0; rng.lift = 0; return; }
   const settling = rng.drop && tn - rng.drop.t0 < 260; // justo después del pum, el pedazo se queda quieto
-  const target = rng.drag === 'piece' ? Math.max(0, miniT(rng.fx) - rng.grab) : rng.at * BAR;
+  const target = rng.drag === 'piece' ? Math.max(0, miniT(rng.fx) - rng.grab) : rng.at * BEAT;
   if (!settling) {
     rng.pT = ease(rng.pT, target, rng.drag === 'piece' ? 28 : 12);
     rng.lift = ease(rng.lift, 1, 14);
-    rng.gT = ease(rng.gT, rng.at * BAR, 16);
+    rng.gT = ease(rng.gT, rng.at * BEAT, 16);
     rng.gW = ease(rng.gW, p.len, 12);
   }
 }
@@ -3459,12 +3482,12 @@ function rangeAnim() {
 function drawPiece() {
   const p = rng.piece, L = rng.lift, ink = '#16131C', blue = '#2D5BFF';
   // de dónde salió: la copia deja el original marcado; el corte, una raya donde estaba
-  const fromT = rng.from * BAR;
+  const fromT = rng.from * BEAT;
   if (!p.cut) {
     const fx0 = miniX(fromT + (fromT >= rng.gT - 1e-6 ? rng.gW : 0)), fx1 = miniX(fromT + p.len + (fromT >= rng.gT - 1e-6 ? rng.gW : 0));
     mg.strokeStyle = 'rgba(22,19,28,0.55)'; mg.lineWidth = 1.5; mg.setLineDash([3, 3]); mg.strokeRect(fx0 + 1, 2, fx1 - fx0 - 2, MH - 4); mg.setLineDash([]);
     mg.fillStyle = 'rgba(22,19,28,0.6)'; mg.font = '700 9px Rubik, sans-serif'; mg.fillText('original', fx0 + 4, MH - 6);
-  } else if (Math.abs(rng.at * BAR - fromT) > 1e-6 || rng.drag === 'piece') {
+  } else if (Math.abs(rng.at * BEAT - fromT) > 1e-6 || rng.drag === 'piece') {
     const fx = miniX(fromT + (fromT > rng.gT + 1e-6 ? rng.gW : 0));
     mg.strokeStyle = 'rgba(22,19,28,0.55)'; mg.lineWidth = 1.5; mg.setLineDash([3, 3]);
     mg.beginPath(); mg.moveTo(fx, 2); mg.lineTo(fx, MH - 2); mg.stroke(); mg.setLineDash([]);
@@ -3475,7 +3498,7 @@ function drawPiece() {
     const g0 = miniX(rng.gT), g1 = miniX(rng.gT + rng.gW);
     mg.fillStyle = 'rgba(45,91,255,0.10)'; mg.fillRect(g0, 0, g1 - g0, MH);
     mg.strokeStyle = blue; mg.lineWidth = 2; mg.setLineDash([5, 4]); mg.strokeRect(g0 + 1, 1, g1 - g0 - 2, MH - 2); mg.setLineDash([]);
-    if (rng.drag === 'piece') { mg.fillStyle = blue; mg.font = '800 10px Rubik, sans-serif'; mg.fillText('bar ' + (rng.at + 1), g0 + 4, MH - 6); }
+    if (rng.drag === 'piece') { mg.fillStyle = blue; mg.font = '800 10px Rubik, sans-serif'; mg.fillText(rng.at === rng.from && !p.cut ? 'already here' : 'at ' + posTxt(rng.at), g0 + 4, MH - 6); }
   }
   const x0 = miniX(rng.pT), x1 = miniX(rng.pT + p.len), up = 5 * L, grow = 2 * L;
   const y0 = 6 - up, h = MH - 14;
@@ -3505,12 +3528,23 @@ function drawDrop() {
   mg.strokeStyle = 'rgba(45,91,255,' + (1 - e).toFixed(3) + ')'; mg.lineWidth = 3 * (1 - e) + 1;
   mg.beginPath(); mg.roundRect ? mg.roundRect(x0 - r, -r + 2, x1 - x0 + 2 * r, MH + 2 * r - 4, 8) : mg.rect(x0 - r, -r, x1 - x0 + 2 * r, MH + 2 * r); mg.stroke();
 }
+// dónde quedó pegado: un recuadro verde con "pasted" que se queda hasta que eliges otra cosa
+function drawMarks() {
+  const sh = t => rng.piece && rng.gW > 0.001 && t >= rng.gT - 1e-6 ? rng.gW : 0;
+  for (const m of rng.marks) {
+    const x0 = miniX(m.T + sh(m.T)), x1 = miniX(m.T + m.len + sh(m.T)), k = Math.min(1, (performance.now() - m.t0) / 400);
+    mg.fillStyle = 'rgba(30,217,164,' + (0.28 * k).toFixed(3) + ')'; mg.fillRect(x0, 0, x1 - x0, MH);
+    mg.strokeStyle = 'rgba(14,150,110,' + k.toFixed(3) + ')'; mg.lineWidth = 2; mg.strokeRect(x0 + 1, 1, x1 - x0 - 2, MH - 2);
+    mg.fillStyle = 'rgba(10,110,80,' + k.toFixed(3) + ')'; mg.font = '800 9px Rubik, sans-serif'; mg.fillText('pasted', x0 + 4, 21);
+  }
+}
 function drawRange() {
   const ink = '#16131C';
+  drawMarks();
   drawDrop();
   if (rng.piece) { drawPiece(); return; }
   if (rng.drop) return;
-  const a = miniX(rng.a * BAR), b = miniX(rng.b * BAR);
+  const a = miniX(rng.a * BEAT), b = miniX(rng.b * BEAT);
   mg.fillStyle = 'rgba(255,201,40,0.35)'; mg.fillRect(a, 0, b - a, MH);
   mg.fillStyle = ink; mg.fillRect(a - 1.5, 0, 3, MH); mg.fillRect(b - 1.5, 0, 3, MH);
   // manijas
