@@ -633,7 +633,7 @@
   <button id="hCreate" class="card"><b>Create</b><span>Compose by playing and share your song</span></button>
   <button id="hFree" class="card com free"><b>Freestyle</b><span>Your phone is the instrument: slide and play</span></button>
   <p class="homeHint">On iPhone, make sure the silent switch is off.</p>
-  <small id="appVer" class="ver">v71 · Cello, pizzicato, bass, slap and pop: FluidR3 GM · Piano: Salamander Grand Piano (A. Holm) · CC BY 3.0</small>
+  <small id="appVer" class="ver">v72 · Cello, pizzicato, bass, slap and pop: FluidR3 GM · Piano: Salamander Grand Piano (A. Holm) · CC BY 3.0</small>
 </div>
 
 <div id="free" hidden>
@@ -709,7 +709,8 @@
 let MIDI     = [60,62,64,67,69, 72,74,76,79,81]; // de grave a agudo
 const NAMES  = { 0:'C', 1:'C#', 2:'D', 3:'D#', 4:'E', 5:'F', 6:'F#', 7:'G', 8:'G#', 9:'A', 10:'Bb', 11:'B' };
 let NB           = MIDI.length;  // cuántas franjas hay ahora (cambia con la escala)
-const LEVEL_NB = 15;            // las canciones del juego pueden usar hasta 15 alturas distintas
+const LEVEL_NB = 15;            // las canciones del juego tienen al menos 15 alturas (se completan con la escala mayor)
+const LEVEL_MAX = 24;           // y como mucho 24: todas las notas naturales de su rango más los sostenidos que use
 function useScale(sc) { MIDI = sc; NB = sc.length; }
 // Batería: 4 franjas grandes, de arriba a abajo
 const DRUMS = [ { id:'crash', name:'Crash' }, { id:'hat', name:'Hi-hat' }, { id:'snare', name:'Snare' }, { id:'kick', name:'Kick' } ];
@@ -4103,8 +4104,12 @@ function levelNotesRaw(lv) {
   for (const [p] of def.piano || []) used.add(norm(P, p));
   for (const [p, , , f] of def.bass || []) { used.add(norm(B, p)); if (f && f.slideTo) used.add(norm(B, f.slideTo)); }
   for (const c of def.cello || []) for (const [p] of c.pts) used.add(norm(C, p));
-  const sc = [...used].sort((a, b) => a - b);
-  if (sc.length > LEVEL_NB) throw new Error(lv.title + ': uses ' + sc.length + ' different notes');
+  // como en Crear: entre la nota más grave y la más aguda van todas las notas naturales (aunque nadie las toque) y,
+  // en su lugar, solo los sostenidos que usa la canción. Así un acorde guarda sus espacios reales y no quedan notas pegadas.
+  const NAT = [0, 2, 4, 5, 7, 9, 11];
+  const pcs = new Set([...used].map(m => m % 12)), lo = Math.min(...used), hi = Math.max(...used), sc = [];
+  for (let m = lo; m <= hi; m++) if (NAT.includes(m % 12) || pcs.has(m % 12)) sc.push(m);
+  if (sc.length > LEVEL_MAX) throw new Error(lv.title + ': uses ' + sc.length + ' different notes');
   // si sobran franjas, se completan con notas de la escala mayor por arriba y por abajo
   for (let k = 1; sc.length < LEVEL_NB; k++) {
     const up = sc[sc.length - 1] + 1, dn = sc[0] - 1;
@@ -4306,7 +4311,7 @@ const CAN_M = [['G4',2],['A4',.5],['C5',.5],['B4',.5],['A4',.5], ['D5',1],['D5',
   ['G4',2],['A4',.5],['C5',.5],['B4',.5],['A4',.5], ['D5',1],['D5',1],['D5',.5],['E5',.5],['B4',.5],['C5',.5],
   ['A4',1],['A4',1],['A4',.5],['C5',.5],['B4',.5],['A4',.5], ['G4',.5],['D5',.5],['A4',.5],['B4',.5],['G4',2]];
 const CAN_CH = ['G','D7','G','G','D7','D7','G','D7', 'G','D7','G','G','D7','D7','G','G']; // un acorde cada dos golpes
-const CAN_PC = { G: ['G3','B3','D4'], D7: ['C4','D4','F#4'] };
+const CAN_PC = { G: ['G4','B4','D5'], D7: ['F#4','A4','C5'] }; // el "pa": acordes en terceras, como en el piano (el bajo pone la raíz)
 const CAN_MEL = [0, 1, 2, 3].flatMap(i => seq(i * 32, CAN_M));
 const canPa = s0 => CAN_CH.flatMap((c, k) => tri(CAN_PC[c], s0 + 2 * k + 1, .45)); // el "pa" del galope
 const canScale = s0 => inRange(CAN_MEL, s0 + 12, s0 + 16);                        // la escala que baja, en su altura
@@ -4316,7 +4321,7 @@ const canPiano = [
   // vuelta 3: el piano toma la melodía, con acorde en las notas largas
   ...inRange(CAN_MEL, 64, 96).flatMap(([p, s, d]) => d >= 2 ? tri(['G4','B4','D5'], s, 1.8) : [[p, s, d]]),
   ...canPa(96).filter(n => (n[1] < 108 || n[1] >= 112) && n[1] < 124), ...canScale(96),
-  ...run(['G3','B3','D4','G4','B4','D5','G5'], 124, .5), ...run(['F#5','E5','D5','C5','B4','A4'], 126, .25), // barrido final
+  ...run(['B3','D4','G4','B4','D5','G5'], 124.5, .5), ...run(['F#5','E5','D5','C5','B4','A4'], 126, .25), // barrido final
   ...tri(['G4','B4','D5'], 128, 2),
 ];
 function canBass(s0, slapPop) {
@@ -4503,7 +4508,10 @@ function enterGame(lv, layer, diff) {
     const nx = mine[i + 1], len = n.end - n.pts[0].t, gap = nx ? nx.pts[0].t - n.end : 9;
     if (n.play && D.mute != null && gap > D.mute && len < RING_S - 0.25) n.mute = { t: n.end, fade: 0, done: null };
   });
-  const lanes = [...new Set(pn.flatMap(n => n.pts.map(p => Math.round(p.b))))].sort((a, b) => a - b);
+  // franjas: como en Crear, todas las notas seguidas entre la más grave y la más aguda que toca el instrumento
+  // (sin saltarse las que no usa). La batería sigue con solo los tambores que suenan.
+  const used = [...new Set(pn.flatMap(n => n.pts.map(p => Math.round(p.b))))].sort((a, b) => a - b);
+  const lanes = id === 'drums' || !used.length ? used : Array.from({ length: used.at(-1) - used[0] + 1 }, (_, i) => used[0] + i);
   Object.assign(game, {
     active: true, lv, layer, diff, pn, lanes, holds: new Map(), mutes: new Map(), ringing: [],
     popups: [], bursts: [], parts: [], banner: null, shake: 0, lineFlash: 0, flash: lanes.map(() => 0), missFlash: lanes.map(() => 0),
@@ -5076,7 +5084,7 @@ async function decodeLevel(code) {
   const octs = d.o && typeof d.o === 'object' ? Object.fromEntries(Object.entries(d.o).filter(([k, v]) => LAYERS.some(L => L.id === k) && Number.isInteger(v) && Math.abs(v) <= 3))
     : Array.isArray(d.s) && d.s.length === 15 ? OLD_OCT : undefined;
   const bpm = Number.isFinite(+d.b) && +d.b >= BPM_MIN && +d.b <= BPM_MAX ? +d.b : undefined;
-  return { id: 'reto', bpm, title: String(d.t || 'Challenge').slice(0, 40), credit: 'Made by a friend in NoteTouch', scale: Array.isArray(d.s) && d.s.length >= 5 && d.s.length <= LEVEL_NB ? d.s.map(Number) : PENTA, octs, notes: keep };
+  return { id: 'reto', bpm, title: String(d.t || 'Challenge').slice(0, 40), credit: 'Made by a friend in NoteTouch', scale: Array.isArray(d.s) && d.s.length >= 5 && d.s.length <= LEVEL_MAX ? d.s.map(Number) : PENTA, octs, notes: keep };
 }
 const appUrl = () => location.href.split('#')[0];
 async function shareText(text, url) {

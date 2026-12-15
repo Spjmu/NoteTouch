@@ -1,6 +1,12 @@
 # NoteTouch versions
 
 
+## v0.27.0 (v72): Play lanes laid out like Create, so chords keep their gaps (December 15, 2026)
+- In Play, each instrument now shows every natural note between its lowest and highest note, like Create, even the ones the song never plays, plus only the sharps the song uses, each in its place. Before, Play only showed the notes that were played, so notes that are far apart on a keyboard could end up in lanes right next to each other.
+- Can-can: the piano's upbeat chords are now voiced in thirds the way a pianist plays them (G-B-D and F#-A-C, with the bass playing the root) instead of G3-B3-D4 and the C-D-F# cluster, and the final sweep starts on B3. The piano part now spans B3 to G5, under two octaves.
+- Drums keep only the drums that sound. Songs made in Create play on the same lanes as in Create.
+- Checked with tests/play_lanes_test.js, which builds the real demo lanes and measures every 3-note piano chord on three phone sizes.
+
 ## v0.26.0 (v71): Freestyle cello plucks on a quick tap, and Piano replaces Synth (December 15, 2026)
 - With the Cello sound, touching a spot and letting go quickly (under about 0.2 s, without sliding) plays a pizzicato: the bow goes quiet at once and the plucked string sounds, with a quick filled flash where you tapped. Holding or sliding still plays with the bow.
 - The second Freestyle sound is now Piano instead of Synth. The piano plays whole keys: between dots it plays the nearest key, and sliding strikes each new key once as you pass it.
