@@ -1,11 +1,17 @@
 # NoteTouch versions
 
 
+## v0.19.0 (v64): copy, cut and move bars from the timeline (December 15, 2026)
+- Create: the A/B block strip at the top is gone. Hold the timeline at the bottom (or tap More > Copy or move bars) and it grows taller. Drag across it to pick bars; the two handles snap to the bar lines, never in between. A small menu shows "Bars X to Y" with Copy, Cut, Delete and Done.
+- Copy or Cut puts the bars in your hand as a blue dashed piece. Drag it along the timeline and let go to paste it. It only lands on multiples of its own length from the start of the song: 4 bars can go at bar 1, 5, 9…; 3 bars at 1, 4, 7… What was there moves right to make room.
+- After a copy you can drag again to paste more copies; Done closes the selection. Cancel (or Undo) puts a cut piece back where it was. Delete removes the bars and closes the gap.
+- Undo takes back each step. Songs saved with v62–v63 blocks open as one tape with every note in place. The 2:00 limit still applies: a paste that would pass it is not made.
+
 ## v0.18.0 (v63): delete the whole song (December 15, 2026)
 - Create: More has a new "Delete the whole song" option. After you confirm, every instrument, your recorded voice and the parts are deleted, the loop turns off and the tempo goes back to 100, so you start fresh. Undo brings it all back, tempo and parts included.
 - It only touches the song on your phone: songs you already published to the community stay as they are.
 
-## v0.17.0 (v62): song parts you can copy and move (December 15, 2026)
+## v0.17.0 (v62): song parts you can copy and move (December 15, 2026, replaced in v64)
 - Create: the song still starts as one tape. Hold the timeline at the bottom (or tap More > Repeat a part) to open "This part": it picks 4 or 8 bars around that point, or your loop if it is on there. Copy this part puts a copy right after it.
 - After the first copy, a thin strip of blocks (A, B, C…) appears at the top. A copy keeps its letter, so you can see the song's shape (A A B A). Tap a block to jump to it and loop it while you edit; drag it sideways to change the order; hold it to copy or delete it.
 - Blocks are measured in bars, so they follow the tempo. Each note and voice recording belongs to the block where it starts. New bars you record past the last block get blocks of their own.
