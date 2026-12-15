@@ -1414,7 +1414,7 @@ function resize() {
 window.addEventListener('resize', resize); resize();
 // el lienzo se mide de nuevo cada vez que cambia de tamaño (p. ej. cuando la línea de tiempo se agranda o vuelve), no solo al girar el celular:
 // si no, las notas se dibujan y se tocan en un lugar distinto al del dedo
-if (window.ResizeObserver) new ResizeObserver(() => { if (stage.clientWidth !== W || stage.clientHeight !== H) resize(); }).observe(stage);
+if (window.ResizeObserver) new ResizeObserver(() => { if (stage.clientWidth !== W || stage.clientHeight !== H) { resize(); if (game.active) gameLayout(); } }).observe(stage);
 
 const bandH = (l = cur) => H / nb(l);
 const yOf = (b, l = cur) => (b + 0.5) * bandH(l);
