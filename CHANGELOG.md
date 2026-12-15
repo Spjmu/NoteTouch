@@ -1,6 +1,12 @@
 # NoteTouch versions
 
 
+## v0.17.0 (v62): song parts you can copy and move (December 15, 2026)
+- Create: the song still starts as one tape. Hold the timeline at the bottom (or tap More > Repeat a part) to open "This part": it picks 4 or 8 bars around that point, or your loop if it is on there. Copy this part puts a copy right after it.
+- After the first copy, a thin strip of blocks (A, B, C…) appears at the top. A copy keeps its letter, so you can see the song's shape (A A B A). Tap a block to jump to it and loop it while you edit; drag it sideways to change the order; hold it to copy or delete it.
+- Blocks are measured in bars, so they follow the tempo. Each note and voice recording belongs to the block where it starts. New bars you record past the last block get blocks of their own.
+- Undo takes back a copy, a move or a delete, and the first Undo after the first copy brings back the single tape. Blocks are saved with the song. The 2:00 limit still applies: a copy that would pass it is not made.
+
 ## v0.16.0 (v61): each song has its own tempo (December 15, 2026)
 - Create: More has a new Tempo setting, from 40 to 200 beats per minute. Move the slider, or tap the Tap button to the beat you want. A soft click plays while you adjust it so you hear the speed before recording.
 - The vertical grid lines, the magnet that pulls notes onto a beat (when recording and when you move a note), the metronome, the count-in, the loop and the timeline marks all follow the song's tempo.

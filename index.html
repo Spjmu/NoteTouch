@@ -247,6 +247,21 @@
   #start p { color:var(--dim); font-size:14px; line-height:1.45; max-width:290px; }
   #start strong { color:var(--txt); font-weight:600; }
   @keyframes pulse { 50% { transform:scale(.88); opacity:.7; } }
+
+  /* Bloques: la tira aparece solo cuando copias una parte */
+  #blocks { display:flex; gap:5px; padding:6px 10px; background:var(--sun); overflow-x:auto; touch-action:none; scrollbar-width:none; }
+  #blocks[hidden] { display:none !important; }
+  #blocks .blk { flex:var(--g) 0 0; min-width:30px; height:30px; border-radius:10px; border:2.5px solid var(--ink); background:var(--c); color:var(--ink); font:800 13px Rubik, -apple-system, system-ui, sans-serif; cursor:pointer; position:relative; touch-action:none; transition:transform .12s; }
+  #blocks .blk small { font-weight:600; font-size:10px; opacity:.6; margin-left:3px; }
+  #blocks .blk.on { box-shadow:0 0 0 2.5px #fff, 0 0 0 5px var(--ink); }
+  #blocks .blk.drag { transition:none; z-index:3; box-shadow:0 6px 0 var(--ink); }
+  #partSheet .partInfo { color:rgba(22,19,28,.65); font-size:14px; margin:0 0 12px; }
+  #partSheet .opts { display:flex; gap:8px; margin:0 0 14px; }
+  #partSheet .opts button { flex:1; height:40px; border-radius:20px; border:2.5px solid var(--ink); background:#fff; color:var(--ink); font:700 14px Rubik, sans-serif; cursor:pointer; }
+  #partSheet .opts button[aria-pressed="true"] { background:var(--sun); }
+  #partSheet .ghost { display:block; width:100%; margin-top:10px; padding:12px; border-radius:25px; border:2.5px solid var(--ink); background:#fff; color:var(--ink); font:700 15px Rubik, sans-serif; cursor:pointer; }
+  #partSheet .ghost.danger { color:var(--tom); }
+  #partSheet .hint { color:rgba(22,19,28,.6); font-size:12px; text-align:center; margin-top:12px; line-height:1.35; }
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -466,6 +481,7 @@
       <button id="shareBtn" class="pillBtn" aria-label="Share"><svg viewBox="0 0 24 24"><path d="M12 2 7.5 6.5l1.4 1.4L11 5.8V15h2V5.8l2.1 2.1 1.4-1.4zM5 11v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9h-2v8H7v-8z"/></svg><span>Share</span></button>
     </div>
     <div id="layers"></div>
+    <div id="blocks" hidden aria-label="Song parts"></div>
   </div>
   <div id="stage"><canvas id="cv"></canvas>
     <div id="voiceUI" hidden>
@@ -498,11 +514,23 @@
     <div class="head"><h2>More options</h2><button id="moreClose" class="xBtn" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4z"/></svg></button></div>
     <div id="tempoRow" class="optRow tempoRow"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 2a7 7 0 1 1 0 14 7 7 0 0 1 0-14zm-1 2v5.4l4.3 2.6 1-1.7-3.3-2V7z"/></svg><span>Tempo<small class="optSub" id="tempoSub">Beats per minute. The grid lines follow it.</small></span><b id="tempoVal">100</b></div>
     <div class="tempoCtl"><input id="tempoRange" type="range" min="40" max="200" step="1" value="100" aria-label="Tempo in beats per minute"><button id="tapBtn" class="tapBtn" aria-label="Tap the tempo">Tap</button></div>
+    <button id="partBtn" class="optRow"><svg viewBox="0 0 24 24"><path d="M3 6h5v12H3zm6.5 0h5v12h-5zM16 6h5v12h-5z"/></svg><span>Repeat a part<small class="optSub">Copy bars to build verses and choruses. You can also hold the timeline.</small></span></button>
     <button id="metro" class="optRow" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M10 2h4l5 19H5L10 2zm1.6 2-2.3 9.1L15.9 6.5l1.4 1.4-7.4 7.4L8.3 19h7.4l-3.1-12-1-3z"/></svg><span>Metronome</span><em class="sw"></em></button>
     <button id="scaleBtn" class="optRow" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 18h3V9H3zm5 0h3V5H8zm5 0h3v-7h-3zm5 0h3V3h-3z"/></svg><span>All notes<small class="optSub">Adds F and B. When off, everything sounds good together.</small></span><em class="sw"></em></button>
     <button id="mixBtn" class="optRow"><svg viewBox="0 0 24 24"><path d="M6 3h2v6h2v2H4V9h2zm1 10h0v8H7zM6 13h2v8H6zm5-10h2v10h2v2H9v-2h2zm0 14h2v4h-2zm5-14h2v2h2v2h-6V5h2zm0 6h2v10h-2z"/></svg><span>Instrument mix</span></button>
     <button id="helpBtn" class="optRow"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 17h-2v-2h2zm2.1-7.7-.9.9c-.7.7-1.2 1.3-1.2 2.8h-2v-.5c0-1.1.4-2.1 1.2-2.8l1.2-1.3a1.9 1.9 0 0 0 .6-1.4 2 2 0 0 0-4 0H8a4 4 0 0 1 8 0c0 .9-.4 1.7-.9 2.3z"/></svg><span>How do I play this instrument?</span></button>
     <button id="clearAll" class="optRow danger"><svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg><span>Clear this whole instrument</span></button>
+  </div>
+</div>
+
+<div id="partSheet" class="gsheet" hidden>
+  <div class="sheet">
+    <div class="head"><h2>This part</h2><button id="partClose" class="xBtn" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4z"/></svg></button></div>
+    <p class="partInfo" id="partInfo"></p>
+    <div class="opts" id="partSize"><button data-bars="4" aria-pressed="true">4 bars</button><button data-bars="8" aria-pressed="false">8 bars</button></div>
+    <button id="partCopy" class="big">Copy this part</button>
+    <button id="partDel" class="ghost danger">Delete this part</button>
+    <p class="hint" id="partHint"></p>
   </div>
 </div>
 
@@ -603,7 +631,7 @@
   <button id="hCreate" class="card"><b>Create</b><span>Compose by playing and share your song</span></button>
   <button id="hCom" class="card com"><b>Community</b><span>Play songs other players made</span></button>
   <p class="homeHint">On iPhone, make sure the silent switch is off.</p>
-  <small id="appVer" class="ver">v61 · Cello, pizzicato, bass, slap and pop: FluidR3 GM · Piano: Salamander Grand Piano (A. Holm) · CC BY 3.0</small>
+  <small id="appVer" class="ver">v62 · Cello, pizzicato, bass, slap and pop: FluidR3 GM · Piano: Salamander Grand Piano (A. Holm) · CC BY 3.0</small>
 </div>
 
 <div id="songs" hidden>
@@ -1598,7 +1626,7 @@ const snapshot = () => JSON.stringify(notes.filter(n => !n.rec).map(({ layer, pt
   if (bow) o.bow = bow;
   return o;
 }));
-function pushHistory() { history.push({ n: snapshot(), c: clips.slice(), b: songBpm }); if (history.length > 100) history.shift(); }
+function pushHistory() { history.push({ n: snapshot(), c: clips.slice(), b: songBpm, k: JSON.stringify(blocks) }); if (history.length > 100) history.shift(); }
 
 // ---------- Edición en pausa ----------
 const HANDLE = 22; // px alrededor de cada extremo para estirar
@@ -1671,7 +1699,7 @@ function endEdit(id) {
   const ed = edits.get(id);
   if (!ed) return;
   edits.delete(id);
-  if (ed.changed && snapshot() !== ed.before) { history.push({ n: ed.before, c: clips.slice(), b: songBpm }); updateButtons(); }
+  if (ed.changed && snapshot() !== ed.before) { history.push({ n: ed.before, c: clips.slice(), b: songBpm, k: JSON.stringify(blocks) }); updateButtons(); }
 }
 
 stage.addEventListener('pointerdown', e => {
@@ -2291,6 +2319,7 @@ document.getElementById('undo').onclick = () => {
   notes = JSON.parse(h.n).map(n => ({ ...n, rec: false }));
   clips = h.c.slice();
   if (h.b && h.b !== songBpm) { useTempo(h.b); updateTempoUI(); }
+  if ('k' in h) { blocks = JSON.parse(h.k); renderBlocks(); }
   sel = null; voiceSel = null; selClip = null; updateButtons();
 };
 // Borrar: elimina la nota seleccionada (se puede recuperar con Deshacer)
@@ -3013,7 +3042,7 @@ function voiceUp(id) {
   } else if (d.kind === 'range') {
     if (voiceSel && voiceSel.b - voiceSel.a < 0.08) voiceSel = null;
   } else if (d.changed) {
-    history.push({ n: snapshot(), c: d.before, b: songBpm }); if (history.length > 100) history.shift();
+    history.push({ n: snapshot(), c: d.before, b: songBpm, k: JSON.stringify(blocks) }); if (history.length > 100) history.shift();
   }
   updateButtons();
 }
@@ -3148,9 +3177,14 @@ mini.addEventListener('pointerdown', e => {
   if (loop.on && Math.abs(x - miniX(loop.a)) < 14) miniDrag = 'a';
   else if (loop.on && Math.abs(x - miniX(loop.b)) < 14) miniDrag = 'b';
   else { miniDrag = 'seek'; seek(miniT(x)); }
+  // mantener presionado (sin moverse) abre "Esta parte" para copiarla
+  clearTimeout(miniHold.timer); miniHold.x = x;
+  miniHold.timer = setTimeout(() => { miniDrag = null; openPart(miniT(miniHold.x)); }, HOLD_MS);
 });
+const miniHold = { timer: 0, x: 0 };
 mini.addEventListener('pointermove', e => {
   if (!miniDrag) return;
+  if (Math.abs(e.clientX - mini.getBoundingClientRect().left - miniHold.x) > 8) clearTimeout(miniHold.timer);
   const t = miniT(e.clientX - mini.getBoundingClientRect().left);
   if (miniDrag === 'seek') seek(t);
   else {
@@ -3160,8 +3194,8 @@ mini.addEventListener('pointermove', e => {
     else loop.b = Math.max(loop.a + BEAT, tb);
   }
 });
-mini.addEventListener('pointerup', () => { miniDrag = null; });
-mini.addEventListener('pointercancel', () => { miniDrag = null; });
+mini.addEventListener('pointerup', () => { miniDrag = null; clearTimeout(miniHold.timer); });
+mini.addEventListener('pointercancel', () => { miniDrag = null; clearTimeout(miniHold.timer); });
 
 document.getElementById('loopBtn').onclick = e => {
   loop.on = !loop.on;
@@ -3186,6 +3220,13 @@ function drawMini() {
   // compases
   mg.fillStyle = 'rgba(22,19,28,0.08)';
   for (let t = 0; t < total; t += BAR) mg.fillRect(Math.round(miniX(t)), 0, 1, MH);
+  // bordes de los bloques, más marcados
+  if (blocks) {
+    if (!rec && songEnd() > blocksLen() + 1e-6) coverBlocks(songEnd());
+    mg.fillStyle = 'rgba(22,19,28,0.45)';
+    for (const t of blockStarts()) mg.fillRect(Math.round(miniX(t)) - 1, 0, 2, MH);
+    markBlock();
+  }
   // notas de cada capa (las silenciadas, casi transparentes)
   for (const n of notes) {
     const L = toyLayer(LAYERS[n.layer]);
@@ -3214,6 +3255,200 @@ function drawMini() {
   mg.fillStyle = rec ? '#FF4F2E' : '#16131C';
   mg.fillRect(Math.round(miniX(Math.max(0, songTime))) - 1, 0, 2, MH);
 }
+
+// ---------- Bloques (partes de la canción) ----------
+// La canción empieza como una sola cinta. Al copiar una parte, la cinta se divide en bloques de compases
+// (A, B, C…) que se ven en una tira arriba: tocar un bloque lo repite para editarlo, arrastrarlo lo cambia
+// de lugar y mantenerlo presionado lo copia o lo borra. Los bloques se miden en compases, así que siguen
+// al tempo. Cada nota o grabación pertenece al bloque donde empieza.
+let blocks = null;            // null = una sola cinta; si no, [{ bars, tag }] desde el inicio
+const HOLD_MS = 480, PART_BARS = [4, 8];
+const blocksLen = () => blocks ? blocks.reduce((s, k) => s + k.bars, 0) * BAR : 0;
+function blockStarts() { const out = []; let t = 0; for (const k of blocks || []) { out.push(t); t += k.bars * BAR; } return out; }
+function blockAt(t) { const st = blockStarts(); for (let i = st.length - 1; i >= 0; i--) if (t >= st[i] - 1e-6) return i; return 0; }
+function validBlocks(b) {
+  if (!Array.isArray(b) || !b.length) return null;
+  const ok = b.filter(k => k && Number.isInteger(k.bars) && k.bars > 0 && k.bars <= 64 && typeof k.tag === 'string').map(k => ({ bars: k.bars, tag: k.tag.slice(0, 2) }));
+  return ok.length ? ok : null;
+}
+const TAGS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+function nextTag() { const used = new Set((blocks || []).map(k => k.tag)); return [...TAGS].find(c => !used.has(c)) || '·'; }
+// añade bloques de 4 compases al final hasta cubrir hasta el instante t
+function coverBlocks(t) {
+  let len = blocksLen();
+  while (len < t - 1e-6) { blocks.push({ bars: 4, tag: nextTag() }); len += 4 * BAR; }
+  renderBlocks();
+}
+// tiempo en que empieza cada cosa: notas por su primer punto, grabaciones por su inicio
+const itemT = it => it.pts ? it.pts[0].t : it.t;
+function shiftNote(n, d) {
+  const o = { ...n, pts: n.pts.map(p => ({ ...p, t: p.t + d })), rec: false };
+  if (o.end != null) o.end += d;
+  if (o.bow) o.bow = o.bow.map(([t, v]) => [t + d, v]);
+  delete o.heldUntil;
+  return o;
+}
+// rearma la canción con los bloques en un orden nuevo: order es la lista de índices de los bloques
+// de ahora (un índice repetido es una copia; uno que falta se borra)
+function rebuild(order) {
+  const st = blockStarts(), owner = it => blockAt(itemT(it));
+  const nb = order.map(i => ({ ...blocks[i] }));
+  const nn = [], nc = []; let t = 0;
+  order.forEach(i => {
+    const d = t - st[i];
+    for (const n of notes) if (!n.rec && owner(n) === i) nn.push(shiftNote(n, d));
+    for (const c of clips) if (owner(c) === i) nc.push({ ...c, t: c.t + d });
+    t += blocks[i].bars * BAR;
+  });
+  return { nb, nn, nc };
+}
+function applyBlocks(order, msg) {
+  if (rec || live.size || rings.size) return false;
+  const r = rebuild(order);
+  const end = Math.max(0, ...r.nn.map(n => n.end ?? n.pts[0].t), ...r.nc.map(c => c.t + c.dur));
+  if (end > MAX_SONG + 0.01) { toast('Songs can be up to ' + fmtLen(MAX_SONG) + '. Delete a part first.'); return false; }
+  stopPlaying(); pushHistory();
+  blocks = r.nb; notes = r.nn; clips = r.nc;
+  sel = null; voiceSel = null; selClip = null;
+  renderBlocks(); updateButtons(); scheduleSave();
+  if (msg) toast(msg);
+  return true;
+}
+const fmtLen = s => Math.floor(s / 60) + ':' + String(Math.round(s % 60)).padStart(2, '0');
+// la parte que se copia cuando aún no hay bloques: el bucle si lo tienes puesto ahí; si no, 4 u 8 compases
+function partRange(t, size) {
+  const bar = Math.floor(Math.max(0, t) / BAR + 1e-6);
+  if (loop.on && t >= loop.a - 1e-6 && t <= loop.b + 1e-6) {
+    const a = Math.floor(loop.a / BAR + 1e-6), b = Math.max(a + 1, Math.ceil(loop.b / BAR - 1e-6));
+    return { a, bars: Math.min(64, b - a), fromLoop: true };
+  }
+  return { a: Math.floor(bar / size) * size, bars: size };
+}
+// crea los bloques la primera vez: lo de antes y lo de después se parte en trozos de 4 compases
+function makeBlocks(a, bars) {
+  const out = [];
+  for (let x = 0; x < a; x += 4) out.push(Math.min(4, a - x));
+  out.push(bars);
+  const endBars = Math.ceil((Math.max(songEnd(), (a + bars) * BAR)) / BAR - 1e-6);
+  for (let x = a + bars; x < endBars; x += 4) out.push(Math.min(4, endBars - x));
+  blocks = out.map((n, i) => ({ bars: n, tag: TAGS[i] || '·' }));
+  return Math.ceil(a / 4); // índice de la parte: cuántos trozos quedaron antes
+}
+const part = { t: 0, size: 4, i: -1 };
+const partEl = document.getElementById('partSheet');
+function openPart(t) {
+  if (!ac || rec || game.save) return;
+  part.t = Math.max(0, t);
+  if (blocks) { coverBlocks(songEnd()); part.i = blockAt(part.t); }
+  else part.i = -1;
+  showPart(); partEl.hidden = false;
+}
+function showPart() {
+  const sizeEl = document.getElementById('partSize');
+  let a, bars, label;
+  if (part.i >= 0) {
+    const st = blockStarts(); a = Math.round(st[part.i] / BAR); bars = blocks[part.i].bars; label = 'Block ' + blocks[part.i].tag + ' · ';
+    sizeEl.hidden = true;
+  } else {
+    const r = partRange(part.t, part.size); a = r.a; bars = r.bars; label = r.fromLoop ? 'Your loop · ' : '';
+    sizeEl.hidden = !!r.fromLoop;
+    for (const b of sizeEl.children) b.setAttribute('aria-pressed', +b.dataset.bars === part.size);
+  }
+  document.getElementById('partInfo').textContent = label + 'bars ' + (a + 1) + ' to ' + (a + bars);
+  document.getElementById('partDel').hidden = !(part.i >= 0 && blocks.length > 1);
+  document.getElementById('partHint').textContent = blocks
+    ? 'The copy goes right after it. Drag the blocks at the top to change their order.'
+    : 'The copy goes right after it, and your song gets split into blocks you can move around.';
+}
+document.getElementById('partSize').onclick = e => { const b = e.target.closest('button'); if (!b) return; part.size = +b.dataset.bars; showPart(); };
+document.getElementById('partClose').onclick = () => { partEl.hidden = true; };
+partEl.addEventListener('click', e => { if (e.target === partEl) partEl.hidden = true; });
+document.getElementById('partCopy').onclick = () => {
+  const before = blocks && JSON.stringify(blocks);
+  let i = part.i, first = false;
+  if (i < 0) { const r = partRange(part.t, part.size); i = makeBlocks(r.a, r.bars); first = true; }
+  const order = blocks.map((_, j) => j); order.splice(i + 1, 0, i);
+  if (!applyBlocks(order, first ? 'Copied. Drag the blocks at the top to reorder them.' : 'Copied ' + blocks[i].tag)) {
+    if (first) blocks = before ? JSON.parse(before) : null; // no cupo: queda como estaba
+    renderBlocks(); return;
+  }
+  if (first) history[history.length - 1].k = JSON.stringify(null); // Deshacer vuelve a la cinta sola
+  partEl.hidden = true; playBlock(i + 1);
+};
+document.getElementById('partDel').onclick = () => {
+  if (part.i < 0 || !blocks || blocks.length < 2) return;
+  const tag = blocks[part.i].tag, order = blocks.map((_, j) => j).filter(j => j !== part.i);
+  if (applyBlocks(order, 'Deleted block ' + tag + '. Undo brings it back.')) partEl.hidden = true;
+};
+document.getElementById('partBtn').onclick = () => { document.getElementById('more').hidden = true; openPart(songTime); };
+
+// tocar un bloque: salta a él y lo repite en bucle para editarlo
+function playBlock(i) {
+  if (!blocks || !blocks[i]) return;
+  const a = blockStarts()[i];
+  loop.on = true; loop.a = a; loop.b = a + blocks[i].bars * BAR;
+  document.getElementById('loopBtn').setAttribute('aria-pressed', true);
+  seek(a); markBlock(true);
+}
+const stripEl = document.getElementById('blocks');
+const tagColor = tag => { const i = Math.max(0, TAGS.indexOf(tag)); return 'hsl(' + ((i * 67 + 190) % 360) + ' 85% 80%)'; };
+function renderBlocks() {
+  const show = !!blocks;
+  if (stripEl.hidden === show) { stripEl.hidden = !show; window.dispatchEvent(new Event('resize')); }
+  if (!show) { stripEl.textContent = ''; return; }
+  stripEl.textContent = '';
+  blocks.forEach((k, i) => {
+    const b = document.createElement('button');
+    b.className = 'blk'; b.dataset.i = i;
+    b.style.setProperty('--g', k.bars); b.style.setProperty('--c', tagColor(k.tag));
+    b.setAttribute('aria-label', 'Block ' + k.tag + ', ' + k.bars + ' bars');
+    b.textContent = k.tag; const s = document.createElement('small'); s.textContent = k.bars; b.appendChild(s);
+    stripEl.appendChild(b);
+  });
+  markBlock(true);
+}
+let markedBlock = -1;
+function markBlock(force) {
+  if (!blocks) return;
+  const i = blockAt(Math.max(0, songTime));
+  if (i === markedBlock && !force) return;
+  markedBlock = i;
+  for (const b of stripEl.children) b.classList.toggle('on', +b.dataset.i === i);
+}
+// gestos en la tira: tocar, mantener o arrastrar
+const bd = { el: null, i: -1, x0: 0, moved: false, timer: 0, held: false };
+stripEl.addEventListener('pointerdown', e => {
+  const b = e.target.closest('.blk'); if (!b || rec || !ac) return;
+  e.preventDefault(); stripEl.setPointerCapture(e.pointerId);
+  Object.assign(bd, { el: b, i: +b.dataset.i, x0: e.clientX, moved: false, held: false });
+  clearTimeout(bd.timer);
+  bd.timer = setTimeout(() => { bd.held = true; openPart(blockStarts()[bd.i] + 1e-3); }, HOLD_MS);
+});
+stripEl.addEventListener('pointermove', e => {
+  if (!bd.el || bd.held) return;
+  const dx = e.clientX - bd.x0;
+  if (!bd.moved && Math.abs(dx) < 10) return;
+  if (!bd.moved) { bd.moved = true; clearTimeout(bd.timer); bd.el.classList.add('drag'); }
+  bd.el.style.transform = 'translateX(' + dx + 'px)';
+});
+function dropTarget(x) {
+  const bs = [...stripEl.children]; let j = 0;
+  bs.forEach((b, k) => { if (k === bd.i) return; const r = b.getBoundingClientRect(); if (x > r.left + r.width / 2) j = k < bd.i ? k + 1 : k; });
+  return j;
+}
+stripEl.addEventListener('pointerup', e => {
+  if (!bd.el) return;
+  clearTimeout(bd.timer);
+  const el = bd.el, i = bd.i; bd.el = null;
+  if (bd.held) return;
+  if (!bd.moved) { playBlock(i); return; }
+  el.classList.remove('drag'); el.style.transform = '';
+  const j = dropTarget(e.clientX);
+  if (j === i) return;
+  const order = blocks.map((_, k) => k); order.splice(i, 1); order.splice(j, 0, i);
+  if (applyBlocks(order)) playBlock(j);
+});
+stripEl.addEventListener('pointercancel', () => { clearTimeout(bd.timer); if (bd.el) { bd.el.classList.remove('drag'); bd.el.style.transform = ''; } bd.el = null; });
 
 // ---------- Guardar en el celular ----------
 // La canción se guarda sola en el mismo teléfono (sin nube): notas, voz grabada y mezcla.
@@ -3248,7 +3483,7 @@ async function saveSong() {
       notes: JSON.parse(snapshot()),
       clips: clips.map(c => ({ t: c.t, off: c.off, dur: c.dur, buf: ids.get(c.buf) })),
       buffers, mix: mix.map(m => ({ vol: m.vol, mute: m.mute })),
-      scale: MIDI === FULL_SCALE ? 'full' : 'penta', sv: 2, bpm: songBpm,
+      scale: MIDI === FULL_SCALE ? 'full' : 'penta', sv: 2, bpm: songBpm, blocks,
     };
     const db = await openStore();
     await new Promise((ok, fail) => {
@@ -3278,6 +3513,7 @@ async function restoreSong() {
       }
       clips = (song.clips || []).filter(c => bufs[c.buf]).map(c => ({ t: c.t, off: c.off, dur: c.dur, buf: bufs[c.buf] }));
       (song.mix || []).forEach((m, i) => { if (mix[i]) { mix[i].vol = m.vol; mix[i].mute = m.mute; applyMix(i); } });
+      blocks = validBlocks(song.blocks); renderBlocks();
       if (hasContent()) toast('Your song is saved on this phone');
     }
   } catch (e) {}
