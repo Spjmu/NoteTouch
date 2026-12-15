@@ -435,7 +435,7 @@
   #home .card.com::before { transform:rotate(5deg); background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2316131C' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='8' r='3'/%3E%3Ccircle cx='17' cy='9' r='2.4'/%3E%3Cpath d='M3 19c0-3.3 2.7-5 6-5s6 1.7 6 5M15 14.2c3 0 6 1.3 6 4.8'/%3E%3C/svg%3E") center/38px no-repeat; }
   #comPub label { display:block; font-size:13px; color:rgba(22,19,28,.7); font-weight:700; margin-bottom:10px; }
   #comPub input { display:block; width:100%; margin-top:5px; height:44px; border-radius:12px; border:2.5px solid var(--ink); background:#fff; color:var(--ink); padding:0 12px; font:16px Rubik, system-ui, sans-serif; -webkit-user-select:text; user-select:text; }
-  #comPub .hint, #comSheet .hint { color:rgba(22,19,28,.6); font-size:12px; text-align:center; margin-top:10px; line-height:1.35; }
+  #comPub .hint, #comPane .hint { color:rgba(22,19,28,.6); font-size:12px; text-align:center; margin-top:10px; line-height:1.35; }
   #comList .shareCard { flex-direction:row; align-items:center; gap:12px; }
   #comList .shareCard div { display:flex; flex-direction:column; gap:3px; min-width:0; flex:1; }
   #comList .shareCard b { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
@@ -469,6 +469,26 @@
   .tapBtn { flex:0 0 auto; min-width:76px; height:44px; border-radius:12px; border:2.5px solid var(--ink); background:var(--mint); color:var(--ink); font:800 16px Rubik, system-ui, sans-serif; box-shadow:3px 3px 0 var(--ink); cursor:pointer; touch-action:manipulation; }
   .tapBtn:active, .tapBtn.hit { transform:translate(2px, 2px); box-shadow:1px 1px 0 var(--ink); }
   #toast { background:#fff; color:var(--ink); border:3px solid var(--ink); box-shadow:3px 3px 0 var(--ink); font-family:Rubik, sans-serif; font-weight:700; }
+  /* Jugar: pestañas Demos / Community */
+  #songs .stabs { display:flex; gap:6px; margin:4px 16px 6px; padding:4px; background:rgba(22,19,28,.25); border:3px solid var(--ink); border-radius:18px; }
+  #songs .stabs button { flex:1; height:40px; border:none; border-radius:13px; background:none; color:#fff; font:800 15px var(--body); cursor:pointer; }
+  #songs .stabs button[aria-pressed="true"] { background:var(--sun); color:var(--ink); box-shadow:0 0 0 2.5px var(--ink); }
+  #carousel[hidden], #songs .shint[hidden] { display:none; }
+  #comPane { flex:1; overflow-y:auto; padding:10px 16px calc(18px + env(safe-area-inset-bottom)); -webkit-overflow-scrolling:touch; }
+  #comPane[hidden] { display:none; }
+  #comPane .hint { color:#fff; font-weight:700; opacity:.9; }
+  /* Freestyle */
+  #home .card.free::before { transform:rotate(5deg); background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2316131C' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 14c3-8 5-8 7 0s4 8 6 0 4-8 7 0'/%3E%3Ccircle cx='9' cy='14' r='1.6' fill='%2316131C'/%3E%3C/svg%3E") center/40px no-repeat; }
+  #free { position:fixed; inset:0; z-index:15; background:#16131C; display:flex; flex-direction:column; padding-top:env(safe-area-inset-top); touch-action:none; user-select:none; -webkit-user-select:none; font-family:var(--body); }
+  #free[hidden] { display:none; }
+  #free .fhead { display:flex; align-items:center; gap:10px; padding:10px 12px; background:var(--sun); border-bottom:3px solid var(--ink); }
+  #free .fhead h2 { flex:1; font:400 22px var(--disp); color:var(--ink); text-transform:uppercase; }
+  #free .iconBtn { width:44px; height:44px; flex:0 0 44px; border-radius:14px; background:#fff; color:var(--ink); border:3px solid var(--ink); box-shadow:0 4px 0 var(--ink); display:flex; align-items:center; justify-content:center; }
+  #free .iconBtn svg { width:22px; height:22px; fill:currentColor; }
+  #free .fsnd { display:flex; gap:4px; padding:3px; border:2.5px solid var(--ink); border-radius:14px; background:#fff; }
+  #free .fsnd button { height:34px; padding:0 12px; border:none; border-radius:10px; background:none; color:var(--ink); font:800 13px var(--body); }
+  #free .fsnd button[aria-pressed="true"] { background:var(--mint); box-shadow:0 0 0 2px var(--ink); }
+  #freeCv { flex:1; width:100%; min-height:0; display:block; touch-action:none; }
 </style>
 </head>
 <body>
@@ -542,13 +562,6 @@
   </div>
 </div>
 
-<div id="comSheet" class="gsheet" hidden>
-  <div class="sheet">
-    <div class="head"><h2>Community songs</h2><button id="comClose" class="xBtn" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4z"/></svg></button></div>
-    <div id="comList"></div>
-    <p class="hint" id="comHint"></p>
-  </div>
-</div>
 
 <div id="tut" class="gmodal" hidden>
   <div class="box tutBox">
@@ -618,15 +631,22 @@
   <div class="logo">NoteTouch</div>
   <button id="hPlay" class="card play"><b>Play</b><span>Play famous songs on the instrument you choose</span></button>
   <button id="hCreate" class="card"><b>Create</b><span>Compose by playing and share your song</span></button>
-  <button id="hCom" class="card com"><b>Community</b><span>Play songs other players made</span></button>
+  <button id="hFree" class="card com free"><b>Freestyle</b><span>Your phone is the instrument: slide and play</span></button>
   <p class="homeHint">On iPhone, make sure the silent switch is off.</p>
-  <small id="appVer" class="ver">v66 · Cello, pizzicato, bass, slap and pop: FluidR3 GM · Piano: Salamander Grand Piano (A. Holm) · CC BY 3.0</small>
+  <small id="appVer" class="ver">v67 · Cello, pizzicato, bass, slap and pop: FluidR3 GM · Piano: Salamander Grand Piano (A. Holm) · CC BY 3.0</small>
+</div>
+
+<div id="free" hidden>
+  <div class="fhead"><button id="freeBack" class="iconBtn" aria-label="Back to home"><svg viewBox="0 0 24 24"><path d="M15.4 4.6 8 12l7.4 7.4-1.4 1.4L5.2 12 14 3.2z"/></svg></button><h2>Freestyle</h2><div class="fsnd" id="freeSnd"><button data-s="cello" aria-pressed="true">Cello</button><button data-s="synth" aria-pressed="false">Synth</button></div></div>
+  <canvas id="freeCv"></canvas>
 </div>
 
 <div id="songs" hidden>
   <div class="shead"><button id="songsClose" class="iconBtn" aria-label="Back to home"><svg viewBox="0 0 24 24"><path d="M15.4 4.6 8 12l7.4 7.4-1.4 1.4L5.2 12 14 3.2z"/></svg></button><h2>Pick a song</h2><span></span></div>
+  <div id="songTabs" class="stabs" role="tablist"><button id="tabDemos" role="tab" aria-pressed="true">Demos</button><button id="tabCom" role="tab" aria-pressed="false">Community</button></div>
   <div id="carousel"></div>
-  <p class="shint">Swipe to listen · tap the middle one to play</p>
+  <p class="shint" id="songsHint">Swipe to listen · tap the middle one to play</p>
+  <div id="comPane" hidden><div id="comList"></div><p class="hint" id="comHint"></p></div>
   <div id="pickSheet" class="gsheet" hidden>
     <div class="sheet" id="pick">
       <div class="head"><h2 id="pickTitle"></h2><button id="pickBack" class="xBtn" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4z"/></svg></button></div>
@@ -2439,6 +2459,7 @@ function tick() {
   previewTick();
   { const tn = performance.now(); createTick(Math.min(0.05, (tn - cbowT) / 1000)); cbowT = tn; }
   if (game.active) { gameUpdate(); drawGame(); }
+  else if (free.on) drawFree();
   else { checkLoop(); draw(); drawMini(); }
   videoTick();
   animateLayers();
@@ -4878,6 +4899,7 @@ function showHome() {
   stopPreview();
   if (running) stopRun();
   for (const id of ['songs', 'results']) document.getElementById(id).hidden = true;
+  if (typeof closeFree === 'function') closeFree();
   document.getElementById('home').hidden = false;
 }
 function userLevel() {
@@ -4919,6 +4941,8 @@ function openSongs(select) {
     car.appendChild(b);
   });
   document.getElementById('songs').hidden = false;
+  document.getElementById('carousel').hidden = false; document.getElementById('songsHint').hidden = false; document.getElementById('comPane').hidden = true;
+  document.getElementById('tabDemos').setAttribute('aria-pressed', 'true'); document.getElementById('tabCom').setAttribute('aria-pressed', 'false');
   centerIdx = -1;
   const start = Math.max(0, select ? songLvls.indexOf(select) : sharedLv ? 0 : 0);
   requestAnimationFrame(() => { scrollToSong(start, true); onCarousel(); if (select) openPick(select); });
@@ -5075,7 +5099,6 @@ let comBusy = false;
 async function openCommunity() {
   const box = document.getElementById('comList'), hint = document.getElementById('comHint');
   box.innerHTML = ''; hint.textContent = comOn() ? 'Loading songs…' : 'Community songs are coming soon.';
-  document.getElementById('comSheet').hidden = false;
   if (!comOn()) return;
   let list;
   try { list = await comList(); } catch (e) { hint.textContent = 'Couldn\'t load the songs. Check your connection and try again.'; return; }
@@ -5088,13 +5111,139 @@ async function openCommunity() {
     b.querySelector('span').textContent = 'by ' + it.author + (comWhen(it.created) ? ' · ' + comWhen(it.created) : '');
     b.onclick = async () => {
       if (comBusy) return; comBusy = true; b.classList.add('wait');
-      try { const lv = await comLoad(it.id); document.getElementById('comSheet').hidden = true; document.getElementById('home').hidden = true; openSongs(lv); }
+      try { const lv = await comLoad(it.id); openSongs(lv); }
       catch (e) { toast('Couldn\'t open that song'); }
       comBusy = false; b.classList.remove('wait');
     };
     box.appendChild(b);
   }
 }
+
+
+// ---------- Freestyle: el celular es el instrumento ----------
+// Toda la pantalla suena. De izquierda a derecha sube la nota (una octava por franja) y cada franja,
+// de arriba a abajo, es una octava más grave. El sonido es continuo: deslizas y la nota se desliza
+// contigo. Los punticos marcan las notas; cerca de uno, el sonido se queda en esa nota exacta.
+const free = { on: false, snd: 'cello', touches: new Map(), ripples: [], W: 0, H: 0, glow: {} };
+const FREE_ROWS = 3, FREE_TOP = 72, FREE_PAD = 26, FREE_NAT = [0, 2, 4, 5, 7, 9, 11];
+const freeCv = document.getElementById('freeCv'), fg = freeCv.getContext('2d');
+function freeResize() {
+  const dpr = window.devicePixelRatio || 1;
+  free.W = freeCv.clientWidth; free.H = freeCv.clientHeight;
+  freeCv.width = free.W * dpr; freeCv.height = free.H * dpr; fg.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+const freeRowH = () => free.H / FREE_ROWS;
+const freeX = s => FREE_PAD + (s + 0.5) / 12 * (free.W - 2 * FREE_PAD); // dónde cae el semitono s
+// del dedo a la nota: continua, con un imán suave cerca de cada puntico
+function freePitch(x, y) {
+  const row = Math.max(0, Math.min(FREE_ROWS - 1, Math.floor(y / freeRowH())));
+  const base = FREE_TOP - 12 * row, cw = (free.W - 2 * FREE_PAD) / 12;
+  const raw = (x - FREE_PAD) / cw - 0.5;
+  const R = Math.min(18, cw * 0.45);
+  let best = null, bd = 1e9;
+  for (const s of FREE_NAT) for (const k of [s, s + 12, s - 12]) { const d = Math.abs(freeX(k) - x); if (k >= -1 && k <= 12 && d < bd) { bd = d; best = k; } }
+  let semi = raw, snap = null;
+  if (best != null && bd < 2 * R) {
+    const k = bd < R ? 1 : 1 - (bd - R) / R; // dentro del radio, la nota exacta; un poco más allá, se mezcla
+    semi = raw + (best - raw) * k;
+    if (bd < R) snap = best;
+  }
+  return { m: base + Math.max(-0.5, Math.min(11.999, semi)), row, snap };
+}
+function freeVoice(m) { return free.snd === 'synth' ? warmSynthVoice(m) : celloVoice(m, { level: 1 }); }
+function openFree() {
+  document.getElementById('home').hidden = true;
+  document.getElementById('free').hidden = false;
+  free.on = true; freeResize();
+}
+function closeFree() {
+  if (!free.on) return;
+  free.on = false;
+  for (const t of free.touches.values()) if (t.v) t.v.stop();
+  free.touches.clear(); free.ripples = [];
+  document.getElementById('free').hidden = true;
+}
+freeCv.addEventListener('pointerdown', e => {
+  if (!ac) return;
+  e.preventDefault(); freeCv.setPointerCapture(e.pointerId);
+  if (ac.state !== 'running') ac.resume();
+  const r = freeCv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, p = freePitch(x, y);
+  const t = { x, y, p, v: freeVoice(p.m), trail: [{ x, y, t: performance.now() }], row: p.row };
+  free.touches.set(e.pointerId, t);
+  free.ripples.push({ x, y, t0: performance.now(), c: FREE_COL[p.row] });
+});
+freeCv.addEventListener('pointermove', e => {
+  const t = free.touches.get(e.pointerId); if (!t) return;
+  const r = freeCv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, p = freePitch(x, y);
+  t.x = x; t.y = y;
+  if (Math.abs(p.m - t.p.m) > 0.004) t.v.set(p.m);
+  if (p.snap != null && (t.p.snap !== p.snap || t.p.row !== p.row)) free.ripples.push({ x: freeX(p.snap), y: (p.row + 0.5) * freeRowH(), t0: performance.now(), c: FREE_COL[p.row], small: true });
+  t.p = p; t.row = p.row;
+  t.trail.push({ x, y, t: performance.now() }); if (t.trail.length > 40) t.trail.shift();
+});
+const freeUp = e => { const t = free.touches.get(e.pointerId); if (!t) return; t.v.stop(); free.touches.delete(e.pointerId); };
+freeCv.addEventListener('pointerup', freeUp);
+freeCv.addEventListener('pointercancel', freeUp);
+const FREE_COL = ['#FFC928', '#1ED9A4', '#FF4F2E'];
+function drawFree() {
+  if (!free.on) return;
+  if (freeCv.clientWidth !== free.W || freeCv.clientHeight !== free.H) freeResize();
+  const W = free.W, H = free.H, rh = freeRowH(), tn = performance.now();
+  fg.clearRect(0, 0, W, H);
+  // franjas (una por octava)
+  for (let r = 0; r < FREE_ROWS; r++) {
+    fg.fillStyle = r % 2 ? '#1E1A27' : '#16131C'; fg.fillRect(0, r * rh, W, rh);
+    fg.fillStyle = 'rgba(255,255,255,0.06)'; fg.fillRect(0, r * rh, W, 1);
+  }
+  // punticos de las notas; se encienden cuando un dedo está cerca
+  for (let r = 0; r < FREE_ROWS; r++) {
+    const y = (r + 0.5) * rh;
+    for (let s = 0; s < 12; s++) {
+      const nat = FREE_NAT.includes(s), x = freeX(s);
+      let near = 0;
+      for (const t of free.touches.values()) if (t.row === r) near = Math.max(near, 1 - Math.min(1, Math.abs(t.x - x) / 60));
+      const key = r * 12 + s; free.glow[key] = (free.glow[key] || 0) * 0.85 + near * 0.15;
+      const gl = free.glow[key];
+      fg.beginPath(); fg.arc(x, y, nat ? 6 + 5 * gl : 2.5, 0, Math.PI * 2);
+      fg.fillStyle = nat ? 'rgba(255,255,255,' + (0.35 + 0.65 * gl).toFixed(3) + ')' : 'rgba(255,255,255,0.18)';
+      fg.fill();
+      if (nat && gl > 0.05) { fg.beginPath(); fg.arc(x, y, 10 + 14 * gl, 0, Math.PI * 2); fg.strokeStyle = FREE_COL[r]; fg.globalAlpha = gl * 0.6; fg.lineWidth = 2; fg.stroke(); fg.globalAlpha = 1; }
+    }
+  }
+  // ondas al tocar y al caer en una nota
+  free.ripples = free.ripples.filter(q => tn - q.t0 < (q.small ? 350 : 600));
+  for (const q of free.ripples) {
+    const k = (tn - q.t0) / (q.small ? 350 : 600);
+    fg.beginPath(); fg.arc(q.x, q.y, (q.small ? 10 : 24) + k * (q.small ? 22 : 70), 0, Math.PI * 2);
+    fg.strokeStyle = q.c; fg.globalAlpha = 1 - k; fg.lineWidth = q.small ? 2.5 : 4; fg.stroke(); fg.globalAlpha = 1;
+  }
+  // estela y círculo bajo cada dedo
+  for (const t of free.touches.values()) {
+    const c = FREE_COL[t.row];
+    t.trail = t.trail.filter(p => tn - p.t < 450);
+    fg.lineCap = 'round'; fg.lineJoin = 'round';
+    for (let i = 1; i < t.trail.length; i++) {
+      const a = t.trail[i - 1], b = t.trail[i], k = 1 - (tn - b.t) / 450;
+      fg.beginPath(); fg.moveTo(a.x, a.y); fg.lineTo(b.x, b.y);
+      fg.strokeStyle = c; fg.globalAlpha = k * 0.8; fg.lineWidth = 4 + 14 * k; fg.stroke();
+    }
+    fg.globalAlpha = 1;
+    const pulse = 1 + 0.06 * Math.sin(tn / 70);
+    fg.beginPath(); fg.arc(t.x, t.y, 30 * pulse, 0, Math.PI * 2); fg.fillStyle = c; fg.globalAlpha = 0.25; fg.fill(); fg.globalAlpha = 1;
+    fg.beginPath(); fg.arc(t.x, t.y, 18, 0, Math.PI * 2); fg.fillStyle = c; fg.fill(); fg.lineWidth = 3; fg.strokeStyle = '#16131C'; fg.stroke();
+    if (t.p.snap != null) { fg.beginPath(); fg.arc(t.x, t.y, 6, 0, Math.PI * 2); fg.fillStyle = '#fff'; fg.fill(); }
+  }
+  if (!free.touches.size && !free.ripples.length) {
+    fg.fillStyle = 'rgba(255,255,255,0.45)'; fg.font = '700 14px Rubik, sans-serif'; fg.textAlign = 'center';
+    fg.fillText('Touch and slide. Right goes up, each band is an octave.', W / 2, H - 18); fg.textAlign = 'left';
+  }
+}
+document.getElementById('freeBack').onclick = () => { closeFree(); document.getElementById('home').hidden = false; };
+document.getElementById('freeSnd').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  free.snd = b.dataset.s;
+  for (const x of document.querySelectorAll('#freeSnd button')) x.setAttribute('aria-pressed', x === b);
+};
 
 // ---- Botones ----
 const $ = id => document.getElementById(id);
@@ -5166,9 +5315,17 @@ $('cpGo').onclick = async () => {
   } catch (e) { toast(e.message === 'big' ? 'This song is too long to publish' : 'Couldn\'t publish. Check your connection and try again.'); }
   btn.disabled = false; btn.textContent = 'Publish';
 };
-$('hCom').onclick = () => { boot(); openCommunity(); };
-$('comClose').onclick = () => { $('comSheet').hidden = true; };
-closeOnBackdrop('comSheet');
+// Jugar tiene dos pestañas: las demos (carrusel) y lo que publicó la gente
+function songsTab(t) {
+  const com = t === 'com';
+  $('tabDemos').setAttribute('aria-pressed', !com); $('tabCom').setAttribute('aria-pressed', com);
+  $('carousel').hidden = com; $('songsHint').hidden = com; $('comPane').hidden = !com;
+  if (com) { clearTimeout(previewTimer); stopPreview(); openCommunity(); }
+  else { centerIdx = -1; requestAnimationFrame(onCarousel); }
+}
+$('tabDemos').onclick = () => songsTab('demos');
+$('tabCom').onclick = () => songsTab('com');
+$('hFree').onclick = () => { boot(); openFree(); };
 $('shLevel').onclick = () => { $('shareSheet').hidden = true; $('vSong').value = songTitle(); $('vLevel').onclick(); };
 $('rClose').onclick = () => $('rMenu').onclick();
 $('pickHelp').onclick = () => { if (pickLayer != null) { $('pickSheet').hidden = true; showTut(LAYERS[pickLayer].id, () => { $('pickSheet').hidden = false; }); } };

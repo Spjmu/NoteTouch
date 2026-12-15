@@ -1,6 +1,10 @@
 # NoteTouch versions
 
 
+## v0.22.0 (v67): Freestyle, and Community moves into Play (December 15, 2026)
+- Home now shows Play, Create and Freestyle. The Community card is gone from home: Play has two tabs, Demos (the songs carousel) and Community (songs players published). Publishing from Create > Share stays as it was.
+- Freestyle: the whole screen is an instrument. Left to right the note goes up through one octave; there are three bands, and each band from top to bottom is one octave lower. The sound is continuous, so sliding glides the pitch. Dots mark the natural notes (C D E F G A B, without names); near a dot the pitch locks to that exact note, and further away it slides freely. Several fingers play at once. Touching makes a ripple, each finger leaves a colored trail, and the dots light up as you pass. Sound: Cello or Synth.
+
 ## v0.21.0 (v66): copying and moving bars is animated (December 15, 2026)
 - Copy or Cut now lifts the bars off the timeline as a card with a shadow. A cut piece rises from where it was; a copy peels off the original and floats to the next free spot.
 - While you drag, the card follows your finger, and the bars after the drop spot slide right to open a gap with the bar number where it will land. A copy keeps its original marked with a dashed outline ("original"); a cut leaves a dashed line where it came from ("was here").
