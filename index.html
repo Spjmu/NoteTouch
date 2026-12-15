@@ -259,6 +259,8 @@
   #timeline #rangeMenu button.plain { background:#fff; }
   #timeline #rangeMenu button.danger { background:#fff; color:var(--tom); }
   #timeline #rangeMenu button[hidden] { display:none; }
+  #timeline #mini.thump { animation: thump .28s ease-out; }
+  @keyframes thump { 0% { transform:translateY(0); } 30% { transform:translateY(3px) scaleY(0.97); } 65% { transform:translateY(-1px); } 100% { transform:none; } }
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -618,7 +620,7 @@
   <button id="hCreate" class="card"><b>Create</b><span>Compose by playing and share your song</span></button>
   <button id="hCom" class="card com"><b>Community</b><span>Play songs other players made</span></button>
   <p class="homeHint">On iPhone, make sure the silent switch is off.</p>
-  <small id="appVer" class="ver">v65 · Cello, pizzicato, bass, slap and pop: FluidR3 GM · Piano: Salamander Grand Piano (A. Holm) · CC BY 3.0</small>
+  <small id="appVer" class="ver">v66 · Cello, pizzicato, bass, slap and pop: FluidR3 GM · Piano: Salamander Grand Piano (A. Holm) · CC BY 3.0</small>
 </div>
 
 <div id="songs" hidden>
@@ -2310,7 +2312,7 @@ document.getElementById('undo').onclick = () => {
   notes = JSON.parse(h.n).map(n => ({ ...n, rec: false }));
   clips = h.c.slice();
   // si tenías un pedazo cortado en la mano, Deshacer lo devuelve a su sitio y lo suelta
-  if (rng.piece && rng.piece.cut) { rng.piece = null; rangeUI(); }
+  if (rng.piece && rng.piece.cut) { rng.drop = { t0: performance.now(), T: rng.from * BAR, len: rng.piece.len }; rng.piece = null; rangeUI(); }
   if (h.b && h.b !== songBpm) { useTempo(h.b); updateTempoUI(); }
   sel = null; voiceSel = null; selClip = null; updateButtons();
 };
@@ -3168,7 +3170,9 @@ let BAR = 4 * BEAT; // un compás de 4 tiempos; cambia con el tempo de la canci�
 const loop = { on: false, a: 0, b: 2 * BAR };
 // selección de compases (ver "Copiar, cortar y mover compases" más abajo)
 const HOLD_MS = 480;
-const rng = { on: false, a: 0, b: 4, drag: null, piece: null, at: 0, x0: 0, moved: false };
+const rng = { on: false, a: 0, b: 4, drag: null, piece: null, at: 0, x0: 0, moved: false,
+  // animación: pT = dónde se dibuja el pedazo, lift = qué tan levantado, gT/gW = hueco que se abre, drop = el "pum"
+  pT: 0, lift: 0, gT: 0, gW: 0, grab: 0, fx: 0, drop: null, from: 0, animT: 0 };
 const mini = document.getElementById('mini'), mg = mini.getContext('2d');
 let MW = 0, MH = 0;
 function resizeMini() {
@@ -3234,6 +3238,9 @@ function checkLoop() {
 
 function drawMini() {
   if (!MW) resizeMini();
+  if (rng.on) rangeAnim();
+  // con un pedazo en la mano, lo que está desde el hueco se corre a la derecha (solo en el dibujo)
+  const shAt = t => rng.on && rng.gW > 0.001 && t >= rng.gT - 1e-6 ? rng.gW : 0;
   mg.clearRect(0, 0, MW, MH);
   mg.fillStyle = '#FFFFFF'; mg.fillRect(0, 0, MW, MH);
   const total = miniTotal();
@@ -3250,14 +3257,15 @@ function drawMini() {
     const L = toyLayer(LAYERS[n.layer]);
     mg.globalAlpha = mix[n.layer].mute ? 0.15 : 0.85;
     mg.fillStyle = L.color;
-    if (n.hit) { mg.fillRect(miniX(n.pts[0].t), MH - 5 - n.pts[0].b, 1.5, 2); continue; }
+    const d = shAt(n.pts[0].t);
+    if (n.hit) { mg.fillRect(miniX(n.pts[0].t + d), MH - 5 - n.pts[0].b, 1.5, 2); continue; }
     const y = 3 + (n.pts[0].b / (NB - 1)) * (MH - 12);
-    mg.fillRect(miniX(n.pts[0].t), y, Math.max(1.5, miniX(n.end ?? songTime) - miniX(n.pts[0].t)), 2);
+    mg.fillRect(miniX(n.pts[0].t + d), y, Math.max(1.5, miniX((n.end ?? songTime) + d) - miniX(n.pts[0].t + d)), 2);
   }
   // voz
   const VL = LAYERS.find(L => L.voice), vi = LAYERS.indexOf(VL);
   mg.globalAlpha = mix[vi].mute ? 0.15 : 0.7; mg.fillStyle = toyLayer(VL).color;
-  for (const c of clips) mg.fillRect(miniX(c.t), MH - 4, Math.max(1.5, miniX(c.t + c.dur) - miniX(c.t)), 3);
+  for (const c of clips) { const d = shAt(c.t); mg.fillRect(miniX(c.t + d), MH - 4, Math.max(1.5, miniX(c.t + c.dur + d) - miniX(c.t + d)), 3); }
   mg.globalAlpha = 1;
   // parte visible en el lienzo
   const v0 = songTime - (W * PLAYHEAD) / PPS, v1 = songTime + (W * (1 - PLAYHEAD)) / PPS;
@@ -3318,21 +3326,27 @@ function enterRange(t) {
 }
 function exitRange() {
   if (!rng.on) return;
-  rng.on = false; rng.piece = null; rng.drag = null;
+  rng.on = false; rng.piece = null; rng.drag = null; rng.drop = null;
   tl.classList.remove('big'); rmEl.hidden = true; window.dispatchEvent(new Event('resize'));
 }
 function rangeUI() {
   const txt = document.getElementById('rmTxt'), p = rng.piece;
   for (const id of ['rmCopy', 'rmCut', 'rmDel']) document.getElementById(id).hidden = !!p;
   document.getElementById('rmDone').textContent = p ? 'Cancel' : 'Done';
-  if (p) txt.textContent = p.pasted ? 'Pasted at bar ' + (p.doneAt + 1) + '. Drag again for another copy.' : 'Drag the ' + p.bars + ' bars to where you want them and let go.';
+  if (p && rng.drag === 'piece') txt.textContent = 'Let go to paste at bar ' + (rng.at + 1) + '.';
+  else if (p) txt.textContent = p.pasted ? 'Pasted at bar ' + (p.doneAt + 1) + '. Drag again for another copy.' : 'Drag the ' + p.bars + ' bars to where you want them and let go.';
   else txt.textContent = 'Bars ' + (rng.a + 1) + ' to ' + rng.b;
   if (p && p.pasted) document.getElementById('rmDone').textContent = 'Done';
 }
 const barAt = x => miniT(x) / BAR;
 function rangeDown(x) {
   rng.x0 = x; rng.moved = false;
-  if (rng.piece) { rng.drag = 'piece'; rangeMove(x); return; }
+  if (rng.piece) {
+    // si tocas el pedazo lo agarras de ahí; si tocas en otro lado, salta a tu dedo
+    const ft = miniT(x), L = rng.piece.len;
+    rng.grab = ft >= rng.pT && ft <= rng.pT + L ? ft - rng.pT : L / 2;
+    rng.drag = 'piece'; rng.fx = x; rangeMove(x); return;
+  }
   const xa = miniX(rng.a * BAR), xb = miniX(rng.b * BAR);
   if (Math.abs(x - xb) < 16) rng.drag = 'b';
   else if (Math.abs(x - xa) < 16) rng.drag = 'a';
@@ -3348,32 +3362,43 @@ function rangeMove(x) {
     rng.a = Math.max(0, Math.min(s, e)); rng.b = Math.max(s, e) + 1;
   } else if (rng.drag === 'piece') {
     // el pedazo cae en múltiplos de su largo: 4 compases → 0, 4, 8…
-    const n = rng.piece.bars, c = barAt(x) - n / 2;
+    const n = rng.piece.bars, c = barAt(x) - rng.grab / BAR, prev = rng.at;
+    rng.fx = x;
     rng.at = Math.max(0, Math.round(c / n) * n);
+    if (rng.at !== prev) { buzz(4); rangeUI(); }
   }
   if (rng.drag !== 'piece') rangeUI();
 }
 function rangeUp() {
   const d = rng.drag; rng.drag = null;
   if (d === 'piece' && rng.moved) pastePiece();
+  else if (d === 'piece') rangeUI();
 }
 function takePiece(cut) {
   if (rec || live.size || rings.size) return;
   stopPlaying();
   const A = rng.a * BAR, B = rng.b * BAR, pc = extractBars(A, B);
   if (!pc.notes.length && !pc.clips.length) { toast('Those bars are empty. Pick bars with music.'); return; }
-  rng.piece = pc; rng.piece.cut = cut;
+  rng.piece = pc; rng.piece.cut = cut; rng.from = rng.a; rng.drop = null;
   if (cut) { pushHistory(); removeBars(A, B); afterEdit(); rng.at = rng.a; }
   else rng.at = Math.ceil(rng.b / rng.piece.bars) * rng.piece.bars;
-  rangeUI();
+  // sale de su lugar y se levanta; al cortar, el hueco queda abierto donde estaba
+  rng.pT = A; rng.lift = 0; rng.gT = cut ? A : rng.at * BAR; rng.gW = cut ? pc.len : 0;
+  buzz(10); rangeUI();
 }
 function pastePiece() {
   const p = rng.piece, T = rng.at * BAR;
   if (pieceEnd(T, p) > MAX_SONG + 0.01) { toast('Songs can be up to ' + fmtLen(MAX_SONG) + '. It does not fit there.'); return; }
   stopPlaying(); pushHistory(); insertPiece(T, p); afterEdit();
   rng.a = rng.at; rng.b = rng.at + p.bars;
+  // "pum": ya quedó en la canción, así que el hueco del dibujo se cierra de una
+  rng.drop = { t0: performance.now(), T, len: p.len }; rng.gW = 0; rng.lift = 0; rng.pT = T;
+  buzz(25); mini.classList.remove('thump'); void mini.offsetWidth; mini.classList.add('thump');
   if (p.cut) { rng.piece = null; toast('Moved to bar ' + (rng.a + 1)); }
-  else { p.pasted = true; p.doneAt = rng.at; }
+  else {
+    // la copia vuelve a levantarse y espera en el siguiente lugar, lista para otra
+    p.pasted = true; p.doneAt = rng.at; rng.at += p.bars; rng.gT = rng.at * BAR;
+  }
   rangeUI();
 }
 function afterEdit() { sel = null; voiceSel = null; selClip = null; updateButtons(); scheduleSave(); }
@@ -3392,23 +3417,78 @@ document.getElementById('rmDone').onclick = () => {
   exitRange();
 };
 document.getElementById('partBtn').onclick = () => { document.getElementById('more').hidden = true; enterRange(songTime); };
+const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
+// mueve todo poco a poco hacia donde debe estar (más rápido mientras arrastras)
+function rangeAnim() {
+  const tn = performance.now(), dt = Math.min(0.05, (tn - (rng.animT || tn)) / 1000); rng.animT = tn;
+  const ease = (v, to, rate) => v + (to - v) * (1 - Math.exp(-rate * dt));
+  if (rng.drop && tn - rng.drop.t0 > 520) rng.drop = null;
+  const p = rng.piece;
+  if (!p) { rng.gW = 0; rng.lift = 0; return; }
+  const settling = rng.drop && tn - rng.drop.t0 < 260; // justo después del pum, el pedazo se queda quieto
+  const target = rng.drag === 'piece' ? Math.max(0, miniT(rng.fx) - rng.grab) : rng.at * BAR;
+  if (!settling) {
+    rng.pT = ease(rng.pT, target, rng.drag === 'piece' ? 28 : 12);
+    rng.lift = ease(rng.lift, 1, 14);
+    rng.gT = ease(rng.gT, rng.at * BAR, 16);
+    rng.gW = ease(rng.gW, p.len, 12);
+  }
+}
+// el pedazo levantado: sombra abajo, tarjeta encima con sus notas
+function drawPiece() {
+  const p = rng.piece, L = rng.lift, ink = '#16131C', blue = '#2D5BFF';
+  // de dónde salió: la copia deja el original marcado; el corte, una raya donde estaba
+  const fromT = rng.from * BAR;
+  if (!p.cut) {
+    const fx0 = miniX(fromT + (fromT >= rng.gT - 1e-6 ? rng.gW : 0)), fx1 = miniX(fromT + p.len + (fromT >= rng.gT - 1e-6 ? rng.gW : 0));
+    mg.strokeStyle = 'rgba(22,19,28,0.55)'; mg.lineWidth = 1.5; mg.setLineDash([3, 3]); mg.strokeRect(fx0 + 1, 2, fx1 - fx0 - 2, MH - 4); mg.setLineDash([]);
+    mg.fillStyle = 'rgba(22,19,28,0.6)'; mg.font = '700 9px Rubik, sans-serif'; mg.fillText('original', fx0 + 4, MH - 6);
+  } else if (Math.abs(rng.at * BAR - fromT) > 1e-6 || rng.drag === 'piece') {
+    const fx = miniX(fromT + (fromT > rng.gT + 1e-6 ? rng.gW : 0));
+    mg.strokeStyle = 'rgba(22,19,28,0.55)'; mg.lineWidth = 1.5; mg.setLineDash([3, 3]);
+    mg.beginPath(); mg.moveTo(fx, 2); mg.lineTo(fx, MH - 2); mg.stroke(); mg.setLineDash([]);
+    mg.fillStyle = 'rgba(22,19,28,0.6)'; mg.font = '700 9px Rubik, sans-serif'; mg.fillText('was here', fx + 3, MH - 6);
+  }
+  // el hueco donde va a caer
+  if (rng.gW > 0.01) {
+    const g0 = miniX(rng.gT), g1 = miniX(rng.gT + rng.gW);
+    mg.fillStyle = 'rgba(45,91,255,0.10)'; mg.fillRect(g0, 0, g1 - g0, MH);
+    mg.strokeStyle = blue; mg.lineWidth = 2; mg.setLineDash([5, 4]); mg.strokeRect(g0 + 1, 1, g1 - g0 - 2, MH - 2); mg.setLineDash([]);
+    if (rng.drag === 'piece') { mg.fillStyle = blue; mg.font = '800 10px Rubik, sans-serif'; mg.fillText('bar ' + (rng.at + 1), g0 + 4, MH - 6); }
+  }
+  const x0 = miniX(rng.pT), x1 = miniX(rng.pT + p.len), up = 5 * L, grow = 2 * L;
+  const y0 = 6 - up, h = MH - 14;
+  // sombra
+  mg.fillStyle = 'rgba(22,19,28,' + (0.22 * L).toFixed(3) + ')';
+  mg.beginPath(); mg.roundRect ? mg.roundRect(x0 + 2, 10 + up * 0.4, x1 - x0, h, 6) : mg.rect(x0 + 2, 10, x1 - x0, h); mg.fill();
+  // tarjeta
+  mg.beginPath(); mg.roundRect ? mg.roundRect(x0 - grow, y0 - grow, x1 - x0 + 2 * grow, h + 2 * grow, 6) : mg.rect(x0, y0, x1 - x0, h);
+  mg.fillStyle = 'rgba(232,239,255,0.95)'; mg.fill(); mg.lineWidth = 2.5; mg.strokeStyle = blue; mg.stroke();
+  mg.save(); mg.clip();
+  mg.globalAlpha = 0.95;
+  for (const n of p.notes) {
+    mg.fillStyle = toyLayer(LAYERS[n.layer]).color;
+    const y = y0 + 6 + (n.pts[0].b / (NB - 1)) * (h - 14), xs = miniX(rng.pT + n.pts[0].t);
+    mg.fillRect(xs, y, Math.max(2, miniX(rng.pT + (n.end ?? n.pts[0].t)) - xs), 2.5);
+  }
+  mg.globalAlpha = 1; mg.restore();
+  // agarradera en el medio
+  const cx = (x0 + x1) / 2;
+  mg.fillStyle = blue; for (const dx of [-5, 0, 5]) mg.fillRect(cx + dx - 1, y0 + h - 7, 2, 4);
+}
+// el "pum" al pegar: destello y un anillo que se abre
+function drawDrop() {
+  const d = rng.drop; if (!d) return;
+  const e = Math.min(1, (performance.now() - d.t0) / 520), x0 = miniX(d.T), x1 = miniX(d.T + d.len), r = 2 + 10 * e;
+  mg.fillStyle = 'rgba(255,201,40,' + (0.55 * (1 - e)).toFixed(3) + ')'; mg.fillRect(x0, 0, x1 - x0, MH);
+  mg.strokeStyle = 'rgba(45,91,255,' + (1 - e).toFixed(3) + ')'; mg.lineWidth = 3 * (1 - e) + 1;
+  mg.beginPath(); mg.roundRect ? mg.roundRect(x0 - r, -r + 2, x1 - x0 + 2 * r, MH + 2 * r - 4, 8) : mg.rect(x0 - r, -r, x1 - x0 + 2 * r, MH + 2 * r); mg.stroke();
+}
 function drawRange() {
   const ink = '#16131C';
-  if (rng.piece) {
-    const x0 = miniX(rng.at * BAR), x1 = miniX(rng.at * BAR + rng.piece.len);
-    mg.fillStyle = 'rgba(45,91,255,0.22)'; mg.fillRect(x0, 0, x1 - x0, MH);
-    mg.strokeStyle = '#2D5BFF'; mg.lineWidth = 2; mg.setLineDash([5, 4]); mg.strokeRect(x0 + 1, 1, x1 - x0 - 2, MH - 2); mg.setLineDash([]);
-    mg.fillStyle = '#2D5BFF'; mg.fillRect(x0 - 2, 0, 4, MH);
-    // miniatura de las notas del pedazo
-    mg.globalAlpha = 0.9;
-    for (const n of rng.piece.notes) {
-      mg.fillStyle = toyLayer(LAYERS[n.layer]).color;
-      const y = 14 + (n.pts[0].b / (NB - 1)) * (MH - 24), xs = miniX(rng.at * BAR + n.pts[0].t);
-      mg.fillRect(xs, y, Math.max(2, miniX(rng.at * BAR + (n.end ?? n.pts[0].t)) - xs), 2.5);
-    }
-    mg.globalAlpha = 1;
-    return;
-  }
+  drawDrop();
+  if (rng.piece) { drawPiece(); return; }
+  if (rng.drop) return;
   const a = miniX(rng.a * BAR), b = miniX(rng.b * BAR);
   mg.fillStyle = 'rgba(255,201,40,0.35)'; mg.fillRect(a, 0, b - a, MH);
   mg.fillStyle = ink; mg.fillRect(a - 1.5, 0, 3, MH); mg.fillRect(b - 1.5, 0, 3, MH);

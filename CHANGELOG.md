@@ -1,6 +1,11 @@
 # NoteTouch versions
 
 
+## v0.21.0 (v66): copying and moving bars is animated (December 15, 2026)
+- Copy or Cut now lifts the bars off the timeline as a card with a shadow. A cut piece rises from where it was; a copy peels off the original and floats to the next free spot.
+- While you drag, the card follows your finger, and the bars after the drop spot slide right to open a gap with the bar number where it will land. A copy keeps its original marked with a dashed outline ("original"); a cut leaves a dashed line where it came from ("was here").
+- Letting go drops it with a flash and a small bounce of the timeline (and a short vibration on phones that support it). After pasting a copy, the card lifts again and waits at the next spot for another copy. Cancel on a cut flashes the bars back into place.
+
 ## v0.20.0 (v65): notes stay under your finger after copying bars (December 15, 2026)
 - Fix: after using Copy or move bars and tapping Done, the instrument lanes were measured while the timeline was still shrinking back. Notes were then drawn and touched in slightly different places, so dragging a note in pause could play a new note instead of moving it. The lanes are now measured again every time their size changes, and the timeline no longer animates its height.
 
