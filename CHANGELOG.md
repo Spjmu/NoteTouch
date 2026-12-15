@@ -1,6 +1,10 @@
 # NoteTouch versions
 
 
+## v0.18.0 (v63): delete the whole song (December 15, 2026)
+- Create: More has a new "Delete the whole song" option. After you confirm, every instrument, your recorded voice and the parts are deleted, the loop turns off and the tempo goes back to 100, so you start fresh. Undo brings it all back, tempo and parts included.
+- It only touches the song on your phone: songs you already published to the community stay as they are.
+
 ## v0.17.0 (v62): song parts you can copy and move (December 15, 2026)
 - Create: the song still starts as one tape. Hold the timeline at the bottom (or tap More > Repeat a part) to open "This part": it picks 4 or 8 bars around that point, or your loop if it is on there. Copy this part puts a copy right after it.
 - After the first copy, a thin strip of blocks (A, B, C…) appears at the top. A copy keeps its letter, so you can see the song's shape (A A B A). Tap a block to jump to it and loop it while you edit; drag it sideways to change the order; hold it to copy or delete it.

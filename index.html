@@ -520,6 +520,7 @@
     <button id="mixBtn" class="optRow"><svg viewBox="0 0 24 24"><path d="M6 3h2v6h2v2H4V9h2zm1 10h0v8H7zM6 13h2v8H6zm5-10h2v10h2v2H9v-2h2zm0 14h2v4h-2zm5-14h2v2h2v2h-6V5h2zm0 6h2v10h-2z"/></svg><span>Instrument mix</span></button>
     <button id="helpBtn" class="optRow"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 17h-2v-2h2zm2.1-7.7-.9.9c-.7.7-1.2 1.3-1.2 2.8h-2v-.5c0-1.1.4-2.1 1.2-2.8l1.2-1.3a1.9 1.9 0 0 0 .6-1.4 2 2 0 0 0-4 0H8a4 4 0 0 1 8 0c0 .9-.4 1.7-.9 2.3z"/></svg><span>How do I play this instrument?</span></button>
     <button id="clearAll" class="optRow danger"><svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg><span>Clear this whole instrument</span></button>
+    <button id="clearSong" class="optRow danger"><svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg><span>Delete the whole song<small class="optSub">Every instrument, voice, part and the tempo. Undo brings it back.</small></span></button>
   </div>
 </div>
 
@@ -631,7 +632,7 @@
   <button id="hCreate" class="card"><b>Create</b><span>Compose by playing and share your song</span></button>
   <button id="hCom" class="card com"><b>Community</b><span>Play songs other players made</span></button>
   <p class="homeHint">On iPhone, make sure the silent switch is off.</p>
-  <small id="appVer" class="ver">v62 · Cello, pizzicato, bass, slap and pop: FluidR3 GM · Piano: Salamander Grand Piano (A. Holm) · CC BY 3.0</small>
+  <small id="appVer" class="ver">v63 · Cello, pizzicato, bass, slap and pop: FluidR3 GM · Piano: Salamander Grand Piano (A. Holm) · CC BY 3.0</small>
 </div>
 
 <div id="songs" hidden>
@@ -2219,6 +2220,7 @@ function updateButtons() {
   document.getElementById('undo').disabled = history.length === 0;
   document.getElementById('clear').disabled = !(sel || (isVoice(cur) && (voiceSel || selClip)));
   document.getElementById('clearAll').disabled = isVoice(cur) ? !clips.length : !notes.some(n => n.layer === cur);
+  document.getElementById('clearSong').disabled = !hasContent() && !blocks && songBpm === BPM;
   updateVoiceUI();
   scheduleSave();
 }
@@ -2335,8 +2337,19 @@ document.getElementById('clear').onclick = () => {
 
 // Borrar todo: pide confirmación (y aun así se puede recuperar con Deshacer)
 const confirmEl = document.getElementById('confirm');
+let confirmSong = false; // el diálogo de confirmación sirve para borrar un instrumento o la canción entera
+document.getElementById('clearSong').onclick = () => {
+  if ((!hasContent() && !blocks && songBpm === BPM) || live.size || rec) return;
+  if (running) stopRun();
+  confirmSong = true;
+  document.getElementById('more').hidden = true;
+  document.getElementById('cTitle').textContent = 'Delete the whole song?';
+  document.getElementById('cText').textContent = 'All instruments, your recorded voice and the parts will be deleted, and the tempo goes back to 100. Undo brings it all back.';
+  confirmEl.hidden = false;
+};
 document.getElementById('clearAll').onclick = () => {
   if ((isVoice(cur) ? !clips.length : !notes.some(n => n.layer === cur)) || live.size) return;
+  confirmSong = false;
   if (running) stopRun();
   const name = LAYERS[cur].name;
   document.getElementById('cTitle').textContent = 'Clear the whole ' + name.toLowerCase() + '?';
@@ -2349,6 +2362,17 @@ document.getElementById('cYes').onclick = () => {
   confirmEl.hidden = true;
   pushHistory();
   stopPlaying();
+  if (confirmSong) {
+    // canción nueva: sin notas, sin voz, sin bloques, tempo 100, desde el inicio (Deshacer lo recupera todo)
+    confirmSong = false;
+    notes = []; clips = []; blocks = null; renderBlocks();
+    useTempo(BPM); updateTempoUI();
+    loop.on = false; document.getElementById('loopBtn').setAttribute('aria-pressed', false);
+    songTime = 0; atEnd = false;
+    sel = null; voiceSel = null; selClip = null; updateButtons();
+    toast('Song deleted. Undo brings it back.');
+    return;
+  }
   if (isVoice(cur)) clips = [];
   else notes = notes.filter(n => n.layer !== cur);
   sel = null; voiceSel = null; updateButtons();
