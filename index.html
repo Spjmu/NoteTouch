@@ -3174,7 +3174,7 @@ function resizeMini() {
   mini.width = MW * dpr; mini.height = MH * dpr; mg.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 window.addEventListener('resize', resizeMini); resizeMini();
-const miniTotal = () => Math.max(8, songEnd(), loop.on ? loop.b : 0, songTime + 1, rng.piece ? songEnd() + rng.piece.len + 4 * BAR : 0) + 1;
+const miniTotal = () => Math.max(8, songEnd(), loop.on ? loop.b : 0, songTime + 1, rng.on ? Math.max(rng.b * BAR + BAR, rng.piece ? songEnd() + rng.piece.len + 4 * BAR : 0) : 0) + 1;
 const miniX = t => 4 + t / miniTotal() * (MW - 8);
 const miniT = x => Math.max(0, (x - 4) / (MW - 8) * miniTotal());
 
