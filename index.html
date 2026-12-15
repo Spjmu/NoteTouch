@@ -258,6 +258,7 @@
   #timeline #rangeMenu button { width:auto; flex:0 0 auto; height:36px; padding:0 12px; border-radius:18px; border:2.5px solid var(--ink); background:var(--sun); color:var(--ink); font:800 13px Rubik, sans-serif; }
   #timeline #rangeMenu button.plain { background:#fff; }
   #timeline #rangeMenu button.danger { background:#fff; color:var(--tom); }
+  #timeline #rangeMenu button[hidden] { display:none; }
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -516,7 +517,7 @@
     <button id="mixBtn" class="optRow"><svg viewBox="0 0 24 24"><path d="M6 3h2v6h2v2H4V9h2zm1 10h0v8H7zM6 13h2v8H6zm5-10h2v10h2v2H9v-2h2zm0 14h2v4h-2zm5-14h2v2h2v2h-6V5h2zm0 6h2v10h-2z"/></svg><span>Instrument mix</span></button>
     <button id="helpBtn" class="optRow"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 17h-2v-2h2zm2.1-7.7-.9.9c-.7.7-1.2 1.3-1.2 2.8h-2v-.5c0-1.1.4-2.1 1.2-2.8l1.2-1.3a1.9 1.9 0 0 0 .6-1.4 2 2 0 0 0-4 0H8a4 4 0 0 1 8 0c0 .9-.4 1.7-.9 2.3z"/></svg><span>How do I play this instrument?</span></button>
     <button id="clearAll" class="optRow danger"><svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg><span>Clear this whole instrument</span></button>
-    <button id="clearSong" class="optRow danger"><svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg><span>Delete the whole song<small class="optSub">Every instrument, voice, part and the tempo. Undo brings it back.</small></span></button>
+    <button id="clearSong" class="optRow danger"><svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg><span>Delete the whole song<small class="optSub">Every instrument, your voice and the tempo. Undo brings it back.</small></span></button>
   </div>
 </div>
 
@@ -3355,8 +3356,9 @@ function rangeUp() {
 function takePiece(cut) {
   if (rec || live.size || rings.size) return;
   stopPlaying();
-  const A = rng.a * BAR, B = rng.b * BAR;
-  rng.piece = extractBars(A, B); rng.piece.cut = cut;
+  const A = rng.a * BAR, B = rng.b * BAR, pc = extractBars(A, B);
+  if (!pc.notes.length && !pc.clips.length) { toast('Those bars are empty. Pick bars with music.'); return; }
+  rng.piece = pc; rng.piece.cut = cut;
   if (cut) { pushHistory(); removeBars(A, B); afterEdit(); rng.at = rng.a; }
   else rng.at = Math.ceil(rng.b / rng.piece.bars) * rng.piece.bars;
   rangeUI();
