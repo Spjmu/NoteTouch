@@ -1,6 +1,11 @@
 # NoteTouch versions
 
 
+## v0.15.1 (v60): no more stuck slow motion (December 15, 2026)
+- The game and playback follow the phone's sound clock. If the phone gets overloaded (for example, tapping a lot of notes very fast) that clock can fall behind and everything moved in slow motion until you restarted the app. Now NoteTouch notices when the sound clock runs under 80% of real time for 2 seconds, restarts the sound on your next tap (or after a second if you don't tap) and the song continues from the same point at normal speed.
+- Play: if the phone never reports that a finger lifted, that finger's sound is released when the same finger comes down again, instead of staying on silently in the background.
+- Play: hit sparks are capped, so very fast tapping doesn't pile them up.
+
 ## v0.15.0 (v59): songs up to 2 minutes (December 15, 2026)
 - Create: the clock shows how long your song is out of the 2:00 limit (for example 0:45 / 2:00) and turns red in the last 15 seconds.
 - Recording notes or voice stops by itself at 2:00, and new notes can't start past it.

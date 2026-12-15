@@ -595,7 +595,7 @@
   <button id="hCreate" class="card"><b>Create</b><span>Compose by playing and share your song</span></button>
   <button id="hCom" class="card com"><b>Community</b><span>Play songs other players made</span></button>
   <p class="homeHint">On iPhone, make sure the silent switch is off.</p>
-  <small id="appVer" class="ver">v59 · Cello, pizzicato, bass, slap and pop: FluidR3 GM · Piano: Salamander Grand Piano (A. Holm) · CC BY 3.0</small>
+  <small id="appVer" class="ver">v60 · Cello, pizzicato, bass, slap and pop: FluidR3 GM · Piano: Salamander Grand Piano (A. Holm) · CC BY 3.0</small>
 </div>
 
 <div id="songs" hidden>
@@ -2281,6 +2281,7 @@ function playStep() {
 
 function tick() {
   if (fastRendering) { requestAnimationFrame(tick); return; }
+  watchAudioClock();
   if (running) {
     songTime = now();
     // Metrónomo: programa los golpes de los próximos 150 ms
@@ -3246,7 +3247,46 @@ document.getElementById('resume').addEventListener('click', () => {
   document.getElementById('resume').hidden = true;
 });
 // se ejecuta antes que cualquier otro toque, para que play, notas y botones ya encuentren el sonido activo
-['pointerdown', 'touchend', 'click'].forEach(ev => document.addEventListener(ev, () => { if (ac && ac.state !== 'running') unlockAudio(); }, true));
+['pointerdown', 'touchend', 'click'].forEach(ev => document.addEventListener(ev, () => { if (clockWatch.pending) restartSound(); if (ac && ac.state !== 'running') unlockAudio(); }, true));
+// Vigía del reloj del sonido. El juego y la reproducción avanzan con el reloj del sonido (ac.currentTime).
+// Si el celular se satura (por ejemplo, tocando muchísimas notas muy rápido) ese reloj puede quedar andando
+// más lento que el tiempo real, y todo se ve en cámara lenta hasta reiniciar la app. Si el reloj va a menos
+// del 80 % del tiempo real durante 2 s seguidos, se rehace el sonido (en el siguiente toque, o al segundo si
+// no tocas) y la canción sigue desde el mismo punto, a velocidad normal.
+const CLOCK_WIN = 1.0, CLOCK_SLOW = 0.8, CLOCK_STRIKES = 2;
+const clockWatch = { w0: 0, a0: 0, last: 0, slow: 0, pending: 0 };
+function clockWatchable() {
+  if (!ac || !running || rec || fastRendering || vState || ac.state !== 'running' || document.hidden || counting()) return false;
+  return game.active ? !game.done && !game.paused : !game.preview && live.size === 0 && rings.size === 0;
+}
+function watchAudioClock() {
+  const w = performance.now() / 1000, gap = w - clockWatch.last;
+  clockWatch.last = w;
+  if (!clockWatchable() || gap > 0.5) { clockWatch.w0 = w; clockWatch.a0 = ac ? ac.currentTime : 0; if (!clockWatchable()) { clockWatch.slow = 0; clockWatch.pending = 0; } return; }
+  if (clockWatch.pending) { if (w - clockWatch.pending > 1) restartSound(); return; }
+  const dw = w - clockWatch.w0;
+  if (dw < CLOCK_WIN) return;
+  const rate = (ac.currentTime - clockWatch.a0) / dw;
+  clockWatch.slow = rate < CLOCK_SLOW ? clockWatch.slow + 1 : 0;
+  clockWatch.w0 = w; clockWatch.a0 = ac.currentTime;
+  if (clockWatch.slow >= CLOCK_STRIKES) { clockWatch.slow = 0; clockWatch.pending = w; }
+}
+function restartSound() {
+  clockWatch.pending = 0;
+  if (!ac || !running) return;
+  const t = now();
+  // lo que estaba sonando era del sonido viejo: se suelta todo (los dedos vuelven a sonar al tocar de nuevo)
+  stopPlaying();
+  if (game.active) {
+    game.holds.clear(); Bass.ringing.clear();
+    for (const n of game.pn) if (n.g) n.g.voice = null;
+    game.ringing = [];
+  }
+  rebuildAudio();
+  // la canción sigue desde el mismo punto con el reloj nuevo
+  songTime = t; runSong0 = t; runCtx0 = ac.currentTime; lastRelease = runCtx0;
+  clockWatch.w0 = performance.now() / 1000; clockWatch.a0 = ac.currentTime; clockWatch.slow = 0;
+}
 function stopAll() {
   if (vState) cancelVideo();
   if (running) stopRun();
@@ -4127,12 +4167,16 @@ function hitFx(li, force) {
     const a = Math.random() * Math.PI * 2, v = (120 + 380 * Math.random()) * (0.6 + force);
     game.parts.push({ x: px, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 80, t0, life: 380 + 260 * Math.random(), r: 2 + 3 * Math.random() * (0.6 + force), c: Math.random() < 0.3 ? '#ffffff' : col });
   }
+  if (game.parts.length > 160) game.parts.splice(0, game.parts.length - 160); // tocando muy rápido no se acumulan chispas sin fin
   const fi = Math.round(li); if (game.flash[fi] != null) game.flash[fi] = Math.max(game.flash[fi], 0.6 + 0.6 * force);
   game.lineFlash = Math.max(game.lineFlash || 0, force);
   if (force >= 0.95) game.shake = Math.max(game.shake || 0, 3);
 }
 function gameDown(e) {
   if (!running || game.done || game.paused) return;
+  // si el celular no avisó que ese dedo se levantó, se suelta antes (así no queda sonando escondido)
+  const prevH = game.holds.get(e.pointerId);
+  if (prevH) { if (!prevH.bass) Hand.up(prevH); game.holds.delete(e.pointerId); }
   const y = localY(e), x = localX(e), id = LAYERS[game.layer].id;
   // cello: a la derecha está el arco (igual que en Crear)
   if (game.bowNeed && isBowTouch(x)) { Bow.down(game.arm, e.pointerId, x, y); return; }
