@@ -1,6 +1,13 @@
 # NoteTouch versions
 
 
+## v0.14.0 (v56): community songs (December 15, 2026)
+- Create: Share has a new option, "Publish to the community". You give the song a name and your artist name, and anyone who opens NoteTouch can find it and play it.
+- Home has a new Community card with the published songs, newest first. Tapping one opens it in Play with the usual instrument and level picker.
+- Each published song has its own link, so a challenge from a community song opens that same song.
+- Limits: one publish per minute from the same phone, the same song can't be published twice, names up to 40 characters, and very long songs are refused. Voice recordings are never published.
+- Songs are stored in Firebase (Firestore). Removing a song is done from the Firebase console; nobody can edit or delete songs from the app.
+
 ## v0.13.1 (v55): balanced volumes (December 14, 2026)
 - Cello: the pizzicato is louder, a little under a full bow, like a real cello. The bowed cello is a bit louder too, closer to the piano and the bass.
 - Bass: the pop (pull up) was much louder than the slap (pull down); now both sit a few dB above a normal note, and a harder pull still sounds louder.

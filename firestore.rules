@@ -1,0 +1,22 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /songs/{songId} {
+      allow get, list: if true;
+      allow create: if songId.size() == 24
+        && request.resource.data.keys().hasOnly(['title', 'author', 'code', 'created'])
+        && request.resource.data.keys().hasAll(['title', 'author', 'code', 'created'])
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.title.size() <= 40
+        && request.resource.data.author is string
+        && request.resource.data.author.size() > 0
+        && request.resource.data.author.size() <= 30
+        && request.resource.data.code is string
+        && request.resource.data.code.size() > 10
+        && request.resource.data.code.size() <= 60000
+        && request.resource.data.created == request.time;
+      allow update, delete: if false;
+    }
+  }
+}

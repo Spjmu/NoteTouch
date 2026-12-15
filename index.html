@@ -415,6 +415,17 @@
   .shareCard { background:#fff; color:var(--ink); border:3px solid var(--ink); box-shadow:3px 3px 0 var(--ink); }
   .shareCard span { color:rgba(22,19,28,.65); }
   .shareCard:active { border-color:var(--ink); transform:translate(2px,2px); box-shadow:1px 1px 0 var(--ink); }
+  /* comunidad: publicar y lista de canciones */
+  #home .card.com { background:var(--sun); color:var(--ink); }
+  #home .card.com::before { transform:rotate(5deg); background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2316131C' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='8' r='3'/%3E%3Ccircle cx='17' cy='9' r='2.4'/%3E%3Cpath d='M3 19c0-3.3 2.7-5 6-5s6 1.7 6 5M15 14.2c3 0 6 1.3 6 4.8'/%3E%3C/svg%3E") center/38px no-repeat; }
+  #comPub label { display:block; font-size:13px; color:rgba(22,19,28,.7); font-weight:700; margin-bottom:10px; }
+  #comPub input { display:block; width:100%; margin-top:5px; height:44px; border-radius:12px; border:2.5px solid var(--ink); background:#fff; color:var(--ink); padding:0 12px; font:16px Rubik, system-ui, sans-serif; -webkit-user-select:text; user-select:text; }
+  #comPub .hint, #comSheet .hint { color:rgba(22,19,28,.6); font-size:12px; text-align:center; margin-top:10px; line-height:1.35; }
+  #comList .shareCard { flex-direction:row; align-items:center; gap:12px; }
+  #comList .shareCard div { display:flex; flex-direction:column; gap:3px; min-width:0; flex:1; }
+  #comList .shareCard b { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #comList .shareCard i { flex:0 0 auto; width:38px; height:38px; border-radius:50%; border:3px solid var(--ink); background:var(--sun) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 5l11 7-11 7z' fill='%2316131C'/%3E%3C/svg%3E") 60% 50%/18px no-repeat; }
+  #comList .shareCard.wait { opacity:.55; }
   .mixRow .nm { color:var(--ink); font-weight:700; }
   .mixRow .nm svg { stroke:var(--ink); }
   .mixRow .mute { border:2.5px solid var(--ink); color:var(--ink); background:#fff; }
@@ -490,7 +501,25 @@
     <div class="head"><h2>Share your song</h2><button id="shareClose" class="xBtn" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4z"/></svg></button></div>
     <button id="shVideo" class="shareCard"><b>Video for TikTok or Instagram</b><span>Makes a video of your song playing, ready to post.</span></button>
     <button id="shLevel" class="shareCard"><b>Challenge to play</b><span>Send a link: your friends play your song as a level and compare scores.</span></button>
+    <button id="shPublish" class="shareCard"><b>Publish to the community</b><span>Anyone can find your song in Community and play it.</span></button>
   </div>
+</div>
+
+<div id="comPub" class="gsheet" hidden>
+  <div class="sheet">
+    <div class="head"><h2>Publish your song</h2><button id="comPubClose" class="xBtn" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4z"/></svg></button></div>
+    <label>Song name<input id="cpSong" maxlength="40" placeholder="My song"></label>
+    <label>Your artist name<input id="cpArtist" maxlength="30" placeholder="Your name"></label>
+    <button id="cpGo" class="big">Publish</button>
+    <p class="hint">Everyone who opens NoteTouch will see the song name, your artist name and the notes you played. Voice recordings are not published.</p>
+  </div>
+</div>
+
+<div id="comSheet" class="gsheet" hidden>
+  <div class="sheet">
+    <div class="head"><h2>Community songs</h2><button id="comClose" class="xBtn" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4z"/></svg></button></div>
+    <div id="comList"></div>
+    <p class="hint" id="comHint"></p>
 </div>
 
 <div id="tut" class="gmodal" hidden>
@@ -561,8 +590,9 @@
   <div class="logo">NoteTouch</div>
   <button id="hPlay" class="card play"><b>Play</b><span>Play famous songs on the instrument you choose</span></button>
   <button id="hCreate" class="card"><b>Create</b><span>Compose by playing and share your song</span></button>
+  <button id="hCom" class="card com"><b>Community</b><span>Play songs other players made</span></button>
   <p class="homeHint">On iPhone, make sure the silent switch is off.</p>
-  <small id="appVer" class="ver">v55 · Cello, pizzicato, bass, slap and pop: FluidR3 GM · Piano: Salamander Grand Piano (A. Holm) · CC BY 3.0</small>
+  <small id="appVer" class="ver">v56 · Cello, pizzicato, bass, slap and pop: FluidR3 GM · Piano: Salamander Grand Piano (A. Holm) · CC BY 3.0</small>
 </div>
 
 <div id="songs" hidden>
@@ -4560,6 +4590,7 @@ async function shareText(text, url) {
 }
 async function levelLink(lv) {
   if (BUILTIN.some(b => b.id === lv.id)) return appUrl() + '#jugar=' + lv.id;
+  if (lv.com) return appUrl() + '#cancion=' + lv.com;
   return appUrl() + '#nivel=' + await encodeLevel(lv);
 }
 async function readHash() {
@@ -4567,8 +4598,77 @@ async function readHash() {
   try {
     if (h.startsWith('#jugar=')) return BUILTIN.find(b => b.id === h.slice(7)) || null;
     if (h.startsWith('#nivel=')) return sharedLv = await decodeLevel(h.slice(7));
+    if (h.startsWith('#cancion=') && comOn()) return await comLoad(h.slice(9));
   } catch (e) { toast('Couldn\'t open the challenge'); }
   return null;
+}
+
+// ---- Comunidad: canciones publicadas por los jugadores (Firestore, sin cuentas) ----
+// Se guardan: nombre, artista y el mismo código de los enlaces de reto. Se borran a mano desde la consola de Firebase.
+const COMMUNITY = { projectId: '', apiKey: '' };
+const comOn = () => !!(COMMUNITY.projectId && COMMUNITY.apiKey);
+const comBase = () => 'https://firestore.googleapis.com/v1/projects/' + COMMUNITY.projectId + '/databases/(default)/documents';
+const COM_MAX = 60000; // largo máximo del código de una canción (también lo exigen las reglas)
+const comId = () => { const a = new Uint8Array(12); crypto.getRandomValues(a); return Array.from(a, x => x.toString(16).padStart(2, '0')).join(''); };
+async function comPublish(lv, author) {
+  const code = await encodeLevel(lv);
+  if (code.length > COM_MAX) throw new Error('big');
+  const id = comId(), name = 'projects/' + COMMUNITY.projectId + '/databases/(default)/documents/songs/' + id;
+  const r = await fetch(comBase() + ':commit?key=' + COMMUNITY.apiKey, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ writes: [{
+    update: { name, fields: { title: { stringValue: lv.title }, author: { stringValue: author }, code: { stringValue: code } } },
+    updateTransforms: [{ fieldPath: 'created', setToServerValue: 'REQUEST_TIME' }], currentDocument: { exists: false } }] }) });
+  if (!r.ok) throw new Error('http ' + r.status);
+  return { id, code };
+}
+const fsStr = (d, k) => (d.fields && d.fields[k] && d.fields[k].stringValue) || '';
+async function comList() {
+  const q = '?key=' + COMMUNITY.apiKey + '&pageSize=60&orderBy=created%20desc&mask.fieldPaths=title&mask.fieldPaths=author&mask.fieldPaths=created';
+  const r = await fetch(comBase() + '/songs' + q, { cache: 'no-store' });
+  if (!r.ok) throw new Error('http ' + r.status);
+  const j = await r.json();
+  return (j.documents || []).map(d => ({ id: d.name.split('/').pop(), title: fsStr(d, 'title').slice(0, 40) || 'Untitled', author: fsStr(d, 'author').slice(0, 30) || 'Someone', created: d.fields && d.fields.created ? d.fields.created.timestampValue : d.createTime }));
+}
+async function comLoad(id) {
+  if (!/^[A-Za-z0-9]{1,40}$/.test(id)) throw new Error('id');
+  const r = await fetch(comBase() + '/songs/' + id + '?key=' + COMMUNITY.apiKey, { cache: 'no-store' });
+  if (!r.ok) throw new Error('http ' + r.status);
+  const d = await r.json();
+  const lv = await decodeLevel(fsStr(d, 'code'));
+  if (!lv.notes.length) throw new Error('empty');
+  const author = fsStr(d, 'author').slice(0, 30) || 'Someone';
+  return Object.assign(lv, { id: 'c-' + id, com: id, title: fsStr(d, 'title').slice(0, 40) || 'Untitled', credit: 'By ' + author + ' · Community', tag: 'Made by a NoteTouch player', colors: ['#0f3a5c', '#4de1ff'], art: 'pencil' });
+}
+function comWhen(t) {
+  const s = (Date.now() - Date.parse(t)) / 1000;
+  if (!(s >= 0)) return '';
+  if (s < 3600) return Math.max(1, Math.round(s / 60)) + ' min ago';
+  if (s < 86400) return Math.round(s / 3600) + ' h ago';
+  if (s < 86400 * 30) return Math.round(s / 86400) + ' d ago';
+  return new Date(t).toLocaleDateString('en', { month: 'short', day: 'numeric', year: 'numeric' });
+}
+let comBusy = false;
+async function openCommunity() {
+  const box = document.getElementById('comList'), hint = document.getElementById('comHint');
+  box.innerHTML = ''; hint.textContent = comOn() ? 'Loading songs…' : 'Community songs are coming soon.';
+  document.getElementById('comSheet').hidden = false;
+  if (!comOn()) return;
+  let list;
+  try { list = await comList(); } catch (e) { hint.textContent = 'Couldn\'t load the songs. Check your connection and try again.'; return; }
+  hint.textContent = list.length ? 'Newest first. Make your own in Create and publish it from Share.' : 'No songs yet. Make one in Create and publish it from Share.';
+  for (const it of list) {
+    const b = document.createElement('button');
+    b.className = 'shareCard';
+    b.innerHTML = '<div><b></b><span></span></div><i></i>';
+    b.querySelector('b').textContent = it.title;
+    b.querySelector('span').textContent = 'by ' + it.author + (comWhen(it.created) ? ' · ' + comWhen(it.created) : '');
+    b.onclick = async () => {
+      if (comBusy) return; comBusy = true; b.classList.add('wait');
+      try { const lv = await comLoad(it.id); document.getElementById('comSheet').hidden = true; document.getElementById('home').hidden = true; openSongs(lv); }
+      catch (e) { toast('Couldn\'t open that song'); }
+      comBusy = false; b.classList.remove('wait');
+    };
+    box.appendChild(b);
+  }
 }
 
 // ---- Botones ----
@@ -4611,6 +4711,37 @@ $('shareBtn').onclick = () => { if (!ac) return; if (!hasContent()) { toast('Mak
 $('shareClose').onclick = () => { $('shareSheet').hidden = true; };
 closeOnBackdrop('shareSheet');
 $('shVideo').onclick = () => { $('shareSheet').hidden = true; openVideo(); };
+$('shPublish').onclick = () => {
+  $('shareSheet').hidden = true;
+  if (!comOn()) { toast('Publishing is coming soon'); return; }
+  $('cpSong').value = songTitle(); $('cpArtist').value = store('nt-artist'); $('comPub').hidden = false;
+};
+$('comPubClose').onclick = () => { $('comPub').hidden = true; };
+closeOnBackdrop('comPub');
+$('cpGo').onclick = async () => {
+  const lv = userLevel();
+  if (!lv) { toast('Make some music first'); return; }
+  const title = $('cpSong').value.trim().slice(0, 40), artist = $('cpArtist').value.trim().slice(0, 30);
+  if (!title) { toast('Give your song a name'); $('cpSong').focus(); return; }
+  if (!artist) { toast('Write your artist name'); $('cpArtist').focus(); return; }
+  const last = +store('nt-com-last') || 0;
+  if (Date.now() - last < 60000) { toast('Wait a minute before publishing again'); return; }
+  lv.title = title; store('nt-song', title); store('nt-artist', artist); refreshSongName();
+  const code = await encodeLevel(lv);
+  if (code === store('nt-com-code')) { toast('This song is already published'); return; }
+  const btn = $('cpGo'); if (btn.disabled) return; btn.disabled = true; btn.textContent = 'Publishing…';
+  try {
+    const r = await comPublish(lv, artist);
+    store('nt-com-last', String(Date.now())); store('nt-com-code', r.code);
+    $('comPub').hidden = true;
+    toast('Published! It\'s now in Community');
+    await shareText('I published "' + title + '" in NoteTouch. Play it:', appUrl() + '#cancion=' + r.id);
+  } catch (e) { toast(e.message === 'big' ? 'This song is too long to publish' : 'Couldn\'t publish. Check your connection and try again.'); }
+  btn.disabled = false; btn.textContent = 'Publish';
+};
+$('hCom').onclick = () => { boot(); openCommunity(); };
+$('comClose').onclick = () => { $('comSheet').hidden = true; };
+closeOnBackdrop('comSheet');
 $('shLevel').onclick = () => { $('shareSheet').hidden = true; $('vSong').value = songTitle(); $('vLevel').onclick(); };
 $('rClose').onclick = () => $('rMenu').onclick();
 $('pickHelp').onclick = () => { if (pickLayer != null) { $('pickSheet').hidden = true; showTut(LAYERS[pickLayer].id, () => { $('pickSheet').hidden = false; }); } };
