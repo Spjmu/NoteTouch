@@ -2496,7 +2496,16 @@ const Inst = {
       if (f > 0.02) { g.globalAlpha = Math.min(0.45, f * 0.25); g.fillStyle = L.color; g.fillRect(0, F.top + i * F.rowH, W, F.rowH); g.globalAlpha = 1; }
     }
   },
-  beats(F, xs) { g.fillStyle = 'rgba(22,19,28,0.09)'; for (const x of xs) if (x > -2 && x < W + 2) g.fillRect(Math.round(x), F.top, 1, F.rowH * F.rows); },
+  // rayas de tiempo; si se pasa bars, las de inicio de compás van gruesas, oscuras y con su número arriba
+  beats(F, xs, bars) {
+    for (let i = 0; i < xs.length; i++) {
+      const x = xs[i]; if (x < -3 || x > W + 3) continue;
+      const bar = bars && bars[i] != null;
+      g.fillStyle = bar ? 'rgba(22,19,28,0.34)' : 'rgba(22,19,28,0.07)';
+      g.fillRect(Math.round(x) - (bar ? 1 : 0), F.top, bar ? 2.5 : 1, F.rowH * F.rows);
+      if (bar) { g.font = '800 10px Rubik, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'top'; g.fillStyle = 'rgba(22,19,28,0.5)'; g.fillText(bars[i], Math.round(x) + 4, F.top + 3); g.textBaseline = 'alphabetic'; }
+    }
+  },
   edges(F) { g.fillStyle = INK; g.fillRect(0, F.top - 4, W, 4); g.fillRect(0, F.top + F.rowH * F.rows, W, 4); },
   // nombres de las franjas: la forma del tambor o la nota en una etiqueta
   labels(F, layer, L) {
@@ -2609,9 +2618,9 @@ function draw() {
   Inst.field(F, L, voice ? null : flash);
   if (isFree(cur)) drawBowZone(cArm.lvl, L.color, 'tap: pluck · hold: bow');
   if (L.id === 'bass') drawMuteZone(running && (rings.size || [...live.values()].some(x => x.bass)) ? 1 : 0);
-  const k0 = Math.max(0, Math.ceil((songTime - px / PPS) / BEAT)), k1 = (songTime + (W - px) / PPS) / BEAT, bx = [];
-  for (let k = k0; k <= k1; k++) bx.push(xOf(k * BEAT));
-  Inst.beats(F, bx);
+  const k0 = Math.max(0, Math.ceil((songTime - px / PPS) / BEAT)), k1 = (songTime + (W - px) / PPS) / BEAT, bx = [], bn = [];
+  for (let k = k0; k <= k1; k++) { bx.push(xOf(k * BEAT)); bn.push(k % 4 ? null : k / 4 + 1); }
+  Inst.beats(F, bx, bn);
   Inst.edges(F);
   if (!voice) Inst.labels(F, cur, L);
   // bordes del bucle
@@ -3268,8 +3277,10 @@ function drawMini() {
   mg.fillStyle = '#FFFFFF'; mg.fillRect(0, 0, MW, MH);
   const total = miniTotal();
   // compases
-  mg.fillStyle = 'rgba(22,19,28,0.08)';
-  for (let t = 0; t < total; t += BAR) mg.fillRect(Math.round(miniX(t)), 0, 1, MH);
+  // compases: raya entera y oscura; los tiempos, rayitas cortas y claras abajo (si caben)
+  if (miniX(BEAT) - miniX(0) >= 4) { mg.fillStyle = 'rgba(22,19,28,0.12)'; for (let t = BEAT; t < total; t += BEAT) if (Math.round(t / BEAT) % 4) mg.fillRect(Math.round(miniX(t)), MH - 5, 1, 5); }
+  mg.fillStyle = 'rgba(22,19,28,0.24)';
+  for (let t = 0; t < total; t += BAR) mg.fillRect(Math.round(miniX(t)), 0, 1.5, MH);
   // al seleccionar: cada 4 compases, una raya más marcada y su número
   if (rng.on) {
     mg.fillStyle = 'rgba(22,19,28,0.35)'; mg.font = '700 10px Rubik, sans-serif';

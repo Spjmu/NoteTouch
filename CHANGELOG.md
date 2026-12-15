@@ -6,6 +6,7 @@
 - Letting go of a copy right on top of its original pastes nothing ("It is already there"), so its notes are never doubled. A cut piece dropped back where it was leaves the song exactly as it was ("Back where it was").
 - After a paste, the spot where it landed keeps a green box labeled "pasted" (one per copy), and the boxes move along when a later paste pushes them right. They clear when you pick other bars or close.
 - A piece now lands in steps of its own length counted from where it came from (a 4-bar piece from bar 3 can go to bar 7, 11…). Pieces that start on bar 1, 5, 9… behave as before.
+- Bar lines now stand out from beat lines. In Create, each bar starts with a thick dark line and its number at the top, while beats stay as thin light lines. On the timeline at the bottom, bars are full-height darker lines and beats are short light ticks at the bottom edge.
 - Checked with tests/range_test.js, which drives the real code with simulated drags (24 checks).
 
 ## v0.24.0 (v69): Freestyle turned on its side, and every note is easy to hit (December 15, 2026)
