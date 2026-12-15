@@ -4605,7 +4605,7 @@ async function readHash() {
 
 // ---- Comunidad: canciones publicadas por los jugadores (Firestore, sin cuentas) ----
 // Se guardan: nombre, artista y el mismo código de los enlaces de reto. Se borran a mano desde la consola de Firebase.
-const COMMUNITY = { projectId: '', apiKey: '' };
+const COMMUNITY = { projectId: 'notetouch-257a2', apiKey: 'AIzaSyDfdHl-iandZ--b64C8MKhGNF8u6Wsvu9w' };
 const comOn = () => !!(COMMUNITY.projectId && COMMUNITY.apiKey);
 const comBase = () => 'https://firestore.googleapis.com/v1/projects/' + COMMUNITY.projectId + '/databases/(default)/documents';
 const COM_MAX = 60000; // largo máximo del código de una canción (también lo exigen las reglas)
