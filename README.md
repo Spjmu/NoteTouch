@@ -2,7 +2,7 @@
 
 Compose music by drawing with your finger, made for your phone.
 
-Current version: v0.10.0 (see CHANGELOG.md).
+Current version: v0.16.0 (see CHANGELOG.md).
 
 Open the app: https://spjmu.github.io/NoteTouch/
 

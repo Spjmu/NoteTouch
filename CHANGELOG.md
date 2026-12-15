@@ -1,6 +1,12 @@
 # NoteTouch versions
 
 
+## v0.16.0 (v61): each song has its own tempo (December 15, 2026)
+- Create: More has a new Tempo setting, from 40 to 200 beats per minute. Move the slider, or tap the Tap button to the beat you want. A soft click plays while you adjust it so you hear the speed before recording.
+- The vertical grid lines, the magnet that pulls notes onto a beat (when recording and when you move a note), the metronome, the count-in, the loop and the timeline marks all follow the song's tempo.
+- Changing the tempo keeps your notes on the same beats: the song gets faster or slower. Voice recordings keep their own speed; only where they start moves. Undo takes back a tempo change.
+- The tempo is saved with the song. Songs made before this version open at 100, as before.
+- Playing your own song, challenge links and community songs use the song's tempo. Links and songs shared before this version keep 100.
 ## v0.15.1 (v60): no more stuck slow motion (December 15, 2026)
 - The game and playback follow the phone's sound clock. If the phone gets overloaded (for example, tapping a lot of notes very fast) that clock can fall behind and everything moved in slow motion until you restarted the app. Now NoteTouch notices when the sound clock runs under 80% of real time for 2 seconds, restarts the sound on your next tap (or after a second if you don't tap) and the song continues from the same point at normal speed.
 - Play: if the phone never reports that a finger lifted, that finger's sound is released when the same finger comes down again, instead of staying on silently in the background.

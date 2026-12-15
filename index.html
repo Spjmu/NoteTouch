@@ -448,6 +448,12 @@
   #confirm #cYes { background:var(--tom); border-color:var(--ink); color:#fff; }
   #app #time { color:var(--ink); font:800 13px Rubik, sans-serif; width:auto; min-width:78px; white-space:nowrap; }
   #app #time.near { color:#d93a1c; }
+  .tempoRow { cursor:default; border-bottom:none !important; }
+  .tempoRow b { font:400 22px "Dela Gothic One", "Arial Black", sans-serif; color:var(--ink); min-width:52px; text-align:right; }
+  .tempoCtl { display:flex; align-items:center; gap:12px; padding:2px 6px 14px 42px; border-bottom:2px solid rgba(22,19,28,.1); }
+  .tempoCtl input { flex:1; accent-color:var(--tom); height:32px; }
+  .tapBtn { flex:0 0 auto; min-width:76px; height:44px; border-radius:12px; border:2.5px solid var(--ink); background:var(--mint); color:var(--ink); font:800 16px Rubik, system-ui, sans-serif; box-shadow:3px 3px 0 var(--ink); cursor:pointer; touch-action:manipulation; }
+  .tapBtn:active, .tapBtn.hit { transform:translate(2px, 2px); box-shadow:1px 1px 0 var(--ink); }
   #toast { background:#fff; color:var(--ink); border:3px solid var(--ink); box-shadow:3px 3px 0 var(--ink); font-family:Rubik, sans-serif; font-weight:700; }
 </style>
 </head>
@@ -490,6 +496,8 @@
 <div id="more" class="gsheet" hidden>
   <div class="sheet">
     <div class="head"><h2>More options</h2><button id="moreClose" class="xBtn" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4z"/></svg></button></div>
+    <div id="tempoRow" class="optRow tempoRow"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 2a7 7 0 1 1 0 14 7 7 0 0 1 0-14zm-1 2v5.4l4.3 2.6 1-1.7-3.3-2V7z"/></svg><span>Tempo<small class="optSub" id="tempoSub">Beats per minute. The grid lines follow it.</small></span><b id="tempoVal">100</b></div>
+    <div class="tempoCtl"><input id="tempoRange" type="range" min="40" max="200" step="1" value="100" aria-label="Tempo in beats per minute"><button id="tapBtn" class="tapBtn" aria-label="Tap the tempo">Tap</button></div>
     <button id="metro" class="optRow" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M10 2h4l5 19H5L10 2zm1.6 2-2.3 9.1L15.9 6.5l1.4 1.4-7.4 7.4L8.3 19h7.4l-3.1-12-1-3z"/></svg><span>Metronome</span><em class="sw"></em></button>
     <button id="scaleBtn" class="optRow" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 18h3V9H3zm5 0h3V5H8zm5 0h3v-7h-3zm5 0h3V3h-3z"/></svg><span>All notes<small class="optSub">Adds F and B. When off, everything sounds good together.</small></span><em class="sw"></em></button>
     <button id="mixBtn" class="optRow"><svg viewBox="0 0 24 24"><path d="M6 3h2v6h2v2H4V9h2zm1 10h0v8H7zM6 13h2v8H6zm5-10h2v10h2v2H9v-2h2zm0 14h2v4h-2zm5-14h2v2h2v2h-6V5h2zm0 6h2v10h-2z"/></svg><span>Instrument mix</span></button>
@@ -595,7 +603,7 @@
   <button id="hCreate" class="card"><b>Create</b><span>Compose by playing and share your song</span></button>
   <button id="hCom" class="card com"><b>Community</b><span>Play songs other players made</span></button>
   <p class="homeHint">On iPhone, make sure the silent switch is off.</p>
-  <small id="appVer" class="ver">v60 · Cello, pizzicato, bass, slap and pop: FluidR3 GM · Piano: Salamander Grand Piano (A. Holm) · CC BY 3.0</small>
+  <small id="appVer" class="ver">v61 · Cello, pizzicato, bass, slap and pop: FluidR3 GM · Piano: Salamander Grand Piano (A. Holm) · CC BY 3.0</small>
 </div>
 
 <div id="songs" hidden>
@@ -679,6 +687,8 @@ const MIN_NOTE   = 0.08;  // duración mínima de un toque (s)
 const IDLE_STOP  = 4;     // segundos sin tocar para detener el modo en vivo
 const BPM        = 100;   // velocidad del metrónomo
 let BEAT         = 60 / BPM; // en el juego cambia al tempo de la canción
+let songBpm      = BPM;   // tempo de tu canción en Crear (se guarda con ella)
+const BPM_MIN = 40, BPM_MAX = 200;
 const PAUSE_WAIT = 90;    // ms que espera en pausa antes de decidir si es nota o arrastre
 const COUNT_IN   = 4;     // golpes de cuenta antes de arrancar con play
 const SNAP       = 0.1;  // imán: si tocas a menos de este % de un tiempo, la nota se pega al golpe
@@ -1588,7 +1598,7 @@ const snapshot = () => JSON.stringify(notes.filter(n => !n.rec).map(({ layer, pt
   if (bow) o.bow = bow;
   return o;
 }));
-function pushHistory() { history.push({ n: snapshot(), c: clips.slice() }); if (history.length > 100) history.shift(); }
+function pushHistory() { history.push({ n: snapshot(), c: clips.slice(), b: songBpm }); if (history.length > 100) history.shift(); }
 
 // ---------- Edición en pausa ----------
 const HANDLE = 22; // px alrededor de cada extremo para estirar
@@ -1661,7 +1671,7 @@ function endEdit(id) {
   const ed = edits.get(id);
   if (!ed) return;
   edits.delete(id);
-  if (ed.changed && snapshot() !== ed.before) { history.push({ n: ed.before, c: clips.slice() }); updateButtons(); }
+  if (ed.changed && snapshot() !== ed.before) { history.push({ n: ed.before, c: clips.slice(), b: songBpm }); updateButtons(); }
 }
 
 stage.addEventListener('pointerdown', e => {
@@ -2196,6 +2206,79 @@ document.getElementById('rewind').onclick = () => {
   if (running) stopRun();
   songTime = 0;
 };
+// ---------- Tempo de la canción ----------
+// Cada canción tiene su tempo (40 a 200 pulsos por minuto). Las líneas de pulso, el imán que pega las notas,
+// el metrónomo, la cuenta de 4 y el bucle lo siguen. Al cambiarlo, las notas se estiran o encogen para quedarse
+// en los mismos pulsos; la voz grabada conserva su velocidad (solo se corre su inicio).
+function useTempo(bpm) { songBpm = bpm; BEAT = 60 / bpm; BAR = 4 * BEAT; }
+function setTempo(bpm) {
+  bpm = Math.max(BPM_MIN, Math.min(BPM_MAX, Math.round(bpm)));
+  if (bpm === songBpm) return false;
+  const k = songBpm / bpm; // segundos nuevos = segundos de antes × k
+  for (const n of notes) {
+    for (const p of n.pts) p.t *= k;
+    if (n.end != null) n.end *= k;
+    if (n.heldUntil) n.heldUntil *= k;
+    if (n.bow) n.bow = n.bow.map(([t, v]) => [t * k, v]);
+  }
+  clips = clips.map(c => ({ ...c, t: c.t * k }));
+  loop.a *= k; loop.b *= k; songTime *= k;
+  useTempo(bpm);
+  scheduleSave();
+  return true;
+}
+function updateTempoUI() {
+  const v = document.getElementById('tempoVal'), r = document.getElementById('tempoRange');
+  if (v) v.textContent = songBpm; if (r && +r.value !== songBpm) r.value = songBpm;
+}
+// un clic suave para oír el tempo mientras lo ajustas
+function softClick(at, strong) {
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.frequency.value = strong ? 1500 : 1050;
+  g.gain.setValueAtTime(0, at);
+  g.gain.linearRampToValueAtTime(strong ? 0.13 : 0.08, at + 0.002);
+  g.gain.exponentialRampToValueAtTime(0.0001, at + 0.04);
+  o.connect(g); g.connect(dryOut || master);
+  o.start(at); o.stop(at + 0.05);
+}
+let tempoPrev = null;
+function tempoPreview() {
+  if (!ac || running) return;
+  if (!tempoPrev) {
+    tempoPrev = { next: ac.currentTime + 0.05, i: 0 };
+    tempoPrev.timer = setInterval(() => {
+      const p = tempoPrev;
+      if (!p) return;
+      if (performance.now() > p.stopAt || running) { clearInterval(p.timer); tempoPrev = null; return; }
+      while (p.next < ac.currentTime + 0.1) { softClick(p.next, p.i % 4 === 0); p.next += BEAT; p.i++; }
+    }, 25);
+  }
+  tempoPrev.stopAt = performance.now() + 2200;
+}
+let tempoTouch = false; // un solo paso de Deshacer por cada ajuste del deslizador
+document.getElementById('tempoRange').addEventListener('input', e => {
+  if (!tempoTouch) { tempoTouch = true; if (hasContent()) pushHistory(); }
+  if (setTempo(+e.target.value)) updateButtons();
+  updateTempoUI(); tempoPreview();
+});
+document.getElementById('tempoRange').addEventListener('change', () => { tempoTouch = false; });
+// Marcar tocando: el tempo sale del promedio de los últimos toques (hasta 5)
+let taps = [];
+document.getElementById('tapBtn').addEventListener('pointerdown', e => {
+  e.preventDefault();
+  const t = performance.now(), b = e.currentTarget;
+  b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 90);
+  if (tempoPrev) { clearInterval(tempoPrev.timer); tempoPrev = null; }
+  if (ac) softClick(ac.currentTime + 0.005, taps.length === 0);
+  if (taps.length && t - taps[taps.length - 1] > 2000) taps = [];
+  taps.push(t); if (taps.length > 5) taps.shift();
+  if (taps.length < 2) return;
+  const avg = (taps[taps.length - 1] - taps[0]) / (taps.length - 1);
+  const bpm = Math.max(BPM_MIN, Math.min(BPM_MAX, Math.round(60000 / avg)));
+  if (bpm === songBpm) return;
+  if (taps.length === 2 && hasContent()) pushHistory(); // un Deshacer por cada vez que marcas
+  setTempo(bpm); updateButtons(); updateTempoUI();
+});
 document.getElementById('metro').onclick = e => {
   metroOn = !metroOn;
   e.currentTarget.setAttribute('aria-pressed', metroOn);
@@ -2207,6 +2290,7 @@ document.getElementById('undo').onclick = () => {
   const h = history.pop();
   notes = JSON.parse(h.n).map(n => ({ ...n, rec: false }));
   clips = h.c.slice();
+  if (h.b && h.b !== songBpm) { useTempo(h.b); updateTempoUI(); }
   sel = null; voiceSel = null; selClip = null; updateButtons();
 };
 // Borrar: elimina la nota seleccionada (se puede recuperar con Deshacer)
@@ -2929,7 +3013,7 @@ function voiceUp(id) {
   } else if (d.kind === 'range') {
     if (voiceSel && voiceSel.b - voiceSel.a < 0.08) voiceSel = null;
   } else if (d.changed) {
-    history.push({ n: snapshot(), c: d.before }); if (history.length > 100) history.shift();
+    history.push({ n: snapshot(), c: d.before, b: songBpm }); if (history.length > 100) history.shift();
   }
   updateButtons();
 }
@@ -3037,7 +3121,7 @@ document.getElementById('mixer').onclick = e => { if (e.target.id === 'mixer') e
 // ---------- Línea de tiempo en miniatura y bucle ----------
 // Muestra toda la canción: tocar o arrastrar salta a ese punto. Con el bucle activo, un tramo
 // se repite una y otra vez; sus bordes se arrastran en la miniatura.
-const BAR = 4 * BEAT;
+let BAR = 4 * BEAT; // un compás de 4 tiempos; cambia con el tempo de la canción
 const loop = { on: false, a: 0, b: 2 * BAR };
 const mini = document.getElementById('mini'), mg = mini.getContext('2d');
 let MW = 0, MH = 0;
@@ -3164,7 +3248,7 @@ async function saveSong() {
       notes: JSON.parse(snapshot()),
       clips: clips.map(c => ({ t: c.t, off: c.off, dur: c.dur, buf: ids.get(c.buf) })),
       buffers, mix: mix.map(m => ({ vol: m.vol, mute: m.mute })),
-      scale: MIDI === FULL_SCALE ? 'full' : 'penta', sv: 2,
+      scale: MIDI === FULL_SCALE ? 'full' : 'penta', sv: 2, bpm: songBpm,
     };
     const db = await openStore();
     await new Promise((ok, fail) => {
@@ -3185,6 +3269,7 @@ async function restoreSong() {
     db.close();
     if (song && song.v === 1) {
       setScale(song.scale === 'full' ? FULL_SCALE : PENTA);
+      useTempo(+song.bpm || BPM); updateTempoUI(); // canciones de antes de v61: 100
       notes = (song.notes || []).map(n => ({ ...n, rec: false }));
       if (!song.sv) migrateOld(notes, song.scale === 'full'); // canción guardada cuando había 15 franjas
       const bufs = {};
@@ -3985,8 +4070,9 @@ function levelFrom(lv) {
   if (!lv.notes) lv.notes = levelNotes(lv);
   if (!lv.beats) { // canciones hechas en Crear: tempo fijo y escala pentatónica
     const end = Math.max(1, ...lv.notes.map(n => n.end));
-    lv.beats = []; for (let t = 0; t <= end + 1; t += BEAT) lv.beats.push(t);
-    lv.spb0 = BEAT; if (!Array.isArray(lv.scale)) lv.scale = PENTA;
+    const spb = 60 / (lv.bpm || BPM); // tempo de la canción (los enlaces de antes de v61 no lo traen: 100)
+    lv.beats = []; for (let t = 0; t <= end + 1; t += spb) lv.beats.push(t);
+    lv.spb0 = spb; if (!Array.isArray(lv.scale)) lv.scale = PENTA;
     const s0 = Math.min(...lv.notes.map(n => n.pts[0].t)); lv.demo = [s0, s0 + 14];
   }
   return lv;
@@ -4515,7 +4601,7 @@ function userLevel() {
   const s = game.save ? game.save.notes : notes;
   const ns = s.filter(n => !n.rec && !LAYERS[n.layer].voice);
   if (!ns.length) return null;
-  return { id: 'mia', title: 'Your song', credit: 'Made by you in Create', tag: 'Play what you composed', colors: ['#3a2a10', '#ffb547'], art: 'pencil', scale: (game.save ? game.save.MIDI : MIDI).slice(), notes: ns, clips: (game.save ? game.save.clips : clips).slice() };
+  return { id: 'mia', bpm: songBpm, title: 'Your song', credit: 'Made by you in Create', tag: 'Play what you composed', colors: ['#3a2a10', '#ffb547'], art: 'pencil', scale: (game.save ? game.save.MIDI : MIDI).slice(), notes: ns, clips: (game.save ? game.save.clips : clips).slice() };
 }
 // Portadas dibujadas a mano (formas simples)
 const ART = {
@@ -4617,7 +4703,7 @@ async function encodeLevel(lv) {
   // o: registro de cada instrumento con que se hizo la canción; w: cuánto sonó el arco del cello (así suena igual que en Crear)
   const octs = lv.octs || Object.fromEntries(LAYERS.map((L, i) => [L.id, game.save ? game.save.octs[i] : L.oct]));
   const w = []; ns.forEach((n, i) => { if (n.bow && n.bow.length) w.push([i, ...n.bow.flatMap(([t, v]) => [+t.toFixed(3), +v.toFixed(2)])]); });
-  const data = { v: 1, t: lv.title, s: lv.scale, o: octs, w, n: ns.map(n => [n.layer + (n.pizz ? 100 : 0), +n.end.toFixed(3), (n.hit ? 1 : 0) | (n.slap ? 2 : 0) | (n.pop ? 4 : 0), ...n.pts.flatMap(p => [+p.t.toFixed(3), +p.b.toFixed(2)])]) };
+  const data = { v: 1, t: lv.title, s: lv.scale, o: octs, w, ...(lv.bpm && lv.bpm !== BPM ? { b: lv.bpm } : {}), n: ns.map(n => [n.layer + (n.pizz ? 100 : 0), +n.end.toFixed(3), (n.hit ? 1 : 0) | (n.slap ? 2 : 0) | (n.pop ? 4 : 0), ...n.pts.flatMap(p => [+p.t.toFixed(3), +p.b.toFixed(2)])]) };
   const json = new TextEncoder().encode(JSON.stringify(data));
   if (window.CompressionStream) {
     const z = new Uint8Array(await new Response(new Blob([json]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());
@@ -4636,7 +4722,8 @@ async function decodeLevel(code) {
   const OLD_OCT = { cello: 0, piano: 0, synth: 0, bass: -1, drums: 0, voice: 0 };
   const octs = d.o && typeof d.o === 'object' ? Object.fromEntries(Object.entries(d.o).filter(([k, v]) => LAYERS.some(L => L.id === k) && Number.isInteger(v) && Math.abs(v) <= 3))
     : Array.isArray(d.s) && d.s.length === 15 ? OLD_OCT : undefined;
-  return { id: 'reto', title: String(d.t || 'Challenge').slice(0, 40), credit: 'Made by a friend in NoteTouch', scale: Array.isArray(d.s) && d.s.length >= 5 && d.s.length <= LEVEL_NB ? d.s.map(Number) : PENTA, octs, notes: keep };
+  const bpm = Number.isFinite(+d.b) && +d.b >= BPM_MIN && +d.b <= BPM_MAX ? +d.b : undefined;
+  return { id: 'reto', bpm, title: String(d.t || 'Challenge').slice(0, 40), credit: 'Made by a friend in NoteTouch', scale: Array.isArray(d.s) && d.s.length >= 5 && d.s.length <= LEVEL_NB ? d.s.map(Number) : PENTA, octs, notes: keep };
 }
 const appUrl = () => location.href.split('#')[0];
 async function shareText(text, url) {
@@ -4756,7 +4843,7 @@ const songTitle = () => store('nt-song') || 'My song';
 function refreshSongName() { $('songName').textContent = songTitle(); }
 $('songName').onclick = () => { const v = prompt('Song name', songTitle()); if (v != null && v.trim()) { store('nt-song', v.trim().slice(0, 40)); refreshSongName(); } };
 const closeOnBackdrop = id => $(id).addEventListener('click', e => { if (e.target.id === id) $(id).hidden = true; });
-$('moreBtn').onclick = () => { if (running) stopRun(); updateButtons(); $('more').hidden = false; };
+$('moreBtn').onclick = () => { if (running) stopRun(); updateButtons(); updateTempoUI(); $('more').hidden = false; };
 $('moreClose').onclick = () => { $('more').hidden = true; };
 closeOnBackdrop('more');
 { const openMix = $('mixBtn').onclick; $('mixBtn').onclick = () => { $('more').hidden = true; openMix(); }; }
