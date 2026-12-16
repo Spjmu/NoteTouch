@@ -63,5 +63,22 @@ ok(rng.marks.length === 1 && Math.abs(rng.marks[0].T - 4 * BEAT) < 1e-9, 'marca 
 // 7) copia de compases enteros: cae cada 4 compases como antes
 song(); sb.songTime = 0; R.enterRange(0); drag(X(4), X(16), 1.5); ok(rng.b === 16, '4 compases');
 R.takePiece(false); ok(rng.at === 16, 'copia lista en el compás 5'); drag(X(18), X(23), 1, 10); ok(rng.piece.doneAt === 16 && rng.at === 32, 'soltada cerca del compás 6 cae en el 5 (saltos de 4 compases) y la siguiente copia espera en el 9: ' + rng.piece.doneAt);
+// 8) un toque en el recuadro azul (sin arrastrar) pega ahí; la siguiente copia espera al lado y otro toque la pega
+const tapAt = x => { R.rangeDown(x); R.rangeUp(); clock += 500; };
+song(); R.enterRange(4 * BEAT); R.takePiece(false); before = sb.notes.length;
+tapAt(X(10)); ok(sb.notes.length === before + 4 && rng.piece.doneAt === 8 && rng.at === 12, 'un toque en el recuadro azul pega en el compás 3: ' + rng.piece.doneAt);
+ok(order().slice(8, 12).join() === '4,5,6,7', 'lo pegado con el toque son las notas del compás 2: ' + order().slice(8, 12).join());
+tapAt(X(13)); ok(sb.notes.length === before + 8 && rng.piece.doneAt === 12, 'otro toque pega la siguiente copia en el compás 4');
+ok(/Tap the blue box/.test(els.rmTxt.textContent), 'el texto dice que tocar pega: ' + els.rmTxt.textContent);
+// 9) un toque lejos del recuadro no pega: el recuadro va hasta ahí, y un toque encima pega
+song(); R.enterRange(4 * BEAT); R.takePiece(false); before = sb.notes.length;
+tapAt(X(22)); ok(sb.notes.length === before && rng.at === 20, 'tocar lejos mueve el recuadro al compás 6 sin pegar: ' + rng.at);
+tapAt(X(21)); ok(sb.notes.length === before + 4 && rng.piece.doneAt === 20, 'y tocarlo pega ahí');
+// 10) cortar y tocar el recuadro: vuelve a su lugar, sin notas repetidas ni perdidas
+song(); const orig2 = order().join(); R.enterRange(4 * BEAT); R.takePiece(true); tapAt(X(6));
+ok(order().join() === orig2 && sb.notes.length === 32 && !rng.piece, 'cortar y tocar el recuadro lo deja donde estaba');
+// 11) arrastrar sigue funcionando igual después de un toque
+song(); R.enterRange(0); R.takePiece(false); tapAt(X(6)); drag(X(10), X(18.2), 1, 20);
+ok(rng.piece.doneAt === 16 && sb.notes.length === 40, 'tras un toque, arrastrar y soltar pega donde sueltas: ' + rng.piece.doneAt);
 console.log(n + ' pruebas: ' + (bad ? bad + ' FALLAS' : 'todo ok'));
 process.exitCode = bad ? 1 : 0;

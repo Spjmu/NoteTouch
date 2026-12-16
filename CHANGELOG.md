@@ -1,6 +1,10 @@
 # NoteTouch versions
 
 
+## v0.30.0 (v75): Tap the blue box to paste (December 16, 2026)
+- Copy or move bars: after Copy (or Cut), a single tap on the blue box pastes the bars there, with no need to drag. The next copy waits right after it, so another tap pastes again. Tapping somewhere else moves the blue box there without pasting. Dragging and letting go works as before.
+- Includes v74 (vibrato you can hear in Freestyle).
+
 ## v0.29.0 (v74): Freestyle vibrato you can hear (December 16, 2026)
 - The vibrato now sounds: when a finger trembles in place, the cello note stays on its pitch and a smooth wave moves it up and down half a semitone, at the speed of the tremble (4 to 8 times a second). Before, the pitch only followed tiny finger movements and was hard to hear.
 - If the finger stops trembling but keeps holding, the vibrato fades out and the note keeps sounding clean; trembling again brings it back. The wavy ring shows only while the vibrato sounds.

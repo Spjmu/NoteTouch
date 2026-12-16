@@ -633,7 +633,7 @@
   <button id="hCreate" class="card"><b>Create</b><span>Compose by playing and share your song</span></button>
   <button id="hFree" class="card com free"><b>Freestyle</b><span>Your phone is the instrument: slide and play</span></button>
   <p class="homeHint">On iPhone, make sure the silent switch is off.</p>
-  <small id="appVer" class="ver">v74 · Cello, pizzicato, bass, slap and pop: FluidR3 GM · Piano: Salamander Grand Piano (A. Holm) · CC BY 3.0</small>
+  <small id="appVer" class="ver">v75 · Cello, pizzicato, bass, slap and pop: FluidR3 GM · Piano: Salamander Grand Piano (A. Holm) · CC BY 3.0</small>
 </div>
 
 <div id="free" hidden>
@@ -3396,7 +3396,7 @@ function rangeUI() {
   for (const id of ['rmCopy', 'rmCut', 'rmDel']) document.getElementById(id).hidden = !!p;
   document.getElementById('rmDone').textContent = p ? 'Cancel' : 'Done';
   if (p && rng.drag === 'piece') txt.textContent = rng.at === rng.from && !p.cut ? 'That is where it already is. Move it to paste a copy.' : 'Let go to paste at ' + posTxt(rng.at) + '.';
-  else if (p) txt.textContent = p.pasted ? 'Pasted at ' + posTxt(p.doneAt) + '. Drag again for another copy.' : 'Drag the ' + lenTxt(p.beats) + ' to where you want them and let go.';
+  else if (p) txt.textContent = p.pasted ? 'Pasted at ' + posTxt(p.doneAt) + '. Tap the blue box for another copy, or drag it.' : 'Tap the blue box to paste there, or drag the ' + lenTxt(p.beats) + ' where you want them.';
   else txt.textContent = spanTxt(rng.a, rng.b);
   if (p && p.pasted) document.getElementById('rmDone').textContent = 'Done';
 }
@@ -3406,6 +3406,10 @@ function rangeDown(x) {
   if (rng.piece) {
     // si tocas el pedazo lo agarras de ahí; si tocas en otro lado, salta a tu dedo
     const ft = miniT(x), L = rng.piece.len;
+    // tocar el recuadro azul y soltar sin arrastrar pega ahí mismo
+    const g0 = miniX(rng.at * BEAT), g1 = miniX(rng.at * BEAT + L);
+    const slop = Math.min(8, (g1 - g0) / 6);                        // un poco de margen, sin tocar lo de al lado
+    rng.tapAt = x >= g0 - slop && x <= g1 + slop ? rng.at : null;
     rng.grab = ft >= rng.pT && ft <= rng.pT + L ? ft - rng.pT : L / 2;
     rng.drag = 'piece'; rng.fx = x; rangeMove(x); return;
   }
@@ -3439,6 +3443,7 @@ function rangeMove(x) {
 function rangeUp() {
   const d = rng.drag; rng.drag = null;
   if (d === 'piece' && rng.moved) pastePiece();
+  else if (d === 'piece' && rng.tapAt != null) { rng.at = rng.tapAt; pastePiece(); }   // un toque: pega en el recuadro azul
   else rangeUI();
 }
 function takePiece(cut) {
