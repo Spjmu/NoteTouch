@@ -633,7 +633,7 @@
   <button id="hCreate" class="card"><b>Create</b><span>Compose by playing and share your song</span></button>
   <button id="hFree" class="card com free"><b>Freestyle</b><span>Your phone is the instrument: slide and play</span></button>
   <p class="homeHint">On iPhone, make sure the silent switch is off.</p>
-  <small id="appVer" class="ver">v72 · Cello, pizzicato, bass, slap and pop: FluidR3 GM · Piano: Salamander Grand Piano (A. Holm) · CC BY 3.0</small>
+  <small id="appVer" class="ver">v73 · Cello, pizzicato, bass, slap and pop: FluidR3 GM · Piano: Salamander Grand Piano (A. Holm) · CC BY 3.0</small>
 </div>
 
 <div id="free" hidden>
@@ -5207,7 +5207,8 @@ function freePitch(x, y, lock) {
 // El piano no se desliza: cada tecla es una nota entera. Al deslizar, golpea la siguiente tecla solo cuando cambias de nota.
 function freePianoVoice(m) {
   let k = Math.round(m); const v = pianoVoice(k);
-  return { set(m2) { const k2 = Math.round(m2); if (k2 !== k) { k = k2; v.set(k2); } }, stop() { v.stop(); } };
+  // ring: toque corto, la tecla suena un instante (el "pim") antes de que baje el apagador
+  return { set(m2) { const k2 = Math.round(m2); if (k2 !== k) { k = k2; v.set(k2); } }, stop(fast, ring) { if (ring) setTimeout(() => v.stop(), FREE_PIM_MS); else v.stop(); } };
 }
 function freeVoice(m) { return free.snd === 'piano' ? freePianoVoice(m) : celloVoice(m, { level: 1 }); }
 function openFree() {
@@ -5235,19 +5236,62 @@ freeCv.addEventListener('pointermove', e => {
   const t = free.touches.get(e.pointerId); if (!t) return;
   const r = freeCv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, p = freePitch(x, y, t.p.snap != null ? t.p : null);
   t.x = x; t.y = y;
-  if (Math.abs(p.m - t.p.m) > 0.004) t.v.set(p.m);
-  t.p = p; t.col = p.col;
+  const vm = freeVibrato(t, x, y, performance.now());
+  if (vm != null) { t.v.set(vm, 0.02); t.vm = vm; }       // vibrando: la nota tiembla alrededor de su centro
+  else {
+    if (t.vm != null) { t.vm = null; t.v.set(p.m); }       // acaba de salir del vibrato
+    else if (Math.abs(p.m - t.p.m) > 0.004) t.v.set(p.m);
+    t.p = p; t.col = p.col;
+  }
   t.trail.push({ x, y, t: performance.now() }); if (t.trail.length > 40) t.trail.shift();
 });
-// Con el cello, tocar y soltar rápido (sin deslizar) es un pizzicato: el arco se calla y suena la cuerda pellizcada.
-const FREE_PIZZ_MS = 220, FREE_PIZZ_PX = 14;
-const freeIsPizz = (t, e) => free.snd === 'cello' && e.type === 'pointerup' && performance.now() - t.t0 < FREE_PIZZ_MS && Math.hypot(t.x - t.x0, t.y - t.y0) < FREE_PIZZ_PX;
+// Vibrato, dedo por dedo: si el dedo tiembla en el mismo sitio (va y vuelve varias veces, rápido y sin
+// avanzar), su nota vibra alrededor de donde estaba. Un dedo que avanza desliza como siempre, y los
+// demás dedos no se enteran. Para que un toque o una deslizada normal no lo active: el dedo debe llevar
+// un rato abajo, dar al menos 3 vueltas en medio segundo y no alejarse más de un tramo corto.
+const VIB_WIN = 550, VIB_REV = 3, VIB_DEAD = 1.5, VIB_HOLD = 200, VIB_DEPTH = 0.3;
+function vibAxis(a, v, now) {
+  if (!a.d) { if (Math.abs(v - a.e) > VIB_DEAD) { a.d = Math.sign(v - a.e); a.e = v; } return; }
+  if ((v - a.e) * a.d > 0) a.e = v;                                   // sigue en la misma dirección
+  else if ((a.e - v) * a.d > VIB_DEAD) { a.revs.push(now); a.d = -a.d; a.e = v; } // dio la vuelta
+  while (a.revs.length && now - a.revs[0] > VIB_WIN) a.revs.shift();
+}
+function freeVibrato(t, x, y, now) {
+  if (free.snd === 'piano') return null;                             // el piano no vibra: la tecla se queda
+  if (!t.vx) { t.vx = { e: t.x0, d: 0, revs: [] }; t.vy = { e: t.y0, d: 0, revs: [] }; t.vh = []; }
+  vibAxis(t.vx, x, now); vibAxis(t.vy, y, now);
+  const h = t.vh; h.push({ x, y, t: now }); while (h.length && now - h[0].t > VIB_WIN) h.shift();
+  const step = freeStep();
+  if (t.vib) {
+    const v = t.vib;
+    // se aleja del centro: ya no es vibrato, es una deslizada
+    if (Math.abs(y - v.cy) > 0.9 * step || Math.abs(x - v.cx) > 0.6 * freeColW()) { t.vib = null; return null; }
+    const d = v.ax === 'y' ? v.cy - y : x - v.cx;
+    return v.m + Math.max(-1, Math.min(1, d / v.A)) * VIB_DEPTH;
+  }
+  if (now - t.t0 < VIB_HOLD || h.length < 4) return null;
+  const span = k => { let lo = Infinity, hi = -Infinity; for (const q of h) { lo = Math.min(lo, q[k]); hi = Math.max(hi, q[k]); } return hi - lo; };
+  const sx = span('x'), sy = span('y');
+  const ax = t.vy.revs.length >= t.vx.revs.length ? 'y' : 'x', revs = (ax === 'y' ? t.vy : t.vx).revs.length;
+  if (revs < VIB_REV) return null;
+  if (sy > 0.8 * step || sx > 0.5 * freeColW()) return null;           // se movió demasiado: no es temblor
+  const cx = h.reduce((a, q) => a + q.x, 0) / h.length, cy = h.reduce((a, q) => a + q.y, 0) / h.length;
+  // el centro es la nota que sonaba: la del puntico si estaba en uno; si no, la del punto medio del temblor
+  const m = t.p.snap != null ? t.p.m : freePitch(cx, cy, null).m;
+  t.vib = { cx, cy, m, ax, A: Math.max(3, (ax === 'y' ? sy : sx) / 2) };
+  const d = ax === 'y' ? cy - y : x - cx;
+  return m + Math.max(-1, Math.min(1, d / t.vib.A)) * VIB_DEPTH;
+}
+// Tocar y soltar rápido (sin deslizar) es el "pim": con el cello, el arco se calla y suena la cuerda
+// pellizcada; con el piano, la tecla suena un instante y se apaga sola.
+const FREE_PIZZ_MS = 220, FREE_PIZZ_PX = 14, FREE_PIM_MS = 320;
+const freeIsPizz = (t, e) => e.type === 'pointerup' && performance.now() - t.t0 < FREE_PIZZ_MS && Math.hypot(t.x - t.x0, t.y - t.y0) < FREE_PIZZ_PX;
 const freeUp = e => {
   const t = free.touches.get(e.pointerId); if (!t) return;
   free.touches.delete(e.pointerId);
   if (!freeIsPizz(t, e)) { t.v.stop(); return; }
-  t.v.stop(true);
-  pizzVoice(t.p.m, master);
+  if (free.snd === 'piano') t.v.stop(false, true);
+  else { t.v.stop(true); pizzVoice(t.p.m, master); }
   free.ripples.push({ x: t.x, y: t.y, t0: performance.now(), c: FREE_COL[t.col], pizz: true });
 };
 freeCv.addEventListener('pointerup', freeUp);
@@ -5304,6 +5348,11 @@ function drawFree() {
     fg.beginPath(); fg.arc(t.x, t.y, 30 * pulse, 0, Math.PI * 2); fg.fillStyle = c; fg.globalAlpha = 0.25; fg.fill(); fg.globalAlpha = 1;
     fg.beginPath(); fg.arc(t.x, t.y, 18, 0, Math.PI * 2); fg.fillStyle = c; fg.fill(); fg.lineWidth = 3; fg.strokeStyle = '#16131C'; fg.stroke();
     if (t.p.snap != null) { fg.beginPath(); fg.arc(t.x, t.y, 6, 0, Math.PI * 2); fg.fillStyle = '#fff'; fg.fill(); }
+    if (t.vib) {                                            // vibrando: un anillo ondulado alrededor del dedo
+      fg.beginPath();
+      for (let i = 0; i <= 48; i++) { const a = i / 48 * Math.PI * 2, r = 38 + 4 * Math.sin(a * 8 + tn / 40); fg[i ? 'lineTo' : 'moveTo'](t.x + r * Math.cos(a), t.y + r * Math.sin(a)); }
+      fg.strokeStyle = c; fg.lineWidth = 3; fg.globalAlpha = 0.9; fg.stroke(); fg.globalAlpha = 1;
+    }
   }
   if (!free.touches.size && !free.ripples.length) {
     fg.fillStyle = 'rgba(255,255,255,0.45)'; fg.font = '700 14px Rubik, sans-serif'; fg.textAlign = 'center';

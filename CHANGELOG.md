@@ -1,6 +1,14 @@
 # NoteTouch versions
 
 
+## v0.28.0 (v73): Freestyle vibrato per finger, and the quick-tap "pim" on every sound (December 16, 2026)
+- Trembling a finger in place (going back and forth quickly, at least three times in about half a second, without travelling) makes that finger's note vibrate around where it was, about a third of a semitone each way, with a wavy ring around the finger. It works on a dot and between dots, shaking up-down or sideways. Moving the finger away (more than most of a note) ends the vibrato and it slides as before.
+- Each finger is separate: in a chord, only the finger that trembles vibrates. A still finger, a slow search for a note, a slide or a wide back-and-forth never start it.
+- The piano does not vibrate (a key keeps its note).
+- The quick tap-and-release now plays a short "pim" with every sound: the cello plucks (as in v71), and the piano key rings for about a third of a second and then stops by itself.
+- Includes v72 (Play lanes), which was never published on its own.
+- tests/freestyle_test.js now also checks vibrato in 11 situations and the piano "pim", on three phone sizes.
+
 ## v0.27.0 (v72): Play lanes laid out like Create, so chords keep their gaps (December 15, 2026)
 - In Play, each instrument now shows every natural note between its lowest and highest note, like Create, even the ones the song never plays, plus only the sharps the song uses, each in its place. Before, Play only showed the notes that were played, so notes that are far apart on a keyboard could end up in lanes right next to each other.
 - Can-can: the piano's upbeat chords are now voiced in thirds the way a pianist plays them (G-B-D and F#-A-C, with the bass playing the root) instead of G3-B3-D4 and the C-D-F# cluster, and the final sweep starts on B3. The piano part now spans B3 to G5, under two octaves.
