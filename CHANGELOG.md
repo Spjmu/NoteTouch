@@ -1,6 +1,10 @@
 # NoteTouch versions
 
 
+## v0.29.0 (v74): Freestyle vibrato you can hear (December 16, 2026)
+- The vibrato now sounds: when a finger trembles in place, the cello note stays on its pitch and a smooth wave moves it up and down half a semitone, at the speed of the tremble (4 to 8 times a second). Before, the pitch only followed tiny finger movements and was hard to hear.
+- If the finger stops trembling but keeps holding, the vibrato fades out and the note keeps sounding clean; trembling again brings it back. The wavy ring shows only while the vibrato sounds.
+
 ## v0.28.0 (v73): Freestyle vibrato per finger, and the quick-tap "pim" on every sound (December 16, 2026)
 - Trembling a finger in place (going back and forth quickly, at least three times in about half a second, without travelling) makes that finger's note vibrate around where it was, about a third of a semitone each way, with a wavy ring around the finger. It works on a dot and between dots, shaking up-down or sideways. Moving the finger away (more than most of a note) ends the vibrato and it slides as before.
 - Each finger is separate: in a chord, only the finger that trembles vibrates. A still finger, a slow search for a note, a slide or a wide back-and-forth never start it.

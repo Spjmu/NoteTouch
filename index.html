@@ -633,7 +633,7 @@
   <button id="hCreate" class="card"><b>Create</b><span>Compose by playing and share your song</span></button>
   <button id="hFree" class="card com free"><b>Freestyle</b><span>Your phone is the instrument: slide and play</span></button>
   <p class="homeHint">On iPhone, make sure the silent switch is off.</p>
-  <small id="appVer" class="ver">v73 · Cello, pizzicato, bass, slap and pop: FluidR3 GM · Piano: Salamander Grand Piano (A. Holm) · CC BY 3.0</small>
+  <small id="appVer" class="ver">v74 · Cello, pizzicato, bass, slap and pop: FluidR3 GM · Piano: Salamander Grand Piano (A. Holm) · CC BY 3.0</small>
 </div>
 
 <div id="free" hidden>
@@ -1191,9 +1191,12 @@ function celloVoice(m, opt = {}) {
   let cur = layer(base0, Math.pow(2, (m - base0) / 12), t, 0.05, 0.02);
   const startedAt = t;
   const fading = [];
-  let stopped = false, lastLvl = opt.level == null ? 1 : opt.level;
+  let stopped = false, lastLvl = opt.level == null ? 1 : opt.level, curM = m;
+  // vibrato de verdad: una onda suave (oscilador) que mueve la afinación, sin depender de cada temblor del dedo
+  let lfo = null, lfoG = null;
   return {
     set(m2, tc = 0.035) {
+      curM = m2;
       const nb = nearestCello(m2);
       // cambiar de grabación solo si la otra queda claramente más cerca (evita ir y volver)
       if (nb !== cur.base && Math.abs(m2 - cur.base) > Math.abs(m2 - nb) + 0.4) {
@@ -1203,12 +1206,24 @@ function celloVoice(m, opt = {}) {
         const [la] = loopPoints(celloBuf[nb]);
         const off = Math.max(la, Math.min(n - startedAt + 0.05, 2.5));
         const next = layer(nb, Math.pow(2, (nowPitch - nb) / 12), n, off, CELLO_XFADE);
+        if (lfoG) lfoG.connect(next.src.playbackRate);
         glideTo(cur.g.gain, 0, CELLO_XFADE / 3);
         cur.src.stop(n + CELLO_XFADE * 4);
         fading.push(cur);
         cur = next;
       }
       glideTo(cur.src.playbackRate, Math.pow(2, (m2 - cur.base) / 12), tc);
+    },
+    // depth: cuánto sube y baja (semitonos, 0 = sin vibrato); rate: vueltas por segundo
+    vib(depth, rate) {
+      if (stopped || (!lfo && !depth)) return;
+      if (!lfo) {
+        lfo = ac.createOscillator(); lfoG = ac.createGain(); lfoG.gain.value = 0;
+        lfo.frequency.value = rate || 5.5; lfo.connect(lfoG); lfoG.connect(cur.src.playbackRate); lfo.start();
+      }
+      if (rate) glideTo(lfo.frequency, rate, 0.08);
+      const r = Math.pow(2, (curM - cur.base) / 12);
+      glideTo(lfoG.gain, r * (Math.pow(2, depth / 12) - 1), depth ? 0.07 : 0.05);
     },
     // arco: qué tan fuerte suena según la velocidad con que frotas
     level(x) { if (stopped) return; const v = Math.max(0, Math.min(1.2, x)); glideTo(out.gain, CELLO_GAIN * v, v > lastLvl ? 0.006 : 0.025); lastLvl = v; },
@@ -1218,6 +1233,7 @@ function celloVoice(m, opt = {}) {
       stopped = true;
       glideTo(out.gain, 0, fast ? 0.012 : 0.09);
       cur.src.stop(n + 0.6);
+      if (lfo) lfo.stop(n + 0.6);
     }
   };
 }
@@ -5236,10 +5252,10 @@ freeCv.addEventListener('pointermove', e => {
   const t = free.touches.get(e.pointerId); if (!t) return;
   const r = freeCv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, p = freePitch(x, y, t.p.snap != null ? t.p : null);
   t.x = x; t.y = y;
-  const vm = freeVibrato(t, x, y, performance.now());
-  if (vm != null) { t.v.set(vm, 0.02); t.vm = vm; }       // vibrando: la nota tiembla alrededor de su centro
+  const now = performance.now(), vm = freeVibrato(t, x, y, now);
+  if (vm != null) { if (t.vm == null) t.v.set(vm); t.vm = vm; freeVibSound(t, now); } // vibrando: la nota se queda en su centro y la onda la hace temblar
   else {
-    if (t.vm != null) { t.vm = null; t.v.set(p.m); }       // acaba de salir del vibrato
+    if (t.vm != null) { t.vm = null; t.vibOn = false; if (t.v.vib) t.v.vib(0); t.v.set(p.m); } // acaba de salir del vibrato
     else if (Math.abs(p.m - t.p.m) > 0.004) t.v.set(p.m);
     t.p = p; t.col = p.col;
   }
@@ -5249,7 +5265,20 @@ freeCv.addEventListener('pointermove', e => {
 // avanzar), su nota vibra alrededor de donde estaba. Un dedo que avanza desliza como siempre, y los
 // demás dedos no se enteran. Para que un toque o una deslizada normal no lo active: el dedo debe llevar
 // un rato abajo, dar al menos 3 vueltas en medio segundo y no alejarse más de un tramo corto.
-const VIB_WIN = 550, VIB_REV = 3, VIB_DEAD = 1.5, VIB_HOLD = 200, VIB_DEPTH = 0.3;
+// VIB_DEPTH: cuánto sube y baja la nota (semitonos); VIB_IDLE: si el dedo deja de temblar este rato, el vibrato se apaga
+const VIB_WIN = 550, VIB_REV = 3, VIB_DEAD = 1.5, VIB_HOLD = 200, VIB_DEPTH = 0.5, VIB_IDLE = 450;
+// el sonido del vibrato: una onda a la misma rapidez con que tiembla el dedo (entre 4 y 8 vueltas por segundo)
+function freeVibSound(t, now) {
+  const a = (t.vib.ax === 'y' ? t.vy : t.vx).revs, last = a[a.length - 1];
+  if (last == null || now - last > VIB_IDLE) return;
+  const rate = a.length >= 2 && last > a[0] ? 1000 * (a.length - 1) / (2 * (last - a[0])) : 5.5;
+  t.vibOn = true; t.vibLast = last;
+  if (t.v.vib) t.v.vib(VIB_DEPTH, Math.max(4, Math.min(8, rate)));
+}
+// si el dedo se quedó quieto sin soltar, el vibrato se apaga solo y la nota sigue limpia
+function freeVibTick(now) {
+  for (const t of free.touches.values()) if (t.vibOn && now - t.vibLast > VIB_IDLE) { t.vibOn = false; if (t.v.vib) t.v.vib(0); }
+}
 function vibAxis(a, v, now) {
   if (!a.d) { if (Math.abs(v - a.e) > VIB_DEAD) { a.d = Math.sign(v - a.e); a.e = v; } return; }
   if ((v - a.e) * a.d > 0) a.e = v;                                   // sigue en la misma dirección
@@ -5266,8 +5295,7 @@ function freeVibrato(t, x, y, now) {
     const v = t.vib;
     // se aleja del centro: ya no es vibrato, es una deslizada
     if (Math.abs(y - v.cy) > 0.9 * step || Math.abs(x - v.cx) > 0.6 * freeColW()) { t.vib = null; return null; }
-    const d = v.ax === 'y' ? v.cy - y : x - v.cx;
-    return v.m + Math.max(-1, Math.min(1, d / v.A)) * VIB_DEPTH;
+    return v.m;
   }
   if (now - t.t0 < VIB_HOLD || h.length < 4) return null;
   const span = k => { let lo = Infinity, hi = -Infinity; for (const q of h) { lo = Math.min(lo, q[k]); hi = Math.max(hi, q[k]); } return hi - lo; };
@@ -5278,9 +5306,8 @@ function freeVibrato(t, x, y, now) {
   const cx = h.reduce((a, q) => a + q.x, 0) / h.length, cy = h.reduce((a, q) => a + q.y, 0) / h.length;
   // el centro es la nota que sonaba: la del puntico si estaba en uno; si no, la del punto medio del temblor
   const m = t.p.snap != null ? t.p.m : freePitch(cx, cy, null).m;
-  t.vib = { cx, cy, m, ax, A: Math.max(3, (ax === 'y' ? sy : sx) / 2) };
-  const d = ax === 'y' ? cy - y : x - cx;
-  return m + Math.max(-1, Math.min(1, d / t.vib.A)) * VIB_DEPTH;
+  t.vib = { cx, cy, m, ax };
+  return m;
 }
 // Tocar y soltar rápido (sin deslizar) es el "pim": con el cello, el arco se calla y suena la cuerda
 // pellizcada; con el piano, la tecla suena un instante y se apaga sola.
@@ -5298,6 +5325,7 @@ freeCv.addEventListener('pointerup', freeUp);
 freeCv.addEventListener('pointercancel', freeUp);
 const FREE_COL = ['#FFC928', '#1ED9A4', '#FF4F2E', '#4DA3FF'];
 function drawFree() {
+  freeVibTick(performance.now());
   if (!free.on) return;
   if (freeCv.clientWidth !== free.W || freeCv.clientHeight !== free.H) freeResize();
   const W = free.W, H = free.H, cw = freeColW(), tn = performance.now();
@@ -5348,7 +5376,7 @@ function drawFree() {
     fg.beginPath(); fg.arc(t.x, t.y, 30 * pulse, 0, Math.PI * 2); fg.fillStyle = c; fg.globalAlpha = 0.25; fg.fill(); fg.globalAlpha = 1;
     fg.beginPath(); fg.arc(t.x, t.y, 18, 0, Math.PI * 2); fg.fillStyle = c; fg.fill(); fg.lineWidth = 3; fg.strokeStyle = '#16131C'; fg.stroke();
     if (t.p.snap != null) { fg.beginPath(); fg.arc(t.x, t.y, 6, 0, Math.PI * 2); fg.fillStyle = '#fff'; fg.fill(); }
-    if (t.vib) {                                            // vibrando: un anillo ondulado alrededor del dedo
+    if (t.vibOn) {                                          // vibrando: un anillo ondulado alrededor del dedo
       fg.beginPath();
       for (let i = 0; i <= 48; i++) { const a = i / 48 * Math.PI * 2, r = 38 + 4 * Math.sin(a * 8 + tn / 40); fg[i ? 'lineTo' : 'moveTo'](t.x + r * Math.cos(a), t.y + r * Math.sin(a)); }
       fg.strokeStyle = c; fg.lineWidth = 3; fg.globalAlpha = 0.9; fg.stroke(); fg.globalAlpha = 1;
