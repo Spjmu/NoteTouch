@@ -69,6 +69,13 @@
   #tut h2 { font-size:19px; margin-bottom:6px; }
   .tutTxt { color:var(--dim); font-size:15px; line-height:1.45; margin-bottom:16px; min-height:44px; }
   .homeHint { color:var(--dim); font-size:13px; margin-top:6px; text-align:center; }
+  .statsTgl { border:none; background:none; color:inherit; opacity:.75; font-size:12px; text-decoration:underline; cursor:pointer; padding:4px 8px; }
+  #home #statsNote { position:absolute; left:16px; right:16px; bottom:calc(40px + env(safe-area-inset-bottom)); max-width:380px; margin:0 auto; padding:12px 14px; border-radius:16px; border:3px solid var(--ink, #222); background:#fff; color:var(--ink, #222); font-size:13px; line-height:1.35; box-shadow:0 4px 0 var(--ink, #222); }
+  #statsNote[hidden] { display:none; }
+  #home #statsNote p { margin:0 0 10px; }
+  #home #statsNote .row { display:flex; justify-content:flex-end; gap:8px; }
+  #home #statsNote button { border:2px solid var(--ink, #222); border-radius:12px; padding:6px 14px; font-weight:700; font-size:13px; background:#fff; color:var(--ink, #222); cursor:pointer; }
+  #home #statsNote #statsOk { background:var(--ink, #222); color:#fff; }
   #home .ver { position:absolute; bottom:calc(12px + env(safe-area-inset-bottom)); left:16px; right:16px; text-align:center; color:var(--dim); opacity:.7; font-size:11px; }
   #confirm { position:fixed; inset:0; z-index:20; background:rgba(5,6,12,.72); display:flex; align-items:center; justify-content:center; padding:24px; }
   #confirm[hidden] { display:none; }
@@ -633,7 +640,9 @@
   <button id="hCreate" class="card"><b>Create</b><span>Compose by playing and share your song</span></button>
   <button id="hFree" class="card com free"><b>Freestyle</b><span>Your phone is the instrument: slide and play</span></button>
   <p class="homeHint">On iPhone, make sure the silent switch is off.</p>
-  <small id="appVer" class="ver">v75 · Cello, pizzicato, bass, slap and pop: FluidR3 GM · Piano: Salamander Grand Piano (A. Holm) · CC BY 3.0</small>
+  <button id="statsTgl" class="statsTgl" hidden>Anonymous usage stats: On</button>
+  <div id="statsNote" hidden><p>NoteTouch counts anonymous usage (which screens, songs and tools get used) to learn what to improve. No names or personal data.</p><div class="row"><button id="statsOff">Turn off</button><button id="statsOk">OK</button></div></div>
+  <small id="appVer" class="ver">v76 · Cello, pizzicato, bass, slap and pop: FluidR3 GM · Piano: Salamander Grand Piano (A. Holm) · CC BY 3.0</small>
 </div>
 
 <div id="free" hidden>
@@ -1779,6 +1788,7 @@ stage.addEventListener('pointerdown', e => {
 const HIT_LEN = 0.15; // duración "visual" de un golpe
 function startNote(id, y) {
   if ((running ? now() : songTime) >= MAX_SONG - 0.05) { limitToast(); return; }
+  if (createT0) createNotes++;
   pushHistory();
   if (!running) startRun('live');
   else mode = 'live'; // si tocas mientras suena, sigue corriendo como modo en vivo
@@ -2320,7 +2330,7 @@ document.getElementById('tempoRange').addEventListener('input', e => {
   if (setTempo(+e.target.value)) updateButtons();
   updateTempoUI(); tempoPreview();
 });
-document.getElementById('tempoRange').addEventListener('change', () => { tempoTouch = false; });
+document.getElementById('tempoRange').addEventListener('change', () => { tempoTouch = false; track('create_tool', { tool: 'tempo' }); });
 // Marcar tocando: el tempo sale del promedio de los últimos toques (hasta 5)
 let taps = [];
 document.getElementById('tapBtn').addEventListener('pointerdown', e => {
@@ -3464,6 +3474,7 @@ function pastePiece() {
   if (!p.cut && rng.at === rng.from) { toast('It is already there. Nothing was pasted.'); rangeUI(); return; }
   if (pieceEnd(T, p) > MAX_SONG + 0.01) { toast('Songs can be up to ' + fmtLen(MAX_SONG) + '. It does not fit there.'); return; }
   stopPlaying(); pushHistory(); insertPiece(T, p); afterEdit();
+  track('create_tool', { tool: p.cut ? 'move_bars' : 'paste_bars' });
   // lo que estaba desde ahí se corrió: también las marcas y el original
   rng.marks = rng.marks.map(m => m.T >= T - 1e-6 ? { ...m, T: m.T + p.len } : m);
   if (!p.cut && rng.from >= rng.at) rng.from += p.beats;
@@ -4030,6 +4041,7 @@ LAYERS.forEach((l, i) => {
     if (rec) return; // no cambiar de capa mientras se graba la voz
     const changed = cur !== i;
     cur = i; voiceSel = null;
+    if (changed) track('create_instrument', { instrument: l.id });
     if (changed && ac && !running) sayHello(i); // el instrumento "saluda" con su timbre
     [...layersEl.children].forEach((c, j) => c.setAttribute('aria-pressed', j === cur));
     updateButtons();
@@ -4504,6 +4516,7 @@ const DIFFS = {
   normal: { every: 0, slap: true,  mute: 0.12, win: { p: 0.055, g: 0.1, o: 0.15 } },
 };
 function enterGame(lv, layer, diff) {
+  if (game.active && !game.done) trackSongEnd('restart'); // Empezar de nuevo desde la pausa
   levelFrom(lv);
   game.preview = null;
   swapIn(lv);
@@ -4550,6 +4563,8 @@ function enterGame(lv, layer, diff) {
   resize(); gameLayout();
   songTime = 0;
   startRun('play', true);
+  game.endSent = false;
+  track('song_start', songParams());
 }
 function gameLayout() {
   const n = game.lanes.length || 1;
@@ -4566,6 +4581,7 @@ function silenceAll() {
 }
 function exitGame() {
   if (!game.active) return;
+  if (!game.done) trackSongEnd('quit'); // salió antes de terminar
   if (running) stopRun();
   silenceAll();
   if (layerBus) layerBus.forEach((b, i) => glideTo(b.gain, mixGain(i), 0.02)); // por si quedó bajo por una nota fallada
@@ -4964,12 +4980,16 @@ function finishGame() {
     '<div><b>' + c.p + ' · ' + c.g + ' · ' + c.o + ' · ' + c.m + '</b><span>perfect · good · close · miss</span></div>';
   document.getElementById('rBest').textContent = score > prev ? (prev ? 'New record!' : 'First record!') : prev ? 'Your record: ' + prev.toLocaleString('en') : 'Keep trying!';
   document.getElementById('results').hidden = false;
+  trackSongEnd('finished');
+  trackScreen('Results');
 }
 
 // ---- Pantallas: inicio, carrusel de canciones, pausa y resultados ----
 let pickLv = null, pickLayer = null, pickDiff = store('nt-diff') || 'beat', sharedLv = null;
 let songLvls = [], centerIdx = -1, previewTimer = 0;
 function showHome() {
+  endCreateSession();
+  trackScreen('Home');
   if (game.active) exitGame();
   stopPreview();
   if (running) stopRun();
@@ -5016,6 +5036,7 @@ function openSongs(select) {
     car.appendChild(b);
   });
   document.getElementById('songs').hidden = false;
+  trackScreen('Play');
   document.getElementById('carousel').hidden = false; document.getElementById('songsHint').hidden = false; document.getElementById('comPane').hidden = true;
   document.getElementById('tabDemos').setAttribute('aria-pressed', 'true'); document.getElementById('tabCom').setAttribute('aria-pressed', 'false');
   centerIdx = -1;
@@ -5239,6 +5260,7 @@ function openFree() {
 }
 function closeFree() {
   if (!free.on) return;
+  endFreeSession();
   free.on = false;
   for (const t of free.touches.values()) if (t.v) t.v.stop();
   free.touches.clear(); free.ripples = [];
@@ -5392,9 +5414,10 @@ function drawFree() {
     fg.fillText('Touch and slide. Up goes higher, each column is an octave.', W / 2, 18); fg.textAlign = 'left';
   }
 }
-document.getElementById('freeBack').onclick = () => { closeFree(); document.getElementById('home').hidden = false; };
+document.getElementById('freeBack').onclick = () => { closeFree(); document.getElementById('home').hidden = false; trackScreen('Home'); };
 document.getElementById('freeSnd').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
+  if (free.snd !== b.dataset.s) track('freestyle_sound', { sound: b.dataset.s });
   free.snd = b.dataset.s;
   for (const x of document.querySelectorAll('#freeSnd button')) x.setAttribute('aria-pressed', x === b);
 };
@@ -5402,9 +5425,9 @@ document.getElementById('freeSnd').onclick = e => {
 // ---- Botones ----
 const $ = id => document.getElementById(id);
 $('hPlay').onclick = () => { boot(); if (pendingLv) { const lv = pendingLv; pendingLv = null; openSongs(lv); } else openSongs(); };
-$('hCreate').onclick = () => { boot(); $('home').hidden = true; refreshSongName(); if (needsTut(LAYERS[cur].id)) showTut(LAYERS[cur].id); };
+$('hCreate').onclick = () => { boot(); startCreateSession(); $('home').hidden = true; refreshSongName(); if (needsTut(LAYERS[cur].id)) showTut(LAYERS[cur].id); };
 $('homeBtn').onclick = showHome;
-$('songsClose').onclick = () => { clearTimeout(previewTimer); stopPreview(); $('songs').hidden = true; $('home').hidden = false; };
+$('songsClose').onclick = () => { clearTimeout(previewTimer); stopPreview(); $('songs').hidden = true; $('home').hidden = false; trackScreen('Home'); };
 $('pickBack').onclick = () => { $('pickSheet').hidden = true; };
 $('pickSheet').onclick = e => { if (e.target.id === 'pickSheet') $('pickSheet').hidden = true; };
 const DIFF_NOTE = {
@@ -5465,6 +5488,7 @@ $('cpGo').onclick = async () => {
     store('nt-com-last', String(Date.now())); store('nt-com-code', r.code);
     $('comPub').hidden = true;
     toast('Published! It\'s now in Community');
+    track('song_publish', { notes: lv.notes.length });
     await shareText('I published "' + title + '" in NoteTouch. Play it:', appUrl() + '#cancion=' + r.id);
   } catch (e) { toast(e.message === 'big' ? 'This song is too long to publish' : 'Couldn\'t publish. Check your connection and try again.'); }
   btn.disabled = false; btn.textContent = 'Publish';
@@ -5474,12 +5498,12 @@ function songsTab(t) {
   const com = t === 'com';
   $('tabDemos').setAttribute('aria-pressed', !com); $('tabCom').setAttribute('aria-pressed', com);
   $('carousel').hidden = com; $('songsHint').hidden = com; $('comPane').hidden = !com;
-  if (com) { clearTimeout(previewTimer); stopPreview(); openCommunity(); }
+  if (com) { clearTimeout(previewTimer); stopPreview(); openCommunity(); trackScreen('Community'); }
   else { centerIdx = -1; requestAnimationFrame(onCarousel); }
 }
 $('tabDemos').onclick = () => songsTab('demos');
 $('tabCom').onclick = () => songsTab('com');
-$('hFree').onclick = () => { boot(); openFree(); };
+$('hFree').onclick = () => { boot(); openFree(); startFreeSession(); };
 $('shLevel').onclick = () => { $('shareSheet').hidden = true; $('vSong').value = songTitle(); $('vLevel').onclick(); };
 $('rClose').onclick = () => $('rMenu').onclick();
 $('pickHelp').onclick = () => { if (pickLayer != null) { $('pickSheet').hidden = true; showTut(LAYERS[pickLayer].id, () => { $('pickSheet').hidden = false; }); } };
@@ -5669,6 +5693,108 @@ async function checkUpdate() {
 }
 checkUpdate();
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkUpdate(); });
+
+// ---------- Datos de uso anónimos (Google Analytics de Firebase, proyecto notetouch-257a2) ----------
+// Solo cuenta qué se usa: pantallas, canciones, instrumentos y herramientas. Nada de nombres, títulos que
+// escribe la gente ni el código de las canciones. Si no hay ID, si el navegador lo bloquea o si la persona
+// lo apaga, no se manda nada y la app funciona igual.
+const GA_ID = ''; // el "ID de medición" (G-XXXXXXXXXX) de la app web en la consola de Firebase
+const PAGE_LOC = location.origin + location.pathname; // sin el #: ahí van los enlaces de reto
+const statsOn = () => !!GA_ID && store('nt-stats') !== 'off';
+let gaLoaded = false;
+function gaStart() {
+  if (gaLoaded || !statsOn()) return;
+  gaLoaded = true;
+  try {
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    gtag('js', new Date());
+    gtag('config', GA_ID, { send_page_view: false, page_location: PAGE_LOC, allow_google_signals: false, allow_ad_personalization_signals: false, app_version: 'v' + APP_VER });
+    const sc = document.createElement('script');
+    sc.async = true; sc.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(GA_ID);
+    document.head.appendChild(sc);
+  } catch (e) { /* bloqueado: la app sigue igual */ }
+}
+function track(name, params, beacon) {
+  try {
+    if (!gaLoaded || !statsOn()) return;
+    const p = Object.assign({}, params);
+    if (beacon) p.transport_type = 'beacon'; // la app se está cerrando
+    gtag('event', name, p);
+  } catch (e) {}
+}
+const trackScreen = name => track('page_view', { page_title: name, page_location: PAGE_LOC });
+// Jugar: qué canción, con qué instrumento y nivel, y cómo acabó (terminada, se salió, empezó de nuevo, cerró la app)
+function songParams() {
+  const lv = game.lv || {};
+  const p = { song: lv.com ? 'community' : ({ mia: 'your_song', reto: 'challenge' })[lv.id] || String(lv.id || ''), instrument: LAYERS[game.layer] ? LAYERS[game.layer].id : '', level: game.diff || '' };
+  if (BUILTIN.some(b => b.id === lv.id)) p.song_title = lv.title;
+  return p;
+}
+function trackSongEnd(result, beacon) {
+  if (!game.lv || game.endSent) return;
+  game.endSent = true;
+  const p = Object.assign(songParams(), { result, at_second: Math.round(now()), length_second: Math.round(songEnd()) });
+  if (result === 'finished' && game.result) Object.assign(p, { score: game.result.score, accuracy: Math.round(game.result.acc * 100), stars: game.result.stars });
+  track('song_end', p, beacon);
+}
+// Crear: cuánto rato se queda y cuántas notas toca; herramientas que usa
+let createT0 = 0, createNotes = 0, createAway = false;
+function startCreateSession(silent) { createT0 = performance.now() || 1; createNotes = 0; if (!silent) trackScreen('Create'); }
+function endCreateSession(beacon) {
+  if (!createT0) return;
+  track('create_session', { seconds: Math.round((performance.now() - createT0) / 1000), notes_played: createNotes }, beacon);
+  createT0 = 0;
+}
+const TOOL_BTNS = { rmCopy: 'copy_bars', rmCut: 'cut_bars', rmDel: 'delete_bars', partBtn: 'copy_move_open', undo: 'undo', loopBtn: 'loop', clear: 'delete_note', selDelBtn: 'delete_selected', punchBtn: 'punch_in', recBtn: 'voice_record', metro: 'metronome', tapBtn: 'tap_tempo', scaleBtn: 'scale', mixBtn: 'mixer', helpBtn: 'help', clearAll: 'clear_all', clearSong: 'clear_song', songName: 'rename', shareBtn: 'share_open', shVideo: 'video', shLevel: 'challenge_link', shPublish: 'publish_open', vGo: 'video_make' };
+let lastTool = '', lastToolAt = 0;
+document.addEventListener('click', e => {
+  const b = e.target && e.target.closest ? e.target.closest('button[id]') : null;
+  if (!b) return;
+  if (b.id === 'rShare') { track('share_score', songParams()); return; }
+  const tool = TOOL_BTNS[b.id];
+  if (!tool || (tool === lastTool && performance.now() - lastToolAt < 3000)) return; // marcar el tempo con varios toques cuenta una vez
+  lastTool = tool; lastToolAt = performance.now();
+  track('create_tool', { tool });
+}, true);
+// Freestyle: cuánto rato toca, con qué sonido y cuántos toques
+let freeT0 = 0, freeTaps = 0, freeAway = false;
+freeCv.addEventListener('pointerdown', () => { if (freeT0) freeTaps++; });
+function startFreeSession(silent) { freeT0 = performance.now() || 1; freeTaps = 0; if (!silent) trackScreen('Freestyle'); }
+function endFreeSession(beacon) {
+  if (!freeT0) return;
+  track('freestyle_session', { seconds: Math.round((performance.now() - freeT0) / 1000), sound: free.snd, touches: freeTaps }, beacon);
+  freeT0 = 0;
+}
+// si la app se va al fondo, el rato de Crear o Freestyle se cuenta hasta ahí, y sigue contando al volver
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') {
+    if (createT0) { endCreateSession(true); createAway = true; }
+    if (freeT0) { endFreeSession(true); freeAway = true; }
+  } else {
+    if (createAway) { createAway = false; if ($('home').hidden && $('songs').hidden && !game.active && !free.on) startCreateSession(true); }
+    if (freeAway) { freeAway = false; if (free.on) startFreeSession(true); }
+  }
+});
+window.addEventListener('pagehide', () => { if (game.active && !game.done) trackSongEnd('closed', true); });
+// Aviso en el inicio (una vez) y el botón para prenderlo o apagarlo después
+function statsUI() {
+  const note = $('statsNote'), tgl = $('statsTgl'), v = store('nt-stats');
+  if (!GA_ID) { note.hidden = true; tgl.hidden = true; return; }
+  note.hidden = !!v; tgl.hidden = !v;
+  tgl.textContent = 'Anonymous usage stats: ' + (v === 'off' ? 'Off' : 'On');
+}
+function setStats(on) {
+  store('nt-stats', on ? 'on' : 'off');
+  try { window['ga-disable-' + GA_ID] = !on; } catch (e) {}
+  if (on) { gaStart(); trackScreen('Home'); }
+  statsUI();
+}
+$('statsOk').onclick = () => { store('nt-stats', 'on'); statsUI(); };
+$('statsOff').onclick = () => { setStats(false); toast('Usage stats are off'); };
+$('statsTgl').onclick = () => { const on = store('nt-stats') === 'off'; setStats(on); toast(on ? 'Usage stats are on. Thanks!' : 'Usage stats are off'); };
+if (GA_ID && store('nt-stats') === 'off') try { window['ga-disable-' + GA_ID] = true; } catch (e) {}
+gaStart(); statsUI(); trackScreen('Home');
 
 // ---------- Arranque ----------
 // No hay pantalla de "toca para empezar": el iPhone exige un toque para activar el sonido,

@@ -1,6 +1,18 @@
 # NoteTouch versions
 
 
+## v0.31.0 (v76): Anonymous usage stats (December 20, 2026)
+- NoteTouch now counts how it is used, with Google Analytics in the same Firebase project (notetouch-257a2), so we can see what people like and where they give up. Nothing personal is sent: no names, no song titles people write, no song codes, and no ads signals.
+- Play: which song, instrument and level are started, and how each one ends (finished with score, accuracy and stars; left at which second; started again; or app closed). Demo songs keep their name; community songs only count as "community".
+- Create: how long people stay and how many notes they play, which instrument they pick, and which tools they use (copy, cut or paste bars, tempo, tap tempo, undo, loop, voice recording, mixer, scale, publish, video, challenge link and more).
+- Freestyle: how long people play, how many touches, and Cello or Piano.
+- Screens: Home, Play, Community, Create, Freestyle and Results.
+- The first time, Home shows a short note about the stats with OK and Turn off. After that, a small "Anonymous usage stats: On/Off" button on Home switches them.
+- If the stats are blocked, turned off or not set up yet, nothing is sent and the app works exactly as before.
+- Includes v74 and v75, which were never published on their own.
+- tests/analytics_test.js checks the events, the note, turning the stats off and on, and that a blocked script never breaks the app.
+
+
 ## v0.30.0 (v75): Tap the blue box to paste (December 16, 2026)
 - Copy or move bars: after Copy (or Cut), a single tap on the blue box pastes the bars there, with no need to drag. The next copy waits right after it, so another tap pastes again. Tapping somewhere else moves the blue box there without pasting. Dragging and letting go works as before.
 - Includes v74 (vibrato you can hear in Freestyle).

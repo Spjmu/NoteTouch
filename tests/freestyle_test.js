@@ -13,7 +13,7 @@ for (const [W, H] of [[390, 780], [360, 600], [430, 860]]) {
   const log = [];
   const fake = m => { const v = { m0: m, sets: [], vibs: [], stopped: false }; log.push(v); return { set(x) { v.sets.push(x); }, vib(d, r) { v.vibs.push([d, r]); }, stop(fast) { v.stopped = true; v.fast = !!fast; } }; };
   const plk = [], timers = []; let clk = 0; const perf = { now: () => clk };
-  const sb = { document: { getElementById: id => id === 'freeCv' ? cv : el(), querySelectorAll: () => [] }, window: { devicePixelRatio: 3 }, performance: perf, Math, setTimeout: (f, ms) => timers.push({ f, ms }), master: 'MASTER', pizzVoice: (m, to) => plk.push({ m, to }), ac: { state: 'running', resume() {} }, celloVoice: fake, pianoVoice: m => { const v = { m0: m, keys: [m], stopped: false, piano: true }; log.push(v); return { set(x) { v.keys.push(x); }, stop() { v.stopped = true; } }; } };
+  const sb = { document: { getElementById: id => id === 'freeCv' ? cv : el(), querySelectorAll: () => [] }, window: { devicePixelRatio: 3 }, performance: perf, Math, track() {}, trackScreen() {}, endFreeSession() {}, setTimeout: (f, ms) => timers.push({ f, ms }), master: 'MASTER', pizzVoice: (m, to) => plk.push({ m, to }), ac: { state: 'running', resume() {} }, celloVoice: fake, pianoVoice: m => { const v = { m0: m, keys: [m], stopped: false, piano: true }; log.push(v); return { set(x) { v.keys.push(x); }, stop() { v.stopped = true; } }; } };
   vm.createContext(sb); vm.runInContext(code + '\n;openFree();this.free=free;this.g={step:freeStep(),cw:freeColW(),ry:freeRY(),rx:freeRX(),pad:FREE_PAD};this.openFree=openFree;this.freeVibTick=freeVibTick;', sb);
   const g = sb.g;
   const ev = (x, y, id = 1, type) => ({ type, clientX: x, clientY: y, pointerId: id, preventDefault() {} });

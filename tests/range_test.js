@@ -14,6 +14,7 @@ const sb = {
   MAX_SONG: 120, stopRun() {}, stopPlaying() {}, pushHistory() {}, toast: m => toasts.push(m), updateButtons() {}, scheduleSave() {},
 };
 sb.songEnd = () => Math.max(0, ...sb.notes.map(n => n.end), ...sb.clips.map(c => c.t + c.dur));
+sb.track = () => {}; // los datos de uso no se mandan en la prueba
 vm.createContext(sb);
 vm.runInContext(code + '\n;this.rng=rng;this.R={enterRange,rangeDown,rangeMove,rangeUp,takePiece,pastePiece,miniX,miniT,posTxt,spanTxt,resizeMini};', sb);
 vm.runInContext('BAR = 4 * BEAT; resizeMini();', sb);
