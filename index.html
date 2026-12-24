@@ -8,7 +8,21 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FFC928">
-<title>NoteTouch</title>
+<title>NoteTouch: play songs with your finger</title>
+<meta name="description" content="Play famous songs on cello, piano, bass and drums with your finger, compose your own and challenge your friends. Free, right in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="NoteTouch">
+<meta property="og:title" content="NoteTouch: play songs with your finger">
+<meta property="og:description" content="Play cello, piano, bass and drums on your phone, compose your own songs and challenge your friends. Free, no download.">
+<meta property="og:url" content="https://spjmu.github.io/NoteTouch/">
+<meta property="og:image" content="https://spjmu.github.io/NoteTouch/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="NoteTouch: play songs with your finger">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="NoteTouch: play songs with your finger">
+<meta name="twitter:description" content="Play cello, piano, bass and drums on your phone, compose your own songs and challenge your friends.">
+<meta name="twitter:image" content="https://spjmu.github.io/NoteTouch/og.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -448,6 +462,12 @@
   #comList .shareCard b { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   #comList .shareCard i { flex:0 0 auto; width:38px; height:38px; border-radius:50%; border:3px solid var(--ink); background:var(--sun) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 5l11 7-11 7z' fill='%2316131C'/%3E%3C/svg%3E") 60% 50%/18px no-repeat; }
   #comList .shareCard.wait { opacity:.55; }
+  #comList .comRow { position:relative; }
+  #comList .comRow .shareCard { padding-right:96px; }
+  #comList .comFlag { position:absolute; right:62px; top:50%; transform:translateY(-62%); width:30px; height:30px; border:none; border-radius:50%; background:transparent; cursor:pointer; opacity:.45; }
+  #comList .comFlag svg { width:18px; height:18px; fill:var(--ink); }
+  #comList .comFlag:active { opacity:1; background:rgba(22,19,28,.08); }
+  #home .privacy { display:block; margin-top:4px; padding:4px 8px; text-align:center; font:700 12px Rubik, sans-serif; color:var(--ink, #16131c); opacity:.7; text-decoration:underline; }
   .mixRow .nm { color:var(--ink); font-weight:700; }
   .mixRow .nm svg { stroke:var(--ink); }
   .mixRow .mute { border:2.5px solid var(--ink); color:var(--ink); background:#fff; }
@@ -642,7 +662,8 @@
   <p class="homeHint">On iPhone, make sure the silent switch is off.</p>
   <button id="statsTgl" class="statsTgl" hidden>Anonymous usage stats: On</button>
   <div id="statsNote" hidden><p>NoteTouch counts anonymous usage (which screens, songs and tools get used) to learn what to improve. No names or personal data.</p><div class="row"><button id="statsOff">Turn off</button><button id="statsOk">OK</button></div></div>
-  <small id="appVer" class="ver">v76 · Cello, pizzicato, bass, slap and pop: FluidR3 GM · Piano: Salamander Grand Piano (A. Holm) · CC BY 3.0</small>
+  <a class="privacy" href="privacy.html">Privacy and Community rules</a>
+  <small id="appVer" class="ver">v77 · Cello, pizzicato, bass, slap and pop: FluidR3 GM · Piano: Salamander Grand Piano (A. Holm) · CC BY 3.0</small>
 </div>
 
 <div id="free" hidden>
@@ -874,7 +895,7 @@ const pizzBuf = {};
 // ---------- Estado ----------
 let ac = null, master = null;
 let notes = [];                 // {layer, pts:[{t,b}], end, rec}
-let cur = 0;                    // capa activa
+let cur = Math.max(0, LAYERS.findIndex(L => L.id === 'piano')); // capa activa: Crear abre en piano (el más fácil de entrada)
 let songTime = 0;
 let running = false, mode = null, runCtx0 = 0, runSong0 = 0, lastRelease = 0;
 let metroOn = false, nextBeat = 0;
@@ -3810,7 +3831,7 @@ function drawVideoFrame() {
   vg.fillStyle = '#4de1ff'; vg.font = '700 30px -apple-system, system-ui, "Segoe UI", sans-serif';
   vg.fillText('Made with NoteTouch', VW / 2, VH - 74);
   vg.fillStyle = '#7c82a8'; vg.font = '22px -apple-system, system-ui, "Segoe UI", sans-serif';
-  vg.fillText('compose by drawing with your finger', VW / 2, VH - 40);
+  vg.fillText('Play it free at ' + appAddr(), VW / 2, VH - 40);
 }
 function fit(txt, size, weight) {
   let t = txt; vg.font = weight + ' ' + size + 'px -apple-system, system-ui, sans-serif';
@@ -4453,7 +4474,31 @@ const BOSS = {
     ...drumPart(B3, ['stomp','stomp','stomp','fill','stomp','stomp','stomp','build'], [0, 4]),
     ...drumPart(B4, ['drive','drive','drive','fill','drive','drive','drive','roll'], [0, 2, 4, 6]), [CRASH, 144]],
 };
-const BUILTIN = [KORO, CAN, BOSS].map(d => ({ id: d.id, title: d.title, credit: d.credit, tag: d.tag, colors: d.colors, art: d.art, def: d }));
+// --- Jingle Bells: James Lord Pierpont (1857). El coro dos veces; la segunda vuelta más rápida ---
+// Sol mayor. Primera vuelta: cello con arco en notas largas, bajo en blancas, batería suave.
+// Segunda vuelta: cello en pizzicato con la melodía, bajo en negras, batería de rock y redoble al final.
+const JB_A = [['B4',1],['B4',1],['B4',2], ['B4',1],['B4',1],['B4',2], ['B4',1],['D5',1],['G4',1.5],['A4',.5], ['B4',4],
+  ['C5',1],['C5',1],['C5',1.5],['C5',.5], ['C5',1],['B4',1],['B4',1],['B4',.5],['B4',.5], ['B4',1],['A4',1],['A4',1],['B4',1], ['A4',2],['D5',2],
+  ['B4',1],['B4',1],['B4',2], ['B4',1],['B4',1],['B4',2], ['B4',1],['D5',1],['G4',1.5],['A4',.5], ['B4',4],
+  ['C5',1],['C5',1],['C5',1.5],['C5',.5], ['C5',1],['B4',1],['B4',1],['B4',.5],['B4',.5], ['D5',1],['D5',1],['C5',1],['A4',1], ['G4',4]];
+const JB_CH = ['G','G','G','G','C','G','A','D', 'G','G','G','G','C','G','D','G'];
+const JB_BS = { G: ['G2','D3'], C: ['C3','G2'], A: ['A2','E3'], D: ['D3','A2'] };
+const JB_CELLO = ['G3','B3','G3','B3','C4','B3','A3','A3', 'G3','B3','G3','B3','C4','B3','A3','G3'];
+const JB_MEL = [...seq(0, JB_A), ...seq(64, JB_A)];
+const JINGLE = {
+  id: 'jingle', title: 'Jingle Bells', credit: 'James Lord Pierpont (1857)', tag: 'The winter classic that speeds up',
+  colors: ['#0f5c3a', '#ff5c5c'], art: 'tree', tempo: [[0, 116], [64, 136]], demo: [64, 96],
+  piano: JB_MEL,
+  bass: [...JB_CH.flatMap((c, k) => [[JB_BS[c][0], 4 * k, 2], [JB_BS[c][1], 4 * k + 2, 2]]),
+    ...JB_CH.flatMap((c, k) => [[JB_BS[c][0], 64 + 4 * k, 1], [JB_BS[c][1], 64 + 4 * k + 1, 1], [JB_BS[c][0], 64 + 4 * k + 2, 1], [JB_BS[c][1], 64 + 4 * k + 3, 1]]),
+    ['G2', 128, 2]],
+  cello: [...celloLine(JB_CELLO, 0, 4), ...pizzOf(loList(inRange(JB_MEL, 64, 128))), stop2('G3', 128, 1.8)],
+  drums: [...drumPart(0, ['light','light','light','light','light','light','light','fill','light','light','light','light','light','light','light','fill'], [0, 8]),
+    ...drumPart(64, ['rock','rock','rock','rock','rock','rock','rock','fill','rock','rock','rock','rock','rock','rock','rock','roll'], [0, 8]), [CRASH, 128]],
+};
+// Wellerman vuelve a la lista: su bajo se escribía una octava arriba (antes de que el bajo sonara en su registro real)
+WELL.bass = loList(WELL.bass);
+const BUILTIN = [KORO, JINGLE, WELL, CAN, BOSS].map(d => ({ id: d.id, title: d.title, credit: d.credit, tag: d.tag, colors: d.colors, art: d.art, def: d }));
 function levelFrom(lv) {
   if (!lv.notes) lv.notes = levelNotes(lv);
   if (!lv.beats) { // canciones hechas en Crear: tempo fijo y escala pentatónica
@@ -4472,6 +4517,17 @@ const MECH = { drums: 'Hit on the beat', bass: 'Pluck, slap and mute', piano: 'C
 const JUDGE = { p: { t: 'Perfect!', c: '#7ef0c0', pts: 300, w: 1 }, g: { t: 'Good', c: '#4de1ff', pts: 200, w: 0.7 }, o: { t: 'Close', c: '#ffd65c', pts: 100, w: 0.4 }, m: { t: 'Miss', c: '#ff5c8a', pts: 0, w: 0 } };
 const kindOf = n => n.hit ? 'tap' : n.pizz ? 'pizz' : LAYERS[n.layer].id === 'bass' ? 'pluck' : (n.pts.some(p => Math.round(p.b) !== Math.round(n.pts[0].b)) ? 'slide' : (n.end - n.pts[0].t >= 0.45 ? 'hold' : 'tap'));
 const calib = () => (+store('nt-calib') || 0) / 1000;
+// Ajuste del ritmo automático: en las primeras canciones se mide cuánto tarde (o temprano) caen tus toques
+// respecto a las notas y se corrige solo. Si lo ajustas a mano (− + o Measure), ya no se toca.
+const autoCalibOn = () => store('nt-calib') === '' || (+store('nt-calib-auto') > 0 && +store('nt-calib-auto') < 3);
+function autoCalib() {
+  if (!game.offs || !autoCalibOn() || game.offs.length < 8) return '';
+  const o = game.offs.slice().sort((a, b) => a - b), med = o[Math.floor(o.length / 2)];
+  const first = store('nt-calib') === '';
+  const ms = Math.max(-100, Math.min(300, Math.round(((+store('nt-calib') || 0) + med * 1000) / 5) * 5));
+  store('nt-calib', String(ms)); store('nt-calib-auto', String((+store('nt-calib-auto') || 0) + 1));
+  return first ? 'Timing tuned to your phone (' + ms + ' ms)' : '';
+}
 
 // Mientras suena una canción del juego (o su demo), tu canción queda guardada aparte
 function swapIn(lv) {
@@ -4553,8 +4609,9 @@ function enterGame(lv, layer, diff) {
     // las franjas del juego (solo las notas que usa la canción) para el código de los instrumentos
     kb: { rows: () => game.lanes.length, top: () => game.top, rowH: () => game.lh, pitch: p => midiOf(posToBand(p), game.layer), band: r => game.lanes[r] },
     score: 0, combo: 0, maxCombo: 0, counts: { p: 0, g: 0, o: 0, m: 0 }, done: false, paused: false,
-    win: D.win, lastT: performance.now(),
+    win: D.win, lastT: performance.now(), offs: autoCalibOn() ? [] : null,
   });
+  store('nt-played', '1');
   PPS = 210;
   document.getElementById('app').classList.add('playing');
   for (const id of ['home', 'songs', 'results', 'gpause']) document.getElementById(id).hidden = true;
@@ -4568,7 +4625,7 @@ function enterGame(lv, layer, diff) {
 }
 function gameLayout() {
   const n = game.lanes.length || 1;
-  game.lh = Math.min(H / n, H * 0.24);
+  game.lh = Math.min(H / n, H * 0.3);
   game.top = (H - game.lh * n) / 2;
 }
 window.addEventListener('resize', () => { if (game.active) gameLayout(); });
@@ -4674,6 +4731,7 @@ function gameDown(e) {
     if (d <= game.win.o && d < bd) { best = n; bd = d; }
   }
   const gr = best ? (bd <= game.win.p ? 'p' : bd <= game.win.g ? 'g' : 'o') : null;
+  if (best && game.offs) game.offs.push(t - best.pts[0].t); // para ajustar el ritmo solo
   // Tu toque hace sonar el instrumento con el mismo código de Crear: si llega una nota, además suma puntos.
   // Tocar sin nota no castiga.
   const h = Hand.down(game.kb, game.layer, li, x, y, game.arm.lvl);
@@ -4979,7 +5037,14 @@ function finishGame() {
     '<div><b>' + game.maxCombo + '</b><span>best streak</span></div>' +
     '<div><b>' + c.p + ' · ' + c.g + ' · ' + c.o + ' · ' + c.m + '</b><span>perfect · good · close · miss</span></div>';
   document.getElementById('rBest').textContent = score > prev ? (prev ? 'New record!' : 'First record!') : prev ? 'Your record: ' + prev.toLocaleString('en') : 'Keep trying!';
+  const ch = challenge && challenge.lv === game.lv && challenge.i === LAYERS[game.layer].id && challenge.d === game.diff ? challenge : null;
+  if (ch) {
+    const who = ch.n ? ch.n + '\u2019s' : 'Your friend\u2019s', beat = score > ch.s;
+    document.getElementById('rBest').textContent = beat ? 'You beat ' + (ch.n ? ch.n + '\u2019s ' : 'your friend\u2019s ') + ch.s.toLocaleString('en') + '!' : who + ' ' + ch.s.toLocaleString('en') + ' still stands: ' + (ch.s - score + 1).toLocaleString('en') + ' to go';
+    track('challenge_result', { result: beat ? 'won' : 'lost' });
+  }
   document.getElementById('results').hidden = false;
+  const tuned = autoCalib(); if (tuned) setTimeout(() => toast(tuned), 900);
   trackSongEnd('finished');
   trackScreen('Results');
 }
@@ -5012,9 +5077,10 @@ const ART = {
   cancan: '<circle cx="44" cy="14" r="8" fill="#fff"/><path d="M38 24h12l4 22H34z" fill="#fff"/><path d="M18 62q4-8 8 0t8 0 8 0 8 0 8 0 8 0L62 42H32z" fill="#fff"/><path d="M38 62v26" stroke="#ffd0e0" stroke-width="7" stroke-linecap="round"/><path d="M58 58 86 22" stroke="#ffd0e0" stroke-width="7" stroke-linecap="round"/>',
   boss: '<path d="M30 20h40v8h8v26h-8v10h-8v10H38V64h-8V54h-8V28h8z" fill="#fff"/><path d="M34 36h12v12H34zM54 36h12v12H54z" fill="#ff3b5c"/><path d="M46 54h8v6h-8z" fill="#2a0a3a"/><path d="M40 68h4v6h-4zM48 68h4v6h-4zM56 68h4v6h-4z" fill="#2a0a3a"/>',
   pencil: '<path d="M24 76 68 32l10 10-44 44-14 4z" fill="#fff"/><path d="M68 32l6-6 10 10-6 6z" fill="#ffd0e0"/><circle cx="30" cy="30" r="7" fill="#fff"/><path d="M37 30V12l12 4" fill="none" stroke="#fff" stroke-width="3"/>',
+  tree: '<path d="M50 10 72 40H60l18 24H64l20 24H16l20-24H22l18-24H28z" fill="#fff"/><rect x="44" y="88" width="12" height="8" rx="2" fill="#ffd6a8"/><circle cx="50" cy="12" r="6" fill="#ffe27a"/><circle cx="40" cy="52" r="4" fill="#ff5c5c"/><circle cx="60" cy="70" r="4" fill="#ffe27a"/><circle cx="44" cy="78" r="4" fill="#4de1ff"/>',
   trophy: '<path d="M32 16h36v18c0 12-8 20-18 20s-18-8-18-20z" fill="#ffe27a"/><path d="M32 22H20c0 10 6 16 14 16M68 22h12c0 10-6 16-14 16" fill="none" stroke="#ffe27a" stroke-width="4"/><path d="M44 54h12v14H44zM34 74h32v8H34z" fill="#fff"/>',
 };
-function openSongs(select) {
+function openSongs(select, noPick) {
   document.getElementById('home').hidden = true;
   document.getElementById('results').hidden = true;
   document.getElementById('pickSheet').hidden = true;
@@ -5041,7 +5107,7 @@ function openSongs(select) {
   document.getElementById('tabDemos').setAttribute('aria-pressed', 'true'); document.getElementById('tabCom').setAttribute('aria-pressed', 'false');
   centerIdx = -1;
   const start = Math.max(0, select ? songLvls.indexOf(select) : sharedLv ? 0 : 0);
-  requestAnimationFrame(() => { scrollToSong(start, true); onCarousel(); if (select) openPick(select); });
+  requestAnimationFrame(() => { scrollToSong(start, true); onCarousel(); if (select && !noPick) openPick(select); });
 }
 function scrollToSong(i, instant) {
   const car = document.getElementById('carousel'), c = car.children[i];
@@ -5071,6 +5137,11 @@ window.addEventListener('resize', () => { if (!document.getElementById('songs').
 function openPick(lv) {
   levelFrom(lv);
   pickLv = lv;
+  if (challenge && challenge.lv === lv && !challenge.shown) { // el reto ya trae instrumento y nivel
+    challenge.shown = true; const li = LI(challenge.i);
+    if (li >= 0) pickLayer = li; pickDiff = challenge.d;
+    toast('Beat ' + challenge.s.toLocaleString('en') + ' on ' + LAYERS[li].name.toLowerCase() + ', level ' + (Object.keys(DIFFS).indexOf(challenge.d) + 1));
+  }
   const layers = [...new Set(lv.notes.map(n => n.layer))].filter(l => MECH[LAYERS[l].id]);
   const order = ['drums', 'bass', 'piano', 'synth', 'cello'];
   layers.sort((a, b) => order.indexOf(LAYERS[a].id) - order.indexOf(LAYERS[b].id));
@@ -5128,7 +5199,9 @@ async function decodeLevel(code) {
   const bpm = Number.isFinite(+d.b) && +d.b >= BPM_MIN && +d.b <= BPM_MAX ? +d.b : undefined;
   return { id: 'reto', bpm, title: String(d.t || 'Challenge').slice(0, 40), credit: 'Made by a friend in NoteTouch', scale: Array.isArray(d.s) && d.s.length >= 5 && d.s.length <= LEVEL_MAX ? d.s.map(Number) : PENTA, octs, notes: keep };
 }
-const appUrl = () => location.href.split('#')[0];
+const appUrl = () => location.href.split('#')[0].split('?')[0];
+// la dirección para decirla o leerla: sin https:// ni la barra del final
+const appAddr = () => (location.host + location.pathname).replace(/\/(index\.html)?$/, '');
 async function shareText(text, url) {
   try { if (navigator.share) { await navigator.share({ title: 'NoteTouch', text, url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
   try { await navigator.clipboard.writeText(text + ' ' + url); toast('Link copied: paste it anywhere'); } catch (e) { toast('Couldn\'t share the link'); }
@@ -5138,8 +5211,16 @@ async function levelLink(lv) {
   if (lv.com) return appUrl() + '#cancion=' + lv.com;
   return appUrl() + '#nivel=' + await encodeLevel(lv);
 }
+let challenge = null; // { s, i, d, n, lv }: el puntaje que te retaron a superar
+function readChallenge(rest) {
+  const q = new URLSearchParams(rest), s = Math.round(+q.get('s')), i = q.get('i'), d = q.get('d'), n = (q.get('n') || '').replace(/[<>]/g, '').trim().slice(0, 20);
+  if (!(s > 0 && s < 1e8) || !LAYERS.some(L => L.id === i && MECH[i]) || !DIFFS[d]) return null;
+  return { s, i, d, n: n && !isBad(n) ? n : '' };
+}
 async function readHash() {
-  const h = location.hash;
+  const amp = location.hash.indexOf('&');
+  const h = amp > 0 ? location.hash.slice(0, amp) : location.hash;
+  if (amp > 0) challenge = readChallenge(location.hash.slice(amp + 1));
   try {
     if (h.startsWith('#jugar=')) return BUILTIN.find(b => b.id === h.slice(7)) || null;
     if (h.startsWith('#nivel=')) return sharedLv = await decodeLevel(h.slice(7));
@@ -5147,6 +5228,28 @@ async function readHash() {
   } catch (e) { toast('Couldn\'t open the challenge'); }
   return null;
 }
+
+// ---- Filtro de palabras: nombres de canciones y de artistas (inglés y español) ----
+// Se compara sin tildes y sin trucos de números (p0rn → porn). Las palabras cortas solo cuentan enteras, las largas
+// también dentro de otra palabra. No es perfecto: el botón de reportar está para lo que se escape.
+const BAD_WORDS = ['fuck','fucker','fucking','fck','shit','bitch','cunt','nigger','nigga','faggot','fag','whore','slut','dick','cock','pussy','porn','porno','sex','sexy','rape','rapist','nazi','hitler','kkk','penis','vagina','boobs','tits','anal','cum','jizz','dildo','retard','retarded',
+  'puta','puto','putas','putos','mierda','verga','vergas','pene','coño','pendejo','pendeja','marica','maricon','gonorrea','malparido','malparida','hijueputa','hijoputa','perra','zorra','cabron','chinga','chingada','polla','follar','violar','violador','sexo','culiar','culear','mamon','mamona','huevon','guevon','careverga','carechimba','chimba','gonorreas'];
+const BAD_INSIDE = ['fuck','nigger','nigga','faggot','hijueputa','malparid','gonorrea','careverga','carechimba','motherfuck','pornhub'];
+const BAD_SET = new Set(BAD_WORDS);
+function normWords(t) {
+  return String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/0/g, 'o').replace(/1/g, 'i').replace(/3/g, 'e').replace(/4/g, 'a').replace(/5/g, 's').replace(/7/g, 't').replace(/@/g, 'a').replace(/\$/g, 's');
+}
+function isBad(t) {
+  const n = normWords(t), words = n.split(/[^a-zñ]+/).filter(Boolean), flat = words.join('');
+  return words.some(w => BAD_SET.has(w) || BAD_SET.has(w.replace(/(.)\1+/g, '$1'))) || BAD_INSIDE.some(b => flat.includes(b));
+}
+// canciones que reportaste o que no pasan el filtro: no se muestran en este celular
+const hiddenSongs = () => { try { return JSON.parse(store('nt-hidden') || '[]'); } catch (e) { return []; } };
+function hideSong(id) { const h = hiddenSongs(); if (!h.includes(id)) { h.push(id); store('nt-hidden', JSON.stringify(h.slice(-200))); } }
+// Máximo de canciones publicadas por celular: 3 en 24 horas (además del minuto entre una y otra)
+const PUB_MAX = 3, PUB_WINDOW = 24 * 3600 * 1000;
+function pubTimes() { try { return JSON.parse(store('nt-pub-times') || '[]').filter(t => Date.now() - t < PUB_WINDOW); } catch (e) { return []; } }
 
 // ---- Comunidad: canciones publicadas por los jugadores (Firestore, sin cuentas) ----
 // Se guardan: nombre, artista y el mismo código de los enlaces de reto. Se borran a mano desde la consola de Firebase.
@@ -5164,6 +5267,18 @@ async function comPublish(lv, author) {
     updateTransforms: [{ fieldPath: 'created', setToServerValue: 'REQUEST_TIME' }], currentDocument: { exists: false } }] }) });
   if (!r.ok) throw new Error('http ' + r.status);
   return { id, code };
+}
+// Reportar una canción: queda escondida en este celular y se guarda un aviso en Firestore (colección reports)
+// para revisarla en la consola. Si la regla de reports aún no está puesta, igual se esconde aquí.
+async function comReport(id) {
+  hideSong(id);
+  track('song_report', {});
+  try {
+    const name = 'projects/' + COMMUNITY.projectId + '/databases/(default)/documents/reports/' + comId();
+    await fetch(comBase() + ':commit?key=' + COMMUNITY.apiKey, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ writes: [{
+      update: { name, fields: { song: { stringValue: id } } },
+      updateTransforms: [{ fieldPath: 'created', setToServerValue: 'REQUEST_TIME' }], currentDocument: { exists: false } }] }) });
+  } catch (e) {}
 }
 const fsStr = (d, k) => (d.fields && d.fields[k] && d.fields[k].stringValue) || '';
 async function comList() {
@@ -5198,8 +5313,11 @@ async function openCommunity() {
   if (!comOn()) return;
   let list;
   try { list = await comList(); } catch (e) { hint.textContent = 'Couldn\'t load the songs. Check your connection and try again.'; return; }
-  hint.textContent = list.length ? 'Newest first. Make your own in Create and publish it from Share.' : 'No songs yet. Make one in Create and publish it from Share.';
+  const hid = hiddenSongs();
+  list = list.filter(it => !hid.includes(it.id) && !isBad(it.title) && !isBad(it.author));
+  hint.textContent = list.length ? 'Newest first. Make your own in Create and publish it from Share. Tap the flag to report a song.' : 'No songs yet. Make one in Create and publish it from Share.';
   for (const it of list) {
+    const row = document.createElement('div'); row.className = 'comRow';
     const b = document.createElement('button');
     b.className = 'shareCard';
     b.innerHTML = '<div><b></b><span></span></div><i></i>';
@@ -5211,7 +5329,17 @@ async function openCommunity() {
       catch (e) { toast('Couldn\'t open that song'); }
       comBusy = false; b.classList.remove('wait');
     };
-    box.appendChild(b);
+    const f = document.createElement('button');
+    f.className = 'comFlag'; f.setAttribute('aria-label', 'Report this song');
+    f.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 21V4h9l.4 2H20v10h-7l-.4-2H7v7z"/></svg>';
+    f.onclick = async e => {
+      e.stopPropagation();
+      if (!confirm('Report "' + it.title + '"? It will disappear from your Community list and be sent for review.')) return;
+      row.remove(); toast('Thanks. The song was reported and hidden for you.');
+      await comReport(it.id);
+    };
+    row.appendChild(b); row.appendChild(f);
+    box.appendChild(row);
   }
 }
 
@@ -5424,8 +5552,18 @@ document.getElementById('freeSnd').onclick = e => {
 
 // ---- Botones ----
 const $ = id => document.getElementById(id);
-$('hPlay').onclick = () => { boot(); if (pendingLv) { const lv = pendingLv; pendingLv = null; openSongs(lv); } else openSongs(); };
-$('hCreate').onclick = () => { boot(); startCreateSession(); $('home').hidden = true; refreshSongName(); if (needsTut(LAYERS[cur].id)) showTut(LAYERS[cur].id); };
+const hasPlayed = () => !!store('nt-played') || store('nt-calib') !== '';
+// la primera vez, Play arranca de una: Korobeiniki en batería, nivel 1 (después, Play abre la lista de canciones)
+function quickPlay() {
+  const lv = BUILTIN.find(b => b.id === 'korobeiniki') || BUILTIN[0], layer = LI('drums');
+  levelFrom(lv);
+  track('quick_play', {});
+  const go = () => enterGame(lv, layer, 'beat');
+  needsTut('drums') ? showTut('drums', go) : go();
+}
+$('hPlay').onclick = () => { boot(); if (pendingLv) { const lv = pendingLv; pendingLv = null; openSongs(lv); } else if (!hasPlayed()) quickPlay(); else openSongs(); };
+if (!hasPlayed()) $('hPlay').querySelector('span').textContent = 'Tap to play your first song right now';
+$('hCreate').onclick = () => { boot(); startCreateSession(); $('home').hidden = true; refreshSongName(); if (LAYERS[cur].id !== 'piano' && needsTut(LAYERS[cur].id)) showTut(LAYERS[cur].id); }; // el piano de Crear no necesita tutorial: tocas una franja y suena
 $('homeBtn').onclick = showHome;
 $('songsClose').onclick = () => { clearTimeout(previewTimer); stopPreview(); $('songs').hidden = true; $('home').hidden = false; trackScreen('Home'); };
 $('pickBack').onclick = () => { $('pickSheet').hidden = true; };
@@ -5437,15 +5575,15 @@ const DIFF_NOTE = {
   normal: id => 'Level 4 · The full song' + (id === 'bass' ? ', with slaps and every mute.' : '.'),
 };
 $('pickDiff').onclick = e => { const b = e.target.closest('button'); if (!b) return; pickDiff = b.dataset.d; store('nt-diff', pickDiff); pickSong(pickLv); };
-$('calMinus').onclick = () => { store('nt-calib', String(Math.max(-200, (+store('nt-calib') || 0) - 10))); $('calVal').textContent = store('nt-calib') + ' ms'; };
-$('calPlus').onclick = () => { store('nt-calib', String(Math.min(200, (+store('nt-calib') || 0) + 10))); $('calVal').textContent = store('nt-calib') + ' ms'; };
+$('calMinus').onclick = () => { store('nt-calib-auto', 'done'); store('nt-calib', String(Math.max(-200, (+store('nt-calib') || 0) - 10))); $('calVal').textContent = store('nt-calib') + ' ms'; };
+$('calPlus').onclick = () => { store('nt-calib-auto', 'done'); store('nt-calib', String(Math.min(200, (+store('nt-calib') || 0) + 10))); $('calVal').textContent = store('nt-calib') + ' ms'; };
 $('pickGo').onclick = () => {
   if (!pickLv || pickLayer == null) return;
   clearTimeout(previewTimer); $('pickSheet').hidden = true;
   const lv = pickLv, layer = pickLayer, diff = pickDiff, id = LAYERS[layer].id;
   const go = () => enterGame(lv, layer, diff);
   const tut = () => needsTut(id) ? showTut(id, go) : go(); // la primera vez: cómo se toca
-  if (store('nt-calib') === '') { stopPreview(); startCalib(tut); } else { if (needsTut(id)) stopPreview(); tut(); } // y antes, el ajuste de ritmo
+  if (needsTut(id)) stopPreview(); tut(); // el ritmo se ajusta solo mientras juegas (ver autoCalib)
 };
 // ---- Crear: barra superior, más opciones y compartir ----
 const songTitle = () => store('nt-song') || 'My song';
@@ -5475,6 +5613,9 @@ $('cpGo').onclick = async () => {
   const title = $('cpSong').value.trim().slice(0, 40), artist = $('cpArtist').value.trim().slice(0, 30);
   if (!title) { toast('Give your song a name'); $('cpSong').focus(); return; }
   if (!artist) { toast('Write your artist name'); $('cpArtist').focus(); return; }
+  if (isBad(title)) { toast('Please pick another song name'); $('cpSong').focus(); return; }
+  if (isBad(artist)) { toast('Please pick another artist name'); $('cpArtist').focus(); return; }
+  if (pubTimes().length >= PUB_MAX) { toast('You can publish up to ' + PUB_MAX + ' songs a day. Try again tomorrow.'); return; }
   const dur = Math.max(0, ...lv.notes.map(n => n.end));
   if (dur > MAX_SONG + 0.5) { toast('Songs up to ' + mmss(MAX_SONG) + ' can be published. This one lasts ' + mmss(dur) + '.'); return; }
   const last = +store('nt-com-last') || 0;
@@ -5486,6 +5627,7 @@ $('cpGo').onclick = async () => {
   try {
     const r = await comPublish(lv, artist);
     store('nt-com-last', String(Date.now())); store('nt-com-code', r.code);
+    store('nt-pub-times', JSON.stringify([...pubTimes(), Date.now()]));
     $('comPub').hidden = true;
     toast('Published! It\'s now in Community');
     track('song_publish', { notes: lv.notes.length });
@@ -5640,7 +5782,7 @@ function finishCalib(run) {
     return;
   }
   const ms = Math.max(-100, Math.min(300, Math.round(diffs[Math.floor(diffs.length / 2)] * 1000 / 5) * 5));
-  store('nt-calib', String(ms)); $('calVal').textContent = ms + ' ms';
+  store('nt-calib', String(ms)); store('nt-calib-auto', 'done'); $('calVal').textContent = ms + ' ms';
   $('calRes').textContent = 'Done! Your phone lags about ' + ms + ' ms. It\'s adjusted now.';
   setTimeout(() => { $('calib').hidden = true; calRun = null; run.after && run.after(); }, 1400);
 }
@@ -5655,11 +5797,17 @@ $('gpResume').onclick = () => { $('gpause').hidden = true; game.paused = false; 
 $('gpRestart').onclick = () => { const { lv, layer, diff } = game; $('gpause').hidden = true; enterGame(lv, layer, diff); };
 $('gpExit').onclick = () => { $('gpause').hidden = true; const lv = game.lv; exitGame(); openSongs(lv); };
 $('rAgain').onclick = () => { const { lv, layer, diff } = game; enterGame(lv, layer, diff); };
-$('rMenu').onclick = () => { const lv = game.lv; exitGame(); openSongs(lv); };
+$('rMenu').onclick = () => { const lv = game.lv; exitGame(); openSongs(lv, true); };
 $('rShare').onclick = async () => {
   const r = game.result, lv = game.lv;
-  await shareText('I scored ' + r.score.toLocaleString('en') + ' points on "' + lv.title + '" playing ' + LAYERS[game.layer].name.toLowerCase() + ' in NoteTouch. Can you beat me?', await levelLink(lv));
+  await shareText('I scored ' + r.score.toLocaleString('en') + ' points on "' + lv.title + '" playing ' + LAYERS[game.layer].name.toLowerCase() + ' in NoteTouch. Can you beat me?', await levelLink(lv) + challengeTail(r.score, LAYERS[game.layer].id, game.diff));
 };
+// lo que va al final del enlace de reto: el puntaje a superar, con qué instrumento y nivel, y quién lo hizo
+function challengeTail(score, inst, diff) {
+  const nm = myName();
+  return '&s=' + Math.round(score) + '&i=' + inst + '&d=' + diff + (nm ? '&n=' + encodeURIComponent(nm) : '');
+}
+const myName = () => { const a = (store('nt-artist') || '').trim(); return a && a !== 'Artist' && !isBad(a) ? a.slice(0, 20) : ''; };
 $('vLevel').onclick = async () => {
   const lv = userLevel();
   if (!lv) { toast('Make some music first'); return; }
@@ -5670,14 +5818,17 @@ $('vLevel').onclick = async () => {
 // ---------- Siempre la última versión ----------
 // El link nunca cambia. Al abrir la app, y cada vez que vuelves a ella, se revisa si ya hay una versión más nueva
 // publicada. En la pantalla de inicio se carga sola; si estás usando la app, aparece un botón para actualizar.
+// Desde v77 se pregunta a version.json (unos pocos bytes) en vez de bajar la app entera (2,7 MB) cada vez.
+// Al publicar una versión, version.json debe llevar el mismo número que appVer (tests/version_test.js lo revisa).
 const APP_VER = +((document.getElementById('appVer') || {}).textContent || '').replace(/^\D*(\d+).*$/s, '$1') || 0;
 if (/[?&]v=\d+/.test(location.search)) window.history.replaceState(null, '', location.pathname + location.hash); // limpia el link
 let updateShown = false;
 async function checkUpdate() {
   try {
-    const r = await fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' });
-    const m = (await r.text()).match(/id="appVer"[^>]*>v(\d+)/);
-    if (!m || +m[1] <= APP_VER) return;
+    const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) return;
+    const nv = Math.round(+(await r.json()).v), m = [null, String(nv)];
+    if (!(nv > APP_VER)) return;
     // si ya intentamos cargar esa versión y el servidor aún no la entrega, no insistir (evita recargas en bucle)
     let tried = null; try { tried = sessionStorage.getItem('ntUpd'); sessionStorage.setItem('ntUpd', m[1]); } catch (e) {}
     if (tried === m[1]) return;
@@ -5806,8 +5957,10 @@ document.addEventListener('click', boot, { capture: true });
 readHash().then(lv => {
   if (!lv) return;
   pendingLv = lv; window.history.replaceState(null, '', location.pathname);
+  if (challenge) challenge.lv = lv;
+  track('challenge_open', { kind: BUILTIN.includes(lv) ? lv.id : lv.com ? 'community' : 'friend_song', with_score: challenge ? 1 : 0 });
   $('hPlay').querySelector('b').textContent = 'You\'ve been challenged!';
-  $('hPlay').querySelector('span').textContent = 'Tap to play "' + lv.title + '"';
+  $('hPlay').querySelector('span').textContent = challenge ? (challenge.n || 'A friend') + ' scored ' + challenge.s.toLocaleString('en') + ' on "' + lv.title + '". Beat it!' : 'Tap to play "' + lv.title + '"';
 });
 updateButtons();
 requestAnimationFrame(tick);

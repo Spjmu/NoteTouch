@@ -1,6 +1,23 @@
 # NoteTouch versions
 
 
+## v0.32.0 (v77): ready to launch (December 24, 2026)
+- First visit: tapping Play starts Korobeiniki on drums, level 1, right away (one short card on how to play, then the song). After the first song, Play opens the song list as before. Home says "Tap to play your first song right now" until then.
+- No more timing test before the first song. NoteTouch measures how early or late your taps land during your first songs and tunes the timing by itself ("Timing tuned to your phone"). The − + and Measure buttons are still in the song sheet, and using them turns the automatic tuning off.
+- Create opens on Piano (it used to open on Cello, the hardest instrument). The piano needs no tutorial in Create.
+- Two more songs in Play: Jingle Bells (James Lord Pierpont, 1857; the chorus twice, the second time faster, with pizzicato cello) and Wellerman back in the list, with its bass now in its real register.
+- Challenge links carry the score to beat: the instrument, the level and your artist name if you wrote one. The friend sees "Ana scored 4,321 on Jingle Bells. Beat it!" on Home, the song opens with that instrument and level, and the results say "You beat Ana's 4,321!" or how many points are missing. Old links still work.
+- Links look good when shared: title, description and a preview image (og.png) for WhatsApp, Instagram, X and the rest.
+- The video for TikTok or Instagram now ends with "Play it free at spjmu.github.io/NoteTouch".
+- Community: a flag on each song to report it (it disappears from your list and a report is saved in Firestore, in "reports"), a filter that hides and blocks offensive song or artist names in English and Spanish, and a limit of 3 published songs a day per phone.
+- New Privacy and Community rules page (privacy.html), linked from Home.
+- Checking for a new version now reads version.json (a few bytes) instead of downloading the whole app (2.7 MB) every time you come back to it.
+- Play lanes use more of the screen (up to 30 % of the height each, before 24 %).
+- "Pick another song" on the results goes to the song list instead of opening the same song again.
+- Phone bar and splash color match the app (yellow).
+- Includes v74, v75 and v76, which were never published on their own. Anonymous stats (v76) still wait for the measurement ID.
+- New tests: tests/launch_test.js (filter, challenge links, version.json, preview tags, songs) and tests/smoke_test.js (opens the whole app in jsdom: first visit, challenge, Create, Community).
+
 ## v0.31.0 (v76): Anonymous usage stats (December 20, 2026)
 - NoteTouch now counts how it is used, with Google Analytics in the same Firebase project (notetouch-257a2), so we can see what people like and where they give up. Nothing personal is sent: no names, no song titles people write, no song codes, and no ads signals.
 - Play: which song, instrument and level are started, and how each one ends (finished with score, accuracy and stars; left at which second; started again; or app closed). Demo songs keep their name; community songs only count as "community".

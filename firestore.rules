@@ -18,5 +18,17 @@ service cloud.firestore {
         && request.resource.data.created == request.time;
       allow update, delete: if false;
     }
+    // Reports from the flag button in Community: anyone can add one, nobody can read or change them from the app.
+    // Read them in the Firebase console (Firestore > reports) and delete the song if it breaks the rules.
+    match /reports/{reportId} {
+      allow create: if reportId.size() == 24
+        && request.resource.data.keys().hasOnly(['song', 'created'])
+        && request.resource.data.keys().hasAll(['song', 'created'])
+        && request.resource.data.song is string
+        && request.resource.data.song.size() > 0
+        && request.resource.data.song.size() <= 40
+        && request.resource.data.created == request.time;
+      allow read, update, delete: if false;
+    }
   }
 }
